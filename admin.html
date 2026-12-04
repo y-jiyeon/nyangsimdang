@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냥심당 기록장">
+<title>냥심당 기록장</title>
+<link rel="apple-touch-icon" href="cats/olive.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cats{display:flex;flex-wrap:wrap;gap:10px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kinds .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 14px}
+.quick .chip{min-height:40px;font-size:15px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--peach)}
+.list .tag{font-size:14px;font-weight:700;color:#fff;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.list .when{font-size:14px;color:var(--soft)}
+.list .del{min-height:40px;min-width:40px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--soft);font:14px "Gowun Dodum",sans-serif;cursor:pointer;padding:0 12px}
+.list .del.sure{background:#c0392b;border-color:#c0392b;color:#fff}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cal-head .cute{font-size:34px;margin:0}
+.cal-head button{min-width:48px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{text-align:center;font-size:14px;color:var(--soft);padding:4px 0}
+.cal button{aspect-ratio:1/1;min-height:44px;border:2px solid transparent;border-radius:14px;background:var(--peach);color:var(--ink);
+  font:16px "Gowun Dodum",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 2px;cursor:pointer;gap:4px}
+.cal button.out{background:none;color:#c9b2b9}
+.cal button.today{border-color:var(--coral)}
+.cal button[aria-pressed=true]{background:var(--coral);color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;display:block}
+.dots i.ring{background:none!important;border:2px solid currentColor;width:9px;height:9px}
+.check{margin:0;padding-left:1.2em}
+.check li{margin:4px 0}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+</style>
+</head>
+<body>
+
+<header class="sign small">
+  <h1><a href="index.html">냥심당</a></h1>
+  <p>집사 기록장</p>
+</header>
+
+<main>
+
+  <!-- 로그인 -->
+  <section id="auth" class="panel" hidden aria-label="로그인">
+    <h3>집사 로그인</h3>
+    <p class="sub">기록은 집사만 쓸 수 있어요. 처음이면 "처음이에요, 가입하기"를 눌러 주세요. 가장 먼저 가입한 계정이 집사가 돼요.</p>
+    <form id="authForm">
+      <label class="f"><span>이메일</span><input id="email" type="email" autocomplete="email" required></label>
+      <label class="f"><span>비밀번호 (6자 이상)</span><input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+      <div class="seg">
+        <button class="btn" type="submit">로그인</button>
+        <button class="btn ghost" type="button" id="signup">처음이에요, 가입하기</button>
+      </div>
+      <p class="msg" id="authMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- 집사가 아닌 계정 -->
+  <section id="notOwner" class="panel" hidden>
+    <h3>기록 권한이 없어요</h3>
+    <p class="sub">이 계정은 집사 계정이 아니에요. 집사 계정으로 다시 로그인해 주세요.</p>
+    <button class="btn ghost" type="button" data-logout>로그아웃</button>
+  </section>
+
+  <!-- 기록장 -->
+  <div id="app" hidden>
+    <div class="topbar">
+      <a class="back" href="index.html" style="margin:0">← 소개 화면</a>
+      <button class="back" type="button" data-logout style="margin:0">로그아웃</button>
+    </div>
+
+    <section class="panel" aria-label="고양이 고르기">
+      <h3>누구 기록이에요?</h3>
+      <div class="cats" id="catPick"></div>
+    </section>
+
+    <section class="panel" aria-label="몸무게 기록">
+      <h3>몸무게</h3>
+      <p class="sub">방문자도 소개 화면에서 그래프를 볼 수 있어요.</p>
+      <form id="wForm">
+        <div class="row">
+          <label class="f"><span>날짜</span><input id="wDate" type="date" required></label>
+          <label class="f"><span>몸무게 (kg)</span><input id="wKg" type="number" inputmode="decimal" step="0.01" min="0.2" max="20" placeholder="예: 5.35" required></label>
+        </div>
+        <label class="f"><span>메모 (안 적어도 돼요)</span><input id="wNote" maxlength="200" placeholder="예: 아침 공복, 체중계"></label>
+        <button class="btn" type="submit">몸무게 저장</button>
+        <p class="msg" id="wMsg" role="status"></p>
+      </form>
+      <div id="wChartBox" style="margin-top:18px"></div>
+    </section>
+
+    <section class="panel" aria-label="건강기록">
+      <h3>건강기록</h3>
+      <p class="sub">집사만 볼 수 있어요.</p>
+      <form id="hForm">
+        <div class="kinds" id="kindPick" role="group" aria-label="종류"></div>
+        <div class="row">
+          <label class="f"><span>날짜</span><input id="hDate" type="date" required></label>
+          <label class="f"><span>다음 예정일 (안 적어도 돼요)</span><input id="hNext" type="date"></label>
+        </div>
+        <div class="quick" id="quick">
+          <button class="chip" type="button" data-m="1">다음은 1개월 뒤</button>
+          <button class="chip" type="button" data-m="3">3개월 뒤</button>
+          <button class="chip" type="button" data-m="12">1년 뒤</button>
+        </div>
+        <label class="f"><span>메모</span><textarea id="hMemo" maxlength="500" placeholder="예: 종합백신, OO동물병원"></textarea></label>
+        <button class="btn" type="submit">건강기록 저장</button>
+        <p class="msg" id="hMsg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-label="다가오는 일정">
+      <h3>다가오는 일정</h3>
+      <div id="upcoming"></div>
+    </section>
+
+    <section class="panel" aria-label="달력">
+      <div class="cal-head">
+        <button class="btn ghost" type="button" id="prevM" aria-label="이전 달">‹</button>
+        <p class="cute" id="calTitle"></p>
+        <button class="btn ghost" type="button" id="nextM" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend" id="calLegend"></div>
+      <div id="dayList" style="margin-top:14px"></div>
+    </section>
+
+    <section class="panel" aria-label="최근 기록">
+      <h3>최근 기록</h3>
+      <p class="sub">잘못 적었으면 "지우기"를 두 번 눌러 지울 수 있어요.</p>
+      <div id="recent"></div>
+    </section>
+
+    <section class="panel" aria-label="검진 때 물어볼 것">
+      <h3>검진 때 물어볼 것</h3>
+      <p class="sub">진단이 아니라, 병원에 갔을 때 잊지 않고 물어보기 위한 메모예요.</p>
+      <div class="row">
+        <div>
+          <p class="big" style="margin:6px 0">올리브 (랙돌)</p>
+          <ul class="check">
+            <li>심장 검진이 필요한지 (랙돌에게 흔히 권하는 항목)</li>
+            <li>신장 수치 확인</li>
+            <li>몸무게 추이가 괜찮은지</li>
+          </ul>
+        </div>
+        <div>
+          <p class="big" style="margin:6px 0">밀크 (래가퍼)</p>
+          <ul class="check">
+            <li>허리와 관절 상태</li>
+            <li>적정 체중과 식사량</li>
+            <li>몸무게 추이가 괜찮은지</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="백업">
+      <h3>백업</h3>
+      <p class="sub">모든 기록을 파일 하나로 내려받아 보관할 수 있어요.</p>
+      <button class="btn ghost" type="button" id="exportBtn">기록 내려받기</button>
+    </section>
+  </div>
+
+  <p class="empty" id="loading">불러오는 중…</p>
+</main>
+
+<footer>© 냥심당 · 올리브와 밀크</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let selCat = CATS[0].id, selKind = "vaccine";
+let weights = [], health = [];
+let calY, calM, selDay = todayStr();
+{ const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); }
+
+function view(name) {
+  $("loading").hidden = true;
+  $("auth").hidden = name !== "auth";
+  $("notOwner").hidden = name !== "notOwner";
+  $("app").hidden = name !== "app";
+}
+function say(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+
+/* 로그인 / 가입 */
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("authMsg"); say(m, "로그인하는 중…", true);
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+  if (error) say(m, error.message.includes("confirm") ? "아직 메일 확인을 안 했어요. 메일함의 확인 링크를 먼저 눌러 주세요." : "이메일이나 비밀번호가 맞지 않아요.", false);
+  else start();
+});
+$("signup").addEventListener("click", async () => {
+  const m = $("authMsg");
+  if (!$("authForm").reportValidity()) return;
+  say(m, "가입하는 중…", true);
+  const { data, error } = await db.auth.signUp({
+    email: $("email").value.trim(), password: $("pw").value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) { say(m, "가입하지 못했어요: " + error.message, false); return; }
+  if (data.session) start();
+  else say(m, "가입 완료! 메일함에서 확인 링크를 누른 다음, 여기로 돌아와 로그인해 주세요.", true);
+});
+document.querySelectorAll("[data-logout]").forEach(b => b.addEventListener("click", async () => { await db.auth.signOut(); view("auth"); }));
+
+/* 고양이, 종류 고르기 */
+function renderPickers() {
+  $("catPick").innerHTML = CATS.map(c => `<button class="chip" type="button" data-cat="${esc(c.id)}" aria-pressed="${c.id === selCat}"><img src="${esc(c.photo)}" alt="">${esc(c.name)}</button>`).join("");
+  $("catPick").querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => { selCat = b.dataset.cat; renderPickers(); }));
+  $("kindPick").innerHTML = Object.entries(KINDS).map(([k, v]) => `<button class="chip" type="button" data-kind="${k}" aria-pressed="${k === selKind}"><i style="background:${v.color}"></i>${v.label}</button>`).join("");
+  $("kindPick").querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { selKind = b.dataset.kind; renderPickers(); }));
+}
+$("quick").querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+  $("hNext").value = addMonths($("hDate").value || todayStr(), Number(b.dataset.m));
+}));
+
+/* 저장 */
+$("wForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("wMsg");
+  const g = Math.round(parseFloat($("wKg").value) * 1000);
+  if (!(g >= 200 && g <= 20000)) { say(m, "몸무게를 kg으로 적어 주세요. 예: 5.35", false); return; }
+  const { error } = await db.from("weight_logs").insert({ cat_id: selCat, measured_on: $("wDate").value, weight_g: g, note: $("wNote").value.trim() || null });
+  if (error) { say(m, "저장하지 못했어요: " + error.message, false); return; }
+  say(m, `${catById(selCat).name} ${kg(g)}kg 저장했어요!`, true);
+  $("wKg").value = ""; $("wNote").value = "";
+  await load();
+});
+$("hForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("hMsg");
+  const { error } = await db.from("health_records").insert({
+    cat_id: selCat, record_date: $("hDate").value, kind: selKind,
+    memo: $("hMemo").value.trim() || null, next_due: $("hNext").value || null
+  });
+  if (error) { say(m, "저장하지 못했어요: " + error.message, false); return; }
+  say(m, `${catById(selCat).name} ${KINDS[selKind].label} 기록을 저장했어요!`, true);
+  $("hMemo").value = ""; $("hNext").value = "";
+  await load();
+});
+
+/* 불러오기 */
+async function load() {
+  const [w, h] = await Promise.all([
+    db.from("weight_logs").select("*").order("measured_on"),
+    db.from("health_records").select("*").order("record_date")
+  ]);
+  weights = w.data || []; health = h.data || [];
+  renderAll();
+}
+
+function renderAll() {
+  /* 몸무게 그래프 (두 마리 함께) */
+  const box = $("wChartBox");
+  if (!weights.length) box.innerHTML = `<p class="empty">첫 몸무게를 적어 보세요.</p>`;
+  else {
+    box.innerHTML = `<div class="chart" id="wChart"></div><div class="legend">${CATS.map(c => {
+      const rows = weights.filter(r => r.cat_id === c.id);
+      return `<span><i style="background:${c.color}"></i>${esc(c.name)} ${rows.length ? esc(weightSummary(rows)) : "기록 없음"}</span>`;
+    }).join("")}</div>`;
+    weightChart($("wChart"), CATS.map(c => ({ color: c.color, name: c.name, points: weights.filter(r => r.cat_id === c.id).map(r => ({ d: r.measured_on, g: r.weight_g })) })));
+  }
+
+  /* 다가오는 일정 */
+  const t = dayNum(todayStr());
+  const up = health.filter(r => r.next_due && dayNum(r.next_due) >= t).sort((a, b) => dayNum(a.next_due) - dayNum(b.next_due));
+  $("upcoming").innerHTML = up.length ? `<ul class="list">${up.map(r => {
+    const left = dayNum(r.next_due) - t;
+    return `<li><span class="tag" style="background:${KINDS[r.kind].color}">${KINDS[r.kind].label}</span>
+      <span><b>${esc(catById(r.cat_id)?.name || r.cat_id)}</b> ${esc(r.memo || "")}<br><span class="when">${kdate(r.next_due)} · ${left === 0 ? "오늘" : left + "일 남음"}</span></span><span></span></li>`;
+  }).join("")}</ul>` : `<p class="empty">예정된 일정이 없어요. 건강기록에 "다음 예정일"을 적으면 여기에 나와요.</p>`;
+
+  renderCal();
+
+  /* 최근 기록 */
+  const items = [
+    ...weights.map(r => ({ t: "w", id: r.id, d: r.measured_on, cat: r.cat_id, tag: "몸무게", color: catById(r.cat_id)?.color || "#999", text: kg(r.weight_g) + "kg" + (r.note ? " · " + r.note : "") })),
+    ...health.map(r => ({ t: "h", id: r.id, d: r.record_date, cat: r.cat_id, tag: KINDS[r.kind].label, color: KINDS[r.kind].color, text: r.memo || "" }))
+  ].sort((a, b) => dayNum(b.d) - dayNum(a.d) || b.id - a.id).slice(0, 20);
+  $("recent").innerHTML = items.length ? `<ul class="list">${items.map(i => `
+    <li><span class="tag" style="background:${i.color}">${esc(i.tag)}</span>
+    <span><b>${esc(catById(i.cat)?.name || i.cat)}</b> ${esc(i.text)}<br><span class="when">${kdate(i.d)}</span></span>
+    <button class="del" type="button" data-del="${i.t}:${i.id}">지우기</button></li>`).join("")}</ul>` : `<p class="empty">아직 기록이 없어요.</p>`;
+  $("recent").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 지울까요?"; return; }
+    const [kind, id] = b.dataset.del.split(":");
+    const { error } = await db.from(kind === "w" ? "weight_logs" : "health_records").delete().eq("id", Number(id));
+    if (error) { b.textContent = "실패"; return; }
+    await load();
+  }));
+}
+
+/* 달력 */
+function eventsOn(ds) {
+  const ev = [];
+  for (const c of CATS) { const b = parseDate(c.birthday), d = parseDate(ds); if (b.m === d.m && b.day === d.day) ev.push({ color: c.color, ring: false, text: `${c.name} 생일`, tag: "생일" }); }
+  for (const r of weights) if (r.measured_on === ds) ev.push({ color: catById(r.cat_id)?.color || "#999", text: `${catById(r.cat_id)?.name || ""} 몸무게 ${kg(r.weight_g)}kg`, tag: "몸무게" });
+  for (const r of health) {
+    if (r.record_date === ds) ev.push({ color: KINDS[r.kind].color, text: `${catById(r.cat_id)?.name || ""} ${r.memo || ""}`, tag: KINDS[r.kind].label });
+    if (r.next_due === ds) ev.push({ color: KINDS[r.kind].color, ring: true, text: `${catById(r.cat_id)?.name || ""} ${r.memo || ""} (예정)`, tag: KINDS[r.kind].label + " 예정" });
+  }
+  return ev;
+}
+function renderCal() {
+  $("calTitle").textContent = `${calY}년 ${calM + 1}월`;
+  const first = new Date(calY, calM, 1).getDay();
+  const start = new Date(calY, calM, 1 - first);
+  const today = todayStr();
+  let html = ["일","월","화","수","목","금","토"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const ds = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    const ev = eventsOn(ds);
+    const cls = [dt.getMonth() !== calM ? "out" : "", ds === today ? "today" : ""].join(" ");
+    html += `<button type="button" class="${cls}" data-day="${ds}" aria-pressed="${ds === selDay}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일, 기록 ${ev.length}개">
+      ${dt.getDate()}<span class="dots">${ev.slice(0, 4).map(e => `<i class="${e.ring ? "ring" : ""}" style="background:${e.color};color:${e.color}"></i>`).join("")}</span></button>`;
+  }
+  $("cal").innerHTML = html;
+  $("cal").querySelectorAll("[data-day]").forEach(b => b.addEventListener("click", () => { selDay = b.dataset.day; renderCal(); }));
+  $("calLegend").innerHTML = `<span><i style="background:${CATS[0].color}"></i>몸무게·생일 (고양이 색)</span>` +
+    Object.values(KINDS).map(k => `<span><i style="background:${k.color}"></i>${k.label}</span>`).join("") +
+    `<span><i style="border:2px solid var(--soft);background:none"></i>예정일</span>`;
+  const ev = eventsOn(selDay);
+  $("dayList").innerHTML = `<p class="big" style="font-size:28px">${kdate(selDay)}</p>` + (ev.length
+    ? `<ul class="list">${ev.map(e => `<li><span class="tag" style="background:${e.color}">${esc(e.tag)}</span><span>${esc(e.text)}</span><span></span></li>`).join("")}</ul>`
+    : `<p class="empty">이 날은 기록이 없어요.</p>`);
+}
+$("prevM").addEventListener("click", () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); });
+$("nextM").addEventListener("click", () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); });
+
+/* 백업 */
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), weights, health }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `nyangsimdang-backup-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+/* 시작 */
+async function start() {
+  if (!db) { $("loading").textContent = "연결하지 못했어요. 잠시 후 새로고침해 주세요."; return; }
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { view("auth"); return; }
+  const { data: own } = await db.from("owners").select("user_id").eq("user_id", session.user.id).maybeSingle();
+  if (!own) { view("notOwner"); return; }
+  $("wDate").value = todayStr(); $("hDate").value = todayStr();
+  renderPickers();
+  view("app");
+  await load();
+}
+start();
+}
+</script>
+</body>
+</html>
