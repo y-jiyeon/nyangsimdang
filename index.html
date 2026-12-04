@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -26,13 +26,11 @@
 <footer>© 냥심당 · 올리브와 밀크 · <a href="admin.html">집사 기록장</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script>
 {
 const home = document.getElementById("home");
 const detail = document.getElementById("detail");
-let range = 6; // 개월 (0 = 전체)
-
 document.getElementById("cards").innerHTML = CATS.map(c => `
   <a class="card" href="#${esc(c.id)}">
     <div class="photo"><img src="${esc(c.photo)}" alt="${esc(c.name)} 얼굴 사진"></div>
@@ -43,21 +41,13 @@ document.getElementById("cards").innerHTML = CATS.map(c => `
 
 async function loadWeights(c) {
   const box = document.getElementById("wbox");
-  if (!db) { box.innerHTML = `<p class="empty">몸무게 기록을 불러오지 못했어요.</p>`; return; }
-  const { data, error } = await db.from("weight_logs").select("id,measured_on,weight_g").eq("cat_id", c.id).order("measured_on");
+  if (!db) { box.innerHTML = `<p class="empty">몸무게를 불러오지 못했어요.</p>`; return; }
+  const { data, error } = await db.from("weight_logs").select("weight_g").eq("cat_id", c.id)
+    .order("measured_on", { ascending: false }).order("id", { ascending: false }).limit(1);
   if (location.hash.slice(1) !== c.id) return;
-  if (error) { box.innerHTML = `<p class="empty">몸무게 기록을 불러오지 못했어요.</p>`; return; }
+  if (error) { box.innerHTML = `<p class="empty">몸무게를 불러오지 못했어요.</p>`; return; }
   if (!data.length) { box.innerHTML = `<p class="empty">아직 몸무게 기록이 없어요.</p>`; return; }
-  const from = range ? addMonths(todayStr(), -range) : "0000-01-01";
-  const rows = data.filter(r => dayNum(r.measured_on) >= dayNum(from));
-  box.innerHTML = `
-    <p class="big">최근 ${esc(weightSummary(data))}</p>
-    <div class="seg" role="group" aria-label="기간">
-      ${[[6,"6개월"],[12,"1년"],[0,"전체"]].map(([v,t]) => `<button class="chip" data-r="${v}" aria-pressed="${v === range}">${t}</button>`).join("")}
-    </div>
-    ${rows.length ? `<div class="chart" id="wchart"></div>` : `<p class="empty">이 기간에는 기록이 없어요.</p>`}`;
-  if (rows.length) weightChart(document.getElementById("wchart"), [{ color: c.color, name: c.name, points: rows.map(r => ({ d: r.measured_on, g: r.weight_g })) }]);
-  box.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { range = Number(b.dataset.r); loadWeights(c); }));
+  box.innerHTML = `<p class="big">${kg(data[0].weight_g)}kg</p>`;
 }
 
 function show() {
@@ -78,8 +68,8 @@ function show() {
         </ul>
       </div>
     </article>
-    <section class="panel" aria-label="몸무게">
-      <h3>몸무게</h3>
+    <section class="panel" aria-label="현재 몸무게">
+      <h3>현재 몸무게</h3>
       <div id="wbox"><p class="empty">불러오는 중…</p></div>
     </section>`;
   home.hidden = true; detail.hidden = false;
