@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="cats/olive.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -42,8 +42,10 @@
 .check li{margin:4px 0}
 .note{font-size:14px;color:var(--soft);margin:10px 0 0}
 #loadMsg:empty{display:none}
+#mypage,#mypage input,#mypage button,#mypage .sub{font-family:"IBM Plex Sans KR","Gowun Dodum",system-ui,sans-serif}
+#mypage h3{font-family:"IBM Plex Sans KR","Gowun Dodum",system-ui,sans-serif;font-weight:600}
 .me{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
-.me li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:var(--peach)}
+.me li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:#FFF4D6}
 .me b{color:var(--soft);font-weight:400}
 </style>
 </head>
@@ -92,7 +94,6 @@
       <p class="sub">집사 전용 화면이에요. 방문자에게는 보이지 않아요.</p>
       <ul class="me">
         <li><b>아이디</b><span id="meId"></span></li>
-        <li><b>집사가 된 날</b><span id="meSince">확인 중…</span></li>
       </ul>
       <h3 style="font-size:30px">비밀번호 바꾸기</h3>
       <form id="pwForm">
@@ -404,8 +405,6 @@ $("goMy").addEventListener("click", async () => {
   showMy(true);
   $("meId").textContent = me.email.replace("@nyangsimdang.app", "");
   $("pwUser").value = me.email;
-  const { data, error } = await db.from("owners").select("created_at").eq("user_id", me.id).maybeSingle();
-  $("meSince").textContent = error || !data ? "확인하지 못했어요" : kdate(data.created_at.slice(0, 10));
 });
 $("goRec").addEventListener("click", () => showMy(false));
 $("pwForm").addEventListener("submit", async e => {
