@@ -57,7 +57,7 @@
     <h3>집사 로그인</h3>
     <p class="sub">기록은 집사만 쓸 수 있어요. 처음이면 "처음이에요, 가입하기"를 눌러 주세요. 가장 먼저 가입한 계정이 집사가 돼요.</p>
     <form id="authForm">
-      <label class="f"><span>이메일</span><input id="email" type="email" autocomplete="email" required></label>
+      <label class="f"><span>아이디</span><input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="f"><span>비밀번호 (6자 이상)</span><input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
       <div class="seg">
         <button class="btn" type="submit">로그인</button>
@@ -196,12 +196,13 @@ function view(name) {
 }
 function say(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
 
-/* 로그인 / 가입 */
+/* 로그인 / 가입: 아이디(예: ye)는 내부에서 이메일 형식으로 바꿔서 써요 */
+const loginEmail = () => { const v = $("email").value.trim().toLowerCase(); return v.includes("@") ? v : `${v}@nyangsimdang.app`; };
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
   const m = $("authMsg"); say(m, "로그인하는 중…", true);
-  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
-  if (error) say(m, error.message.includes("confirm") ? "아직 메일 확인을 안 했어요. 메일함의 확인 링크를 먼저 눌러 주세요." : "이메일이나 비밀번호가 맞지 않아요.", false);
+  const { error } = await db.auth.signInWithPassword({ email: loginEmail(), password: $("pw").value });
+  if (error) say(m, error.message.includes("confirm") ? "수파베이스에서 '메일 확인(Confirm email)'이 켜져 있어요. 꺼 주세요." : "아이디나 비밀번호가 맞지 않아요.", false);
   else start();
 });
 $("signup").addEventListener("click", async () => {
@@ -209,12 +210,12 @@ $("signup").addEventListener("click", async () => {
   if (!$("authForm").reportValidity()) return;
   say(m, "가입하는 중…", true);
   const { data, error } = await db.auth.signUp({
-    email: $("email").value.trim(), password: $("pw").value,
+    email: loginEmail(), password: $("pw").value,
     options: { emailRedirectTo: location.origin + location.pathname }
   });
   if (error) { say(m, "가입하지 못했어요: " + error.message, false); return; }
   if (data.session) start();
-  else say(m, "가입 완료! 메일함에서 확인 링크를 누른 다음, 여기로 돌아와 로그인해 주세요.", true);
+  else say(m, "가입은 됐지만 수파베이스의 '메일 확인(Confirm email)'이 켜져 있어서 로그인이 안 돼요. 그 스위치를 끈 다음 로그인해 주세요.", false);
 });
 document.querySelectorAll("[data-logout]").forEach(b => b.addEventListener("click", async () => { await db.auth.signOut(); view("auth"); }));
 
