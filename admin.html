@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .cats{display:flex;flex-wrap:wrap;gap:10px}
@@ -61,13 +61,12 @@
   <!-- 로그인 -->
   <section id="auth" class="panel" hidden aria-label="로그인">
     <h3>집사 로그인</h3>
-    <p class="sub">기록은 집사만 쓸 수 있어요. 처음이면 "처음이에요, 가입하기"를 눌러 주세요. 가장 먼저 가입한 계정이 집사가 돼요.</p>
+    <p class="sub">기록은 집사만 쓸 수 있어요. 집사 아이디와 비밀번호로 로그인해 주세요.</p>
     <form id="authForm">
       <label class="f"><span>아이디</span><input id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="f"><span>비밀번호 (6자 이상)</span><input id="pw" type="password" autocomplete="current-password" minlength="6" required></label>
       <div class="seg">
         <button class="btn" type="submit">로그인</button>
-        <button class="btn ghost" type="button" id="signup">처음이에요, 가입하기</button>
       </div>
       <p class="msg" id="authMsg" role="status"></p>
     </form>
@@ -212,7 +211,8 @@
 <footer>© 냥심당 · 올리브와 밀크</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=8"></script>
+<script src="admin.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -237,18 +237,6 @@ $("authForm").addEventListener("submit", async e => {
   const { error } = await db.auth.signInWithPassword({ email: loginEmail(), password: $("pw").value });
   if (error) say(m, error.message.includes("confirm") ? "수파베이스에서 '메일 확인(Confirm email)'이 켜져 있어요. 꺼 주세요." : "아이디나 비밀번호가 맞지 않아요.", false);
   else start();
-});
-$("signup").addEventListener("click", async () => {
-  const m = $("authMsg");
-  if (!$("authForm").reportValidity()) return;
-  say(m, "가입하는 중…", true);
-  const { data, error } = await db.auth.signUp({
-    email: loginEmail(), password: $("pw").value,
-    options: { emailRedirectTo: location.origin + location.pathname }
-  });
-  if (error) { say(m, "가입하지 못했어요: " + error.message, false); return; }
-  if (data.session) start();
-  else say(m, "가입은 됐지만 수파베이스의 '메일 확인(Confirm email)'이 켜져 있어서 로그인이 안 돼요. 그 스위치를 끈 다음 로그인해 주세요.", false);
 });
 document.querySelectorAll("[data-logout]").forEach(b => b.addEventListener("click", async () => { await db.auth.signOut(); me = null; view("auth"); }));
 
