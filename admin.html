@@ -27,6 +27,12 @@
 .list .when{font-size:14px;color:var(--soft)}
 .list .del{min-height:40px;min-width:40px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--soft);font:14px "Gowun Dodum",sans-serif;cursor:pointer;padding:0 12px}
 .list .del.sure{background:#c0392b;border-color:#c0392b;color:#fff}
+.list li.swipe{display:block;position:relative;overflow:hidden;padding:0;background:none}
+.sw-in{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--peach);
+  position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .2s ease}
+.sw-del{position:absolute;top:0;right:0;bottom:0;width:92px;border:0;border-radius:0 16px 16px 0;background:#c0392b;color:#fff;
+  font:700 16px "Gowun Dodum",sans-serif;cursor:pointer;visibility:hidden}
+.swipe.open .sw-del,.swipe.drag .sw-del{visibility:visible}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .cal-head .cute{font-size:34px;margin:0}
 .cal-head button{min-width:48px}
@@ -170,7 +176,7 @@
 
     <section class="panel" aria-label="최근 기록">
       <h3>최근 기록</h3>
-      <p class="sub">잘못 적었으면 "지우기"를 두 번 눌러 지울 수 있어요.</p>
+      <p class="sub">잘못 적었으면 기록을 왼쪽으로 밀어 보세요. 삭제 버튼이 나와요.</p>
       <div id="recent"></div>
     </section>
 
@@ -324,16 +330,55 @@ function renderAll() {
     ...health.map(r => ({ t: "h", id: r.id, d: r.record_date, cat: r.cat_id, tag: KINDS[r.kind].label, color: KINDS[r.kind].color, text: r.memo || "" }))
   ].sort((a, b) => dayNum(b.d) - dayNum(a.d) || b.id - a.id).slice(0, 20);
   $("recent").innerHTML = items.length ? `<ul class="list">${items.map(i => `
-    <li><span class="tag" style="background:${i.color}">${esc(i.tag)}</span>
-    <span><b>${esc(catById(i.cat)?.name || i.cat)}</b> ${esc(i.text)}<br><span class="when">${kdate(i.d)}</span></span>
-    <button class="del" type="button" data-del="${i.t}:${i.id}">지우기</button></li>`).join("")}</ul>` : `<p class="empty">아직 기록이 없어요.</p>`;
+    <li class="swipe"><div class="sw-in" tabindex="0" aria-label="${esc(catById(i.cat)?.name || i.cat)} ${esc(i.tag)} ${esc(i.text)}, 왼쪽으로 밀면 삭제 버튼이 나와요">
+      <span class="tag" style="background:${i.color}">${esc(i.tag)}</span>
+      <span><b>${esc(catById(i.cat)?.name || i.cat)}</b> ${esc(i.text)}<br><span class="when">${kdate(i.d)}</span></span></div>
+    <button class="sw-del" type="button" data-del="${i.t}:${i.id}">삭제</button></li>`).join("")}</ul>` : `<p class="empty">아직 기록이 없어요.</p>`;
+  bindSwipe();
   $("recent").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
-    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 지울까요?"; return; }
     const [kind, id] = b.dataset.del.split(":");
+    b.disabled = true; b.textContent = "지우는 중";
     const { error } = await db.from(kind === "w" ? "weight_logs" : "health_records").delete().eq("id", Number(id));
-    if (error) { b.textContent = "실패"; return; }
+    if (error) { b.disabled = false; b.textContent = "실패"; return; }
     await load();
   }));
+}
+
+/* 기록을 왼쪽으로 밀면 삭제 버튼이 나와요 (터치, 마우스 끌기, 키보드 ← → 모두 가능) */
+const SW = 92;
+function setOpen(li, open) {
+  li.classList.toggle("open", open);
+  li.querySelector(".sw-in").style.transform = open ? `translateX(${-SW}px)` : "";
+}
+function bindSwipe() {
+  const lis = [...$("recent").querySelectorAll(".swipe")];
+  const closeOthers = keep => lis.forEach(l => { if (l !== keep && l.classList.contains("open")) setOpen(l, false); });
+  lis.forEach(li => {
+    const inn = li.querySelector(".sw-in");
+    let x0 = 0, base = 0, moved = false, on = false;
+    const settle = x => { li.classList.remove("drag"); inn.style.transition = ""; setOpen(li, x < -SW / 2); };
+    inn.addEventListener("pointerdown", e => {
+      on = true; moved = false; x0 = e.clientX; base = li.classList.contains("open") ? -SW : 0;
+      closeOthers(li); inn.style.transition = "none"; li.classList.add("drag");
+      inn.setPointerCapture?.(e.pointerId);
+    });
+    inn.addEventListener("pointermove", e => {
+      if (!on) return;
+      const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true;
+      inn.style.transform = `translateX(${Math.max(-SW - 16, Math.min(0, base + dx))}px)`;
+    });
+    const end = e => {
+      if (!on) return; on = false;
+      const x = Math.max(-SW - 16, Math.min(0, base + e.clientX - x0));
+      settle(moved ? x : 0);
+    };
+    inn.addEventListener("pointerup", end);
+    inn.addEventListener("pointercancel", e => { if (on) { on = false; settle(li.classList.contains("open") ? -SW : 0); } });
+    inn.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") { closeOthers(li); setOpen(li, true); li.querySelector(".sw-del").focus(); }
+      if (e.key === "ArrowRight") setOpen(li, false);
+    });
+  });
 }
 
 /* 달력 */

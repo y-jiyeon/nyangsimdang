@@ -12,7 +12,7 @@ const fake = (cfg) => `window.supabase={createClient:()=>{
       limit(){return Promise.resolve({data:data.slice(-1),error:null})},
       then(res,rej){return Promise.resolve({data,error:null}).then(res,rej)},
       maybeSingle(){return Promise.resolve({data:{user_id:"u1"},error:null})},
-      insert(){return Promise.resolve({error:null})},delete(){return o}};return o};
+      insert(){return Promise.resolve({error:null})},delete(){calls.push("delete:"+t);return o}};return o};
   return {from:q,auth:{
     getSession:async()=>({data:{session:${cfg.loggedIn ? '{user:{id:"u1",email:"ye@nyangsimdang.app"}}' : "null"}}}),
     signInWithPassword:async({password})=>(calls.push("signin"),password===pw?{error:null}:{error:{message:"bad"}}),
@@ -64,6 +64,19 @@ const ok = (cond, name) => { console.log((cond ? "통과  " : "실패  ") + name
     ok(await p.locator("#wChart polyline").count() >= 1, "기록장: 몸무게 그래프가 그려진다");
     ok(await p.locator("#cal button").count() === 42, "기록장: 달력 42칸");
     ok((await p.innerText("#upcoming")).includes("종합백신"), "기록장: 다가오는 일정에 건강기록이 보인다");
+    // 기록을 왼쪽으로 밀면 삭제 버튼이 나온다
+    const row = p.locator("#recent .sw-in").first(); await row.scrollIntoViewIfNeeded(); const bx = await row.boundingBox();
+    ok(await p.locator("#recent .sw-del").first().isHidden(), "삭제: 처음에는 삭제 버튼이 숨어 있다");
+    await p.mouse.move(bx.x + bx.width - 20, bx.y + bx.height / 2); await p.mouse.down();
+    await p.mouse.move(bx.x + bx.width - 80, bx.y + bx.height / 2, { steps: 5 }); await p.mouse.move(bx.x + bx.width - 160, bx.y + bx.height / 2, { steps: 5 }); await p.mouse.up();
+    await p.waitForTimeout(300);
+    ok(await p.locator("#recent .swipe.open").count() === 1 && await p.locator("#recent .swipe.open .sw-del").isVisible(), "삭제: 왼쪽으로 밀면 삭제 버튼이 나온다");
+    await p.mouse.move(bx.x + 40, bx.y + bx.height / 2); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300);
+    ok(await p.locator("#recent .swipe.open").count() === 0, "삭제: 다시 누르면 닫힌다");
+    await p.mouse.move(bx.x + bx.width - 20, bx.y + bx.height / 2); await p.mouse.down();
+    await p.mouse.move(bx.x + bx.width - 160, bx.y + bx.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
+    await p.click("#recent .swipe.open .sw-del"); await p.waitForTimeout(300);
+    ok((await p.evaluate(() => window.__calls)).some(c => c.startsWith("delete:")), "삭제: 삭제 버튼을 누르면 지워진다");
     await p.click("#goMy");
     ok(await p.isVisible("#mypage") && await p.isHidden("#rec"), "캔따개: 열리면 기록장은 숨는다");
     ok((await p.textContent("#meId")) === "ye", "캔따개: 아이디 표시");
