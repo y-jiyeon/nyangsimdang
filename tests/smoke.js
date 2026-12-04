@@ -64,6 +64,9 @@ const ok = (cond, name) => { console.log((cond ? "통과  " : "실패  ") + name
     ok(await p.locator("#wChart polyline").count() >= 1, "기록장: 몸무게 그래프가 그려진다");
     ok(await p.locator("#cal button").count() === 42, "기록장: 달력 42칸");
     ok((await p.innerText("#upcoming")).includes("종합백신"), "기록장: 다가오는 일정에 건강기록이 보인다");
+    ok(await p.locator("#recent .col").count() === 2, "최근 기록: 올리브와 밀크 두 칸");
+    ok((await p.innerText("#recent .col >> nth=0")).includes("올리브") && (await p.innerText("#recent .col >> nth=1")).includes("밀크"), "최근 기록: 왼쪽 올리브, 오른쪽 밀크");
+    ok((await p.locator("#recent .col >> nth=0").innerText()).includes("9.20kg") && !(await p.locator("#recent .col >> nth=1").innerText()).includes("9.20kg"), "최근 기록: 고양이별로 나뉘어 들어간다");
     // 기록을 왼쪽으로 밀면 삭제 버튼이 나온다
     const row = p.locator("#recent .sw-in").first(); await row.scrollIntoViewIfNeeded(); const bx = await row.boundingBox();
     ok(await p.locator("#recent .sw-del").first().isHidden(), "삭제: 처음에는 삭제 버튼이 숨어 있다");
@@ -77,6 +80,11 @@ const ok = (cond, name) => { console.log((cond ? "통과  " : "실패  ") + name
     await p.mouse.move(bx.x + bx.width - 160, bx.y + bx.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
     await p.click("#recent .swipe.open .sw-del"); await p.waitForTimeout(300);
     ok((await p.evaluate(() => window.__calls)).some(c => c.startsWith("delete:")), "삭제: 삭제 버튼을 누르면 지워진다");
+    // 키보드: ← 로 열고 Esc 로 닫기
+    const first = p.locator("#recent .col >> nth=0 >> .sw-in >> nth=0"); await first.focus(); await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(150);
+    ok(await p.locator("#recent .swipe.open").count() === 1, "삭제: 키보드 ← 로 열린다");
+    await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+    ok(await p.locator("#recent .swipe.open").count() === 0, "삭제: Esc 로 닫힌다");
     await p.click("#goMy");
     ok(await p.isVisible("#mypage") && await p.isHidden("#rec"), "캔따개: 열리면 기록장은 숨는다");
     ok((await p.textContent("#meId")) === "ye", "캔따개: 아이디 표시");

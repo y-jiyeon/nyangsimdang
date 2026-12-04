@@ -30,9 +30,29 @@
 .list li.swipe{display:block;position:relative;overflow:hidden;padding:0;background:none}
 .sw-in{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--peach);
   position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .2s ease}
-.sw-del{position:absolute;top:0;right:0;bottom:0;width:92px;border:0;border-radius:0 16px 16px 0;background:#c0392b;color:#fff;
+.sw-del{position:absolute;top:0;right:0;bottom:0;width:80px;border:0;border-radius:0 16px 16px 0;background:#c0392b;color:#fff;
   font:700 16px "Gowun Dodum",sans-serif;cursor:pointer;visibility:hidden}
 .swipe.open .sw-del,.swipe.drag .sw-del{visibility:visible}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.col h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:400 26px/1.1 "Hi Melody","Gowun Dodum",sans-serif}
+.col h4 img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--cc)}
+.col h4 small{font:14px "Gowun Dodum",sans-serif;color:var(--soft)}
+.col .list{gap:8px}
+.col .sw-in{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 12px}
+.col .sw-in .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.col .sw-in .txt{font-weight:700;word-break:keep-all;overflow-wrap:break-word}
+.col .sw-del{width:80px}
+.col .empty{padding:16px 6px;font-size:15px}
+@media(max-width:600px){
+  .two{gap:10px}
+  .col h4{font-size:21px;gap:6px}.col h4 img{width:24px;height:24px}.col h4 small{font-size:12px}
+  .col .list{gap:6px}
+  .col .sw-in{padding:8px 10px;gap:2px;border-radius:14px}
+  .col .sw-in .tag{font-size:11px;padding:1px 8px}
+  .col .sw-in .when{font-size:12px}
+  .col .sw-in .txt{font-size:14px;line-height:1.35}
+  .col .sw-del{width:68px;font-size:14px}
+}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .cal-head .cute{font-size:34px;margin:0}
 .cal-head button{min-width:48px}
@@ -176,7 +196,7 @@
 
     <section class="panel" aria-label="최근 기록">
       <h3>최근 기록</h3>
-      <p class="sub">잘못 적었으면 기록을 왼쪽으로 밀어 보세요. 삭제 버튼이 나와요.</p>
+      <p class="sub">올리브와 밀크 기록이 나란히 있어요. 잘못 적었으면 기록을 왼쪽으로 밀어 보세요. 삭제 버튼이 나와요.</p>
       <div id="recent"></div>
     </section>
 
@@ -328,12 +348,17 @@ function renderAll() {
   const items = [
     ...weights.map(r => ({ t: "w", id: r.id, d: r.measured_on, cat: r.cat_id, tag: "몸무게", color: catById(r.cat_id)?.color || "#999", text: kg(r.weight_g) + "kg" + (r.note ? " · " + r.note : "") })),
     ...health.map(r => ({ t: "h", id: r.id, d: r.record_date, cat: r.cat_id, tag: KINDS[r.kind].label, color: KINDS[r.kind].color, text: r.memo || "" }))
-  ].sort((a, b) => dayNum(b.d) - dayNum(a.d) || b.id - a.id).slice(0, 20);
-  $("recent").innerHTML = items.length ? `<ul class="list">${items.map(i => `
-    <li class="swipe"><div class="sw-in" tabindex="0" aria-label="${esc(catById(i.cat)?.name || i.cat)} ${esc(i.tag)} ${esc(i.text)}, 왼쪽으로 밀면 삭제 버튼이 나와요">
-      <span class="tag" style="background:${i.color}">${esc(i.tag)}</span>
-      <span><b>${esc(catById(i.cat)?.name || i.cat)}</b> ${esc(i.text)}<br><span class="when">${kdate(i.d)}</span></span></div>
-    <button class="sw-del" type="button" data-del="${i.t}:${i.id}">삭제</button></li>`).join("")}</ul>` : `<p class="empty">아직 기록이 없어요.</p>`;
+  ].sort((a, b) => dayNum(b.d) - dayNum(a.d) || b.id - a.id);
+  const thisYear = new Date().getFullYear();
+  const shortDate = d => { const x = parseDate(d); return x.y === thisYear ? `${x.m}월 ${x.day}일` : `${x.y}.${x.m}.${x.day}`; };
+  $("recent").innerHTML = `<div class="two">${CATS.map(c => {
+    const all = items.filter(i => i.cat === c.id), mine = all.slice(0, 10);
+    return `<div class="col" style="--cc:${c.color}"><h4><img src="${esc(c.photo)}" alt="">${esc(c.name)} <small>${all.length}개</small></h4>${mine.length ? `<ul class="list">${mine.map(i => `
+      <li class="swipe"><div class="sw-in" tabindex="0" aria-label="${esc(c.name)} ${esc(i.tag)} ${esc(i.text)} ${shortDate(i.d)}, 왼쪽으로 밀면 삭제 버튼이 나와요">
+        <div class="top"><span class="tag" style="background:${i.color}">${esc(i.tag)}</span><span class="when">${shortDate(i.d)}</span></div>
+        <div class="txt">${esc(i.text)}</div></div>
+      <button class="sw-del" type="button" data-del="${i.t}:${i.id}">삭제</button></li>`).join("")}</ul>` : `<p class="empty">기록 없음</p>`}</div>`;
+  }).join("")}</div>`;
   bindSwipe();
   $("recent").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
     const [kind, id] = b.dataset.del.split(":");
@@ -345,38 +370,37 @@ function renderAll() {
 }
 
 /* 기록을 왼쪽으로 밀면 삭제 버튼이 나와요 (터치, 마우스 끌기, 키보드 ← → 모두 가능) */
-const SW = 92;
+const swW = li => li.querySelector(".sw-del").offsetWidth || 80;   // 화면 크기에 따라 달라지는 삭제 버튼 폭
 function setOpen(li, open) {
   li.classList.toggle("open", open);
-  li.querySelector(".sw-in").style.transform = open ? `translateX(${-SW}px)` : "";
+  li.querySelector(".sw-in").style.transform = open ? `translateX(${-swW(li)}px)` : "";
 }
 function bindSwipe() {
   const lis = [...$("recent").querySelectorAll(".swipe")];
   const closeOthers = keep => lis.forEach(l => { if (l !== keep && l.classList.contains("open")) setOpen(l, false); });
   lis.forEach(li => {
-    const inn = li.querySelector(".sw-in");
+    const inn = li.querySelector(".sw-in"), del = li.querySelector(".sw-del");
     let x0 = 0, base = 0, moved = false, on = false;
-    const settle = x => { li.classList.remove("drag"); inn.style.transition = ""; setOpen(li, x < -SW / 2); };
+    const clamp = v => Math.max(-swW(li) - 16, Math.min(0, v));
+    const settle = x => { li.classList.remove("drag"); inn.style.transition = ""; setOpen(li, x < -swW(li) / 2); };
     inn.addEventListener("pointerdown", e => {
-      on = true; moved = false; x0 = e.clientX; base = li.classList.contains("open") ? -SW : 0;
+      on = true; moved = false; x0 = e.clientX; base = li.classList.contains("open") ? -swW(li) : 0;
       closeOthers(li); inn.style.transition = "none"; li.classList.add("drag");
       inn.setPointerCapture?.(e.pointerId);
     });
     inn.addEventListener("pointermove", e => {
       if (!on) return;
       const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true;
-      inn.style.transform = `translateX(${Math.max(-SW - 16, Math.min(0, base + dx))}px)`;
+      inn.style.transform = `translateX(${clamp(base + dx)}px)`;
     });
-    const end = e => {
-      if (!on) return; on = false;
-      const x = Math.max(-SW - 16, Math.min(0, base + e.clientX - x0));
-      settle(moved ? x : 0);
-    };
-    inn.addEventListener("pointerup", end);
-    inn.addEventListener("pointercancel", e => { if (on) { on = false; settle(li.classList.contains("open") ? -SW : 0); } });
+    inn.addEventListener("pointerup", e => { if (!on) return; on = false; settle(moved ? clamp(base + e.clientX - x0) : 0); });
+    inn.addEventListener("pointercancel", () => { if (on) { on = false; settle(li.classList.contains("open") ? -swW(li) : 0); } });
     inn.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft") { closeOthers(li); setOpen(li, true); li.querySelector(".sw-del").focus(); }
-      if (e.key === "ArrowRight") setOpen(li, false);
+      if (e.key === "ArrowLeft") { closeOthers(li); setOpen(li, true); del.focus(); }
+      if (e.key === "ArrowRight" || e.key === "Escape") setOpen(li, false);
+    });
+    del.addEventListener("keydown", e => {
+      if (e.key === "Escape" || e.key === "ArrowRight") { setOpen(li, false); inn.focus(); }
     });
   });
 }
