@@ -45,6 +45,7 @@ const ok = (cond, name) => { console.log((cond ? "통과  " : "실패  ") + name
     ok(await p.locator("#wbox .chip, #wbox .seg, #wbox svg").count() === 0, "소개 화면: 그래프와 기간 버튼이 없다");
     const size = await p.evaluate(() => getComputedStyle(document.querySelector("#wbox .big")).fontSize);
     ok(size === "26.6667px", "소개 화면: 폰에서 몸무게 숫자는 20pt");
+    ok(await p.locator('footer a[href="admin.html"]').innerText() === "캔따개 전용", "소개 화면: 하단에 캔따개 전용 링크");
     ok(p.errs.length === 0, "소개 화면: 스크립트 오류 없음"); await p.close(); }
   { const p = await open("index.html#milk", { weights: [] });
     ok((await p.innerText("#wbox")).includes("아직 몸무게 기록이 없어요"), "소개 화면: 기록 없으면 안내 문구"); await p.close(); }
