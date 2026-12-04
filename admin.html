@@ -41,6 +41,10 @@
 .check{margin:0;padding-left:1.2em}
 .check li{margin:4px 0}
 .note{font-size:14px;color:var(--soft);margin:10px 0 0}
+#loadMsg:empty{display:none}
+.me{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.me li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:var(--peach)}
+.me b{color:var(--soft);font-weight:400}
 </style>
 </head>
 <body>
@@ -78,9 +82,30 @@
   <div id="app" hidden>
     <div class="topbar">
       <a class="back" href="index.html" style="margin:0">← 소개 화면</a>
+      <button class="back" type="button" id="goMy" style="margin:0">캔따개</button>
+      <button class="back" type="button" id="goRec" style="margin:0" hidden>← 기록장</button>
       <button class="back" type="button" data-logout style="margin:0">로그아웃</button>
     </div>
 
+    <section id="mypage" class="panel" hidden aria-label="캔따개">
+      <h3>캔따개</h3>
+      <p class="sub">집사 전용 화면이에요. 방문자에게는 보이지 않아요.</p>
+      <ul class="me">
+        <li><b>아이디</b><span id="meId"></span></li>
+        <li><b>집사가 된 날</b><span id="meSince">확인 중…</span></li>
+      </ul>
+      <h3 style="font-size:30px">비밀번호 바꾸기</h3>
+      <form id="pwForm">
+        <input type="text" id="pwUser" autocomplete="username" readonly hidden>
+        <label class="f"><span>지금 비밀번호</span><input id="pwCur" type="password" autocomplete="current-password" required></label>
+        <label class="f"><span>새 비밀번호 (8자 이상)</span><input id="pwNew" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="f"><span>새 비밀번호 한 번 더</span><input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn" type="submit">비밀번호 바꾸기</button>
+        <p class="msg" id="pwMsg" role="status"></p>
+      </form>
+    </section>
+
+    <div id="rec">
     <p class="msg err" id="loadMsg" role="alert"></p>
 
     <section class="panel" aria-label="고양이 고르기">
@@ -177,6 +202,7 @@
         <textarea id="exportText" readonly rows="6"></textarea>
       </div>
     </section>
+    </div>
   </div>
 
   <p class="empty" id="loading">불러오는 중…</p>
@@ -223,7 +249,7 @@ $("signup").addEventListener("click", async () => {
   if (data.session) start();
   else say(m, "가입은 됐지만 수파베이스의 '메일 확인(Confirm email)'이 켜져 있어서 로그인이 안 돼요. 그 스위치를 끈 다음 로그인해 주세요.", false);
 });
-document.querySelectorAll("[data-logout]").forEach(b => b.addEventListener("click", async () => { await db.auth.signOut(); view("auth"); }));
+document.querySelectorAll("[data-logout]").forEach(b => b.addEventListener("click", async () => { await db.auth.signOut(); me = null; view("auth"); }));
 
 /* 고양이, 종류 고르기 */
 function renderPickers() {
@@ -366,6 +392,37 @@ $("exportBtn").addEventListener("click", () => {
   $("exportAlt").hidden = false;
 });
 
+/* 캔따개 (집사 전용): 내 정보와 비밀번호 바꾸기 */
+let me = null;
+function showMy(on) {
+  $("mypage").hidden = !on; $("rec").hidden = on;
+  $("goMy").hidden = on; $("goRec").hidden = !on;
+  $("pwMsg").textContent = "";
+  window.scrollTo(0, 0);
+}
+$("goMy").addEventListener("click", async () => {
+  showMy(true);
+  $("meId").textContent = me.email.replace("@nyangsimdang.app", "");
+  $("pwUser").value = me.email;
+  const { data, error } = await db.from("owners").select("created_at").eq("user_id", me.id).maybeSingle();
+  $("meSince").textContent = error || !data ? "확인하지 못했어요" : kdate(data.created_at.slice(0, 10));
+});
+$("goRec").addEventListener("click", () => showMy(false));
+$("pwForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("pwMsg"), cur = $("pwCur").value, n1 = $("pwNew").value, n2 = $("pwNew2").value;
+  if (n1.length < 8) { say(m, "새 비밀번호는 8자 이상으로 적어 주세요.", false); return; }
+  if (n1 !== n2) { say(m, "새 비밀번호 두 칸이 서로 달라요.", false); return; }
+  if (n1 === cur) { say(m, "지금 비밀번호와 똑같아요. 다른 걸로 적어 주세요.", false); return; }
+  say(m, "바꾸는 중…", true);
+  const { error: e1 } = await db.auth.signInWithPassword({ email: me.email, password: cur });
+  if (e1) { say(m, "지금 비밀번호가 맞지 않아요.", false); return; }
+  const { error: e2 } = await db.auth.updateUser({ password: n1 });
+  if (e2) { say(m, "바꾸지 못했어요: " + e2.message, false); return; }
+  $("pwCur").value = ""; $("pwNew").value = ""; $("pwNew2").value = "";
+  say(m, "비밀번호를 바꿨어요! 다음 로그인부터 새 비밀번호를 써 주세요.", true);
+});
+
 /* 시작 */
 async function start() {
   if (!db) { $("loading").textContent = "연결하지 못했어요. 잠시 후 새로고침해 주세요."; return; }
@@ -374,6 +431,8 @@ async function start() {
   const { data: own, error: ownErr } = await db.from("owners").select("user_id").eq("user_id", session.user.id).maybeSingle();
   if (ownErr) { $("loading").hidden = false; $("loading").textContent = "집사 확인에 실패했어요. 인터넷을 확인하고 새로고침해 주세요."; return; }
   if (!own) { view("notOwner"); return; }
+  me = session.user;
+  showMy(false);
   $("wDate").value = todayStr(); $("hDate").value = todayStr();
   renderPickers();
   view("app");
