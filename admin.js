@@ -13,7 +13,7 @@ const KINDS = {
   deworm:   { label: "구충", color: "#2E9E6B" },
   vet:      { label: "병원", color: "#E0892B" },
   medicine: { label: "약",   color: "#B45FB3" },
-  etc:      { label: "기타", color: "#7d5f66" }
+  etc:      { label: "기타", color: "#6b4f56" }
 };
 
 /* 몸무게 꺾은선 그래프 (SVG). series = [{color, name, points:[{d, g}]}] */
@@ -34,11 +34,11 @@ function weightChart(el, series) {
     const ticks = [0, 0.5, 1].map(f => y0 + (y1 - y0) * f);
     let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="몸무게 그래프">`;
     svg += ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f3c9d6" stroke-dasharray="4 4"/>` +
-      `<text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#7d5f66">${kg(v)}</text>`).join("");
+      `<text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#6b4f56">${kg(v)}</text>`).join("");
     const first = all.reduce((a, p) => dayNum(p.d) < dayNum(a.d) ? p : a);
     const last = all.reduce((a, p) => dayNum(p.d) > dayNum(a.d) ? p : a);
-    svg += `<text x="${L}" y="${H - 8}" font-size="12" fill="#7d5f66">${sdate(first.d)}</text>`;
-    svg += `<text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="12" fill="#7d5f66">${sdate(last.d)}</text>`;
+    svg += `<text x="${L}" y="${H - 8}" font-size="12" fill="#6b4f56">${sdate(first.d)}</text>`;
+    svg += `<text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="12" fill="#6b4f56">${sdate(last.d)}</text>`;
     for (const s of series) {
       const pts = [...s.points].sort((a, b) => dayNum(a.d) - dayNum(b.d));
       if (!pts.length) continue;

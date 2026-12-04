@@ -1,8 +1,8 @@
 /* 냥심당 공통 스타일 — 연핑크 배경, 코랄 포인트, 하이멜로디 글꼴 */
 :root,:root[data-theme]{color-scheme:light;
   --bg:#FFEAF1;--card:#ffffff;
-  --ink:#3D2C29;--soft:#7d5f66;
-  --coral:#FF6F61;--peach:#FFD9E5;--line:#f7d6e0}
+  --ink:#3D2C29;--soft:#6b4f56;
+  --coral:#D6402F;--peach:#FFD9E5;--line:#f7d6e0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.name,.cute{font-family:"Hi Melody","Gowun Dodum",sans-serif;font-weight:400;line-height:1.1}
@@ -58,6 +58,7 @@ main{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 6
 .panel .sub{margin:0 0 14px;color:var(--soft);font-size:16px}
 .big{font-family:"Hi Melody","Gowun Dodum",sans-serif;font-size:clamp(30px,5vw,38px);line-height:1.1;margin:0 0 10px}
 /* 소개 화면 현재 몸무게 숫자: 폰 20pt, 태블릿·PC 24pt */
+#detail .panel{text-align:center}
 #wbox .big{font-family:"Jua","Hi Melody","Gowun Dodum",sans-serif;font-size:20pt}
 @media(min-width:760px){#wbox .big{font-size:24pt}}
 .chart{position:relative;height:230px}
@@ -83,7 +84,7 @@ textarea{min-height:80px;resize:vertical}
 input:focus,textarea:focus{border-color:var(--coral);outline:none}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
 .msg{min-height:1.6em;font-size:16px;margin:8px 0 0}
-.msg.ok{color:#2E9E6B}.msg.err{color:#c0392b}
+.msg.ok{color:#1F7A50}.msg.err{color:#c0392b}
 
 footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
 footer a{color:var(--soft)}
