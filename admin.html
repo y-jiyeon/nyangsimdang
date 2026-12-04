@@ -81,6 +81,8 @@
       <button class="back" type="button" data-logout style="margin:0">로그아웃</button>
     </div>
 
+    <p class="msg err" id="loadMsg" role="alert"></p>
+
     <section class="panel" aria-label="고양이 고르기">
       <h3>누구 기록이에요?</h3>
       <div class="cats" id="catPick"></div>
@@ -92,7 +94,7 @@
       <form id="wForm">
         <div class="row">
           <label class="f"><span>날짜</span><input id="wDate" type="date" required></label>
-          <label class="f"><span>몸무게 (kg)</span><input id="wKg" type="number" inputmode="decimal" step="0.01" min="0.2" max="20" placeholder="예: 5.35" required></label>
+          <label class="f"><span>몸무게 (kg)</span><input id="wKg" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="예: 5.35" required></label>
         </div>
         <label class="f"><span>메모 (안 적어도 돼요)</span><input id="wNote" maxlength="200" placeholder="예: 아침 공복, 체중계"></label>
         <button class="btn" type="submit">몸무게 저장</button>
@@ -170,6 +172,10 @@
       <h3>백업</h3>
       <p class="sub">모든 기록을 파일 하나로 내려받아 보관할 수 있어요.</p>
       <button class="btn ghost" type="button" id="exportBtn">기록 내려받기</button>
+      <div id="exportAlt" hidden>
+        <p class="note">이 화면에서는 파일 내려받기가 안 될 수 있어요. 아래 내용을 길게 눌러 전체 선택한 뒤 복사해서 메모 앱에 붙여 두세요.</p>
+        <textarea id="exportText" readonly rows="6"></textarea>
+      </div>
     </section>
   </div>
 
@@ -234,7 +240,7 @@ $("quick").querySelectorAll("[data-m]").forEach(b => b.addEventListener("click",
 $("wForm").addEventListener("submit", async e => {
   e.preventDefault();
   const m = $("wMsg");
-  const g = Math.round(parseFloat($("wKg").value) * 1000);
+  const g = Math.round(parseFloat($("wKg").value.replace(",", ".")) * 1000);
   if (!(g >= 200 && g <= 20000)) { say(m, "몸무게를 kg으로 적어 주세요. 예: 5.35", false); return; }
   const { error } = await db.from("weight_logs").insert({ cat_id: selCat, measured_on: $("wDate").value, weight_g: g, note: $("wNote").value.trim() || null });
   if (error) { say(m, "저장하지 못했어요: " + error.message, false); return; }
@@ -261,7 +267,12 @@ async function load() {
     db.from("weight_logs").select("*").order("measured_on"),
     db.from("health_records").select("*").order("record_date")
   ]);
-  weights = w.data || []; health = h.data || [];
+  if (w.error || h.error) {
+    say($("loadMsg"), "기록을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요. (지금 보이는 내용은 예전 상태일 수 있어요)", false);
+    return;
+  }
+  say($("loadMsg"), "", true);
+  weights = w.data; health = h.data;
   renderAll();
 }
 
@@ -351,6 +362,8 @@ $("exportBtn").addEventListener("click", () => {
   a.href = URL.createObjectURL(blob);
   a.download = `nyangsimdang-backup-${todayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
+  $("exportText").value = JSON.stringify({ exported_at: new Date().toISOString(), weights, health }, null, 2);
+  $("exportAlt").hidden = false;
 });
 
 /* 시작 */
@@ -358,7 +371,8 @@ async function start() {
   if (!db) { $("loading").textContent = "연결하지 못했어요. 잠시 후 새로고침해 주세요."; return; }
   const { data: { session } } = await db.auth.getSession();
   if (!session) { view("auth"); return; }
-  const { data: own } = await db.from("owners").select("user_id").eq("user_id", session.user.id).maybeSingle();
+  const { data: own, error: ownErr } = await db.from("owners").select("user_id").eq("user_id", session.user.id).maybeSingle();
+  if (ownErr) { $("loading").hidden = false; $("loading").textContent = "집사 확인에 실패했어요. 인터넷을 확인하고 새로고침해 주세요."; return; }
   if (!own) { view("notOwner"); return; }
   $("wDate").value = todayStr(); $("hDate").value = todayStr();
   renderPickers();
