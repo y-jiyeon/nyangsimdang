@@ -58,7 +58,7 @@ main{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 6
 .panel .sub{margin:0 0 14px;color:var(--soft);font-size:16px}
 .big{font-family:"Hi Melody","Gowun Dodum",sans-serif;font-size:clamp(30px,5vw,38px);line-height:1.1;margin:0 0 10px}
 /* 소개 화면 현재 몸무게 숫자: 폰 20pt, 태블릿·PC 24pt */
-#wbox .big{font-size:20pt}
+#wbox .big{font-family:"Jua","Hi Melody","Gowun Dodum",sans-serif;font-size:20pt}
 @media(min-width:760px){#wbox .big{font-size:24pt}}
 .chart{position:relative;height:230px}
 .chart svg{display:block;width:100%;height:100%}
