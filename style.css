@@ -74,6 +74,8 @@ main{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 6
 label.f{display:block;margin:0 0 14px}
 label.f span{display:block;font-size:15px;color:var(--soft);margin-bottom:4px}
 input,textarea,select{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);font:17px "Gowun Dodum",sans-serif}
+input[type=date]{display:block;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 textarea{min-height:80px;resize:vertical}
 input:focus,textarea:focus{border-color:var(--coral);outline:none}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
