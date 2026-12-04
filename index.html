@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냥심당</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 귀엽게, 하지만 글씨는 크고 또렷하게
+   IDEA: 동네 작은 가게 '냥심당'의 간판과 진열장
+   PICTURE: 올리브와 밀크의 큰 얼굴 사진이 주인공
+   COLOUR and TYPE: 연핑크 배경, 코랄 포인트, 진한 갈색 글씨 / 제목 Hi Melody, 본문 Gowun Dodum
+   LAYOUT: 간판(제목) 아래 사진 두 장이 나란히, 누르면 한 마리씩 크게 */
+/* 어두운 화면 설정에서도 항상 연핑크로 보이게 고정 */
+:root,:root[data-theme]{color-scheme:light;
+  --bg:#FFEAF1;--card:#ffffff;
+  --ink:#3D2C29;--soft:#7d5f66;
+  --coral:#FF6F61;--peach:#FFD9E5;--line:#f7d6e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.name{font-family:"Hi Melody","Gowun Dodum",sans-serif;font-weight:400;line-height:1}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sign{position:relative;text-align:center;padding:clamp(40px,7vw,80px) 20px clamp(28px,5vw,48px);
+  background-color:var(--peach);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23FF7A59' opacity='.18'%3E%3Cg transform='translate(22 26) rotate(-18)'%3E%3Cellipse cx='0' cy='8' rx='9' ry='7.5'/%3E%3Ccircle cx='-9' cy='-4' r='3.6'/%3E%3Ccircle cx='-3' cy='-9' r='3.6'/%3E%3Ccircle cx='4' cy='-9' r='3.6'/%3E%3Ccircle cx='10' cy='-4' r='3.6'/%3E%3C/g%3E%3Cg transform='translate(84 82) rotate(16)'%3E%3Cellipse cx='0' cy='8' rx='9' ry='7.5'/%3E%3Ccircle cx='-9' cy='-4' r='3.6'/%3E%3Ccircle cx='-3' cy='-9' r='3.6'/%3E%3Ccircle cx='4' cy='-9' r='3.6'/%3E%3Ccircle cx='10' cy='-4' r='3.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  border-bottom:4px dashed var(--coral)}
+.sign h1{margin:0;font-size:clamp(64px,13vw,116px);line-height:1;color:var(--coral)}
+.sign h1 a{text-decoration:none}
+.sign p{margin:10px 0 0;font-size:18px;color:var(--soft)}
+</style>
+<header class="sign">
+  <h1><a href="#">냥심당</a></h1>
+  <p>올리브와 밀크가 사는 집</p>
+</header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,16px) 64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(20px,4vw,40px)}
+.card{display:block;text-decoration:none;background:var(--card);border-radius:28px;padding:18px 18px 24px;
+  box-shadow:0 10px 30px -12px rgba(120,60,40,.25);text-align:center;transition:transform .25s ease,box-shadow .25s ease}
+.photo{overflow:hidden;border-radius:22px;aspect-ratio:1;background:var(--peach)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.card:hover,.card:focus-visible{transform:translateY(-6px);box-shadow:0 18px 36px -14px rgba(120,60,40,.35)}
+.card:hover img,.card:focus-visible img,.card:active img,.hero:hover img,.hero:active img{transform:scale(1.07)}
+.name{display:block;font-size:clamp(42px,7vw,52px);margin-top:16px}
+.meta{display:block;color:var(--soft);font-size:16px;margin-top:4px}
+.go{display:inline-block;margin-top:14px;padding:8px 18px;border-radius:999px;background:var(--coral);color:#fff;font-weight:700;font-size:15px}
+</style>
+<main>
+  <section id="home" aria-label="고양이 목록">
+    <div class="grid" id="cards"></div>
+  </section>
+
+<style>
+#detail[hidden],#home[hidden]{display:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--coral);
+  color:var(--coral);font-weight:700;text-decoration:none;margin-bottom:24px}
+.back:hover{background:var(--coral);color:#fff}
+.profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;
+  background:var(--card);border-radius:32px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 30px -12px rgba(120,60,40,.25)}
+.hero{border-radius:24px}
+.profile h2{margin:0;font-size:clamp(58px,9vw,84px);color:var(--coral)}
+.facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
+.facts li{display:grid;grid-template-columns:3.2em 1fr;gap:12px;align-items:baseline;padding:10px 16px;border-radius:16px;background:var(--peach);
+  font-family:"Hi Melody","Gowun Dodum",sans-serif;line-height:1.1}
+.facts b{color:var(--soft);font-weight:400;font-size:23px}
+.facts span{font-weight:400;font-size:28px}
+.facts small{font:inherit;color:inherit;white-space:nowrap}
+@media(max-width:700px){.profile{grid-template-columns:1fr}.profile h2{text-align:center}}
+</style>
+  <section id="detail" hidden aria-live="polite"></section>
+</main>
+
+<style>
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 40px}
+</style>
+<footer>© 냥심당 · 올리브와 밀크</footer>
+
+<script>
+{
+/* ▼ 고양이를 추가하려면 아래 목록에 한 마리를 더 적고, cats 폴더에 사진을 넣으면 돼요 */
+const cats = [
+  { id: "olive", name: "올리브", birthday: "2022-05-22", breed: "랙돌 (바이컬러)", gender: "남자아이", photo: "cats/olive.jpg" },
+  { id: "milk",  name: "밀크",   birthday: "2022-06-25", breed: "래가퍼 (랙돌 + 먼치킨)", gender: "여자아이", photo: "cats/milk.jpg" }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parse = d => { const [y,m,day] = d.split("-").map(Number); return {y, m, day}; };
+const age = d => {
+  const b = parse(d), t = new Date();
+  let a = t.getFullYear() - b.y;
+  if (t.getMonth()+1 < b.m || (t.getMonth()+1 === b.m && t.getDate() < b.day)) a--;
+  return a;
+};
+const days = d => {
+  const b = parse(d), t = new Date();
+  return Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(b.y, b.m - 1, b.day)) / 86400000);
+};
+const kdate = d => { const b = parse(d); return `${b.y}년 ${b.m}월 ${b.day}일`; };
+
+const home = document.getElementById("home");
+const detail = document.getElementById("detail");
+
+document.getElementById("cards").innerHTML = cats.map(c => `
+  <a class="card" href="#${esc(c.id)}">
+    <div class="photo"><img src="${esc(c.photo)}" alt="${esc(c.name)} 얼굴 사진"></div>
+    <span class="name">${esc(c.name)}</span>
+    <span class="meta">${esc(c.breed)} · ${esc(c.gender)}</span>
+    <span class="go">소개 보기</span>
+  </a>`).join("");
+
+function show() {
+  const id = location.hash.slice(1);
+  const c = cats.find(x => x.id === id);
+  if (!c) { home.hidden = false; detail.hidden = true; document.title = "냥심당"; return; }
+  detail.innerHTML = `
+    <a class="back" href="#">← 처음으로</a>
+    <article class="profile">
+      <div class="photo hero"><img src="${esc(c.photo)}" alt="${esc(c.name)} 얼굴 사진"></div>
+      <div>
+        <h2>${esc(c.name)}</h2>
+        <ul class="facts">
+          <li><b>나이</b><span>${age(c.birthday)}살 <small>(${days(c.birthday).toLocaleString("ko-KR")}일)</small></span></li>
+          <li><b>생일</b><span>${kdate(c.birthday)}</span></li>
+          <li><b>품종</b><span>${esc(c.breed)}</span></li>
+          <li><b>성별</b><span>${esc(c.gender)}</span></li>
+        </ul>
+      </div>
+    </article>`;
+  home.hidden = true; detail.hidden = false;
+  document.title = c.name + " · 냥심당";
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", show);
+show();
+}
+</script>
+</body>
+</html>
