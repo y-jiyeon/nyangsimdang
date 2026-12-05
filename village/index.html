@@ -156,7 +156,7 @@ body.outside #rbtns #hideBtn{padding-top:33px;font-size:18px}body.outside #rbtns
 #logo .lp{display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin:0 .12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23ffc6d0' stroke='%23e9a3b2' stroke-width='3'%3E%3Cellipse cx='17' cy='43' rx='10' ry='13' transform='rotate(-20 17 43)'/%3E%3Cellipse cx='37' cy='22' rx='11' ry='14' transform='rotate(-8 37 22)'/%3E%3Cellipse cx='63' cy='22' rx='11' ry='14' transform='rotate(8 63 22)'/%3E%3Cellipse cx='83' cy='43' rx='10' ry='13' transform='rotate(20 83 43)'/%3E%3Cpath d='M50 45c15 0 32 16 32 32 0 12-10 18-20 16-6-1-8-4-12-4s-6 3-12 4c-10 2-20-4-20-16 0-16 17-32 32-32z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 #logo .lb{display:none;font:400 15px "Gamja Flower",sans-serif;letter-spacing:.12em;position:relative;padding-bottom:5px}
 #logo .lb svg{position:absolute;left:0;bottom:0;width:100%;height:5px}
-#logo .lc{display:none;font:600 14px "Fredoka",sans-serif;line-height:1}
+#logo .lc{display:block;font:600 14px "Fredoka",sans-serif;line-height:1}
 #logo .lc small{display:block;font:400 9px "Gamja Flower",sans-serif;letter-spacing:.3em;margin-top:1px}
 #logo .lb{display:inline-block}#introLogo{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);pointer-events:none;color:#6b4c47;text-align:center;white-space:nowrap;text-shadow:0 0 5px rgba(255,248,240,.95)}
 #introLogo .lp{display:inline-block;width:1em;height:1em;vertical-align:-.12em;margin:0 .12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23ffc6d0' stroke='%23e9a3b2' stroke-width='3'%3E%3Cellipse cx='17' cy='43' rx='10' ry='13' transform='rotate(-20 17 43)'/%3E%3Cellipse cx='37' cy='22' rx='11' ry='14' transform='rotate(-8 37 22)'/%3E%3Cellipse cx='63' cy='22' rx='11' ry='14' transform='rotate(8 63 22)'/%3E%3Cellipse cx='83' cy='43' rx='10' ry='13' transform='rotate(20 83 43)'/%3E%3Cpath d='M50 45c15 0 32 16 32 32 0 12-10 18-20 16-6-1-8-4-12-4s-6 3-12 4c-10 2-20-4-20-16 0-16 17-32 32-32z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
@@ -250,7 +250,7 @@ body:has(#toast.on) #prompt{top:max(214px,calc(env(safe-area-inset-top) + 206px)
 </style></head><body data-logo="B">
 <div id="stage"></div><div id="paper"></div>
 <div id="rotateMsg" aria-live="polite"><div class="ph"></div><p>폰을 <b>가로</b>로 돌려주세요</p><small>돌리면 시작 화면이 나와요 🐾</small><button id="rotSkip" type="button">그냥 세로로 할래요</button></div>
-<div id="logo" aria-hidden="true"><span class="lb">NYANG<i class="lp"></i>SIMDANG<svg viewBox="0 0 300 22" preserveAspectRatio="none"><path d="M2 14 C60 2 120 22 190 10 C230 4 260 6 290 16" fill="none" stroke="#ffc6d0" stroke-width="7" stroke-linecap="round"/></svg></span></div>
+<div id="logo" aria-hidden="true"><span class="lc">NYANG<i class="lp"></i>SIMDANG<small>냥 심 당 마 을</small></span></div>
 <div id="hud"><div class="chip" id="titleChip"><b>냥심당 마을</b></div><div class="chip" id="stateChip">가만히 있어요</div></div>
 <script>{let o='',t=0;setInterval(()=>{const e=document.getElementById('stateChip');if(!e)return;if(e.textContent!==o){o=e.textContent;t=Date.now();e.classList.remove('dim');}else if(Date.now()-t>3000)e.classList.add('dim');},250);}</script>
 <div id="toast" role="status" aria-live="polite"></div><div id="zz" aria-hidden="true"><i>z</i><i>Z</i><i>z</i></div>
