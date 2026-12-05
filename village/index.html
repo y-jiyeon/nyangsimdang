@@ -341,7 +341,9 @@ let sb=null;if(hasSB){try{sb=window.supabase.createClient(URL_,KEY,{auth:{persis
 const btn=document.createElement('button');btn.id='acctBtn';btn.type='button';
 const intro=document.getElementById('intro');(intro||document.body).appendChild(btn);
 const dlg=document.createElement('div');dlg.id='acct';dlg.hidden=true;document.body.appendChild(dlg);
-let user=null,ready=false,mode='in',msg='',ok=false,lastSave=0,timer=0,busy=false;
+let user=null,ready=false,mode='in',msg='',ok=false,lastSave=0,timer=0,busy=false,gate=false;
+function openGate(){gate=true;if(intro)intro.style.visibility='hidden';mode='in';render();}
+function closeGate(){gate=false;dlg.hidden=true;if(intro)intro.style.visibility='';}
 const getLocal=()=>{try{return JSON.parse(localStorage.nyangOut||'null');}catch(e){return null;}};
 const prog=d=>!!d&&((d.plots||[]).some(p=>p&&p.s>0)||d.shells>0||d.fish>0||Object.keys(d.inv||{}).length>0||Object.keys(d.book||{}).length>0);
 const emailOf=id=>{const b=new TextEncoder().encode(id.trim().toLowerCase());return 'n'+Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('')+'@nyang-village.app';};
@@ -368,10 +370,10 @@ async function afterLogin(){ // 로그인 직후: 이 폰 기록과 계정 기�
  if(s&&s.uid===user.id&&ct<=s.ts){ready=true;await push();return done();}
  if(lt===ct&&lt){ready=true;setSync(user.id,ct);return done();}
  chooseDlg(loc,cd);}
-function done(){msg='로그인했어요! 기록이 저장돼요 ☁';ok=true;render();}
+function done(){msg='';ok=true;closeGate();}
 function chooseDlg(loc,cd){
  dlg.hidden=false;dlg.innerHTML='<div class="box"><h2>어느 기록을 쓸까요?</h2><p class="note">이 폰과 계정 둘 다 기록이 있어요. 고른 쪽으로 맞춰지고, 안 고른 쪽은 사라져요.</p><div class="row"><button class="go" id="ac_loc">이 폰 기록<br><small>'+fmt(loc&&loc.ts)+'</small></button><button class="go" id="ac_cld">계정 기록<br><small>'+fmt(cd&&cd.ts)+'</small></button></div></div>';
- $('#ac_loc').onclick=async()=>{ready=true;await push();msg='이 폰 기록을 계정에 저장했어요 ☁';ok=true;render();};
+ $('#ac_loc').onclick=async()=>{ready=true;await push();msg='';ok=true;closeGate();};
  $('#ac_cld').onclick=()=>applyCloud(cd,(cd&&cd.ts)||0);}
 async function doAuth(){
  const id=($('#ac_id').value||'').trim(),pw=$('#ac_pw').value||'';if(busy)return;
@@ -397,10 +399,10 @@ function render(keep){
  else{h+='<div class="tabs"><button id="ac_tin" class="'+(mode==='in'?'on':'')+'">로그인</button><button id="ac_tup" class="'+(mode==='up'?'on':'')+'">처음이에요 (가입)</button></div><input id="ac_id" placeholder="아이디" autocomplete="username" maxlength="16"><div class="note" style="font-size:13px;margin:0 0 2px 4px;opacity:.75">한글·영문·숫자로 만들 수 있어요 (2~16자)</div><input id="ac_pw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="'+(mode==='up'?'new-password':'current-password')+'"><button class="go" id="ac_go">'+(mode==='up'?'가입하고 시작':'로그인')+'</button><p class="note">이메일 없이 아이디만 만들어요. 비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 둬요!</p>';}
  h+='<div class="msg'+(ok?' ok':'')+'" id="ac_msg">'+msg+'</div>';
  h+='<hr><b>💾 저장 코드</b><p class="note">코드를 복사해 두었다가, 다른 폰이나 다른 주소에서 붙여넣으면 기록이 이어져요.</p><div class="row"><button class="sm" id="ac_cp">코드 복사</button></div><textarea id="ac_ta" placeholder="여기에 저장 코드를 붙여넣고 불러오기"></textarea><button class="sm alt" id="ac_ld">불러오기</button>';
- h+='<button class="x" id="ac_x">닫기</button></div>';
+ h+=gate?'<button class="sm alt" id="ac_guest" style="display:block;margin:10px auto 0;min-width:150px">게스트 진행</button></div>':'<button class="x" id="ac_x">닫기</button></div>';
  dlg.innerHTML=h;dlg.hidden=false;if(iv)$('#ac_id').value=iv;
  const on=(i,f)=>{const e=$(i);if(e)e.onclick=f;};
- on('#ac_x',()=>{dlg.hidden=true;msg='';});on('#ac_tin',()=>{mode='in';msg='';render(1);});on('#ac_tup',()=>{mode='up';msg='';render(1);});on('#ac_go',doAuth);
+ on('#ac_x',()=>{dlg.hidden=true;msg='';});on('#ac_guest',()=>{msg='';closeGate();});on('#ac_tin',()=>{mode='in';msg='';render(1);});on('#ac_tup',()=>{mode='up';msg='';render(1);});on('#ac_go',doAuth);
  const pw=$('#ac_pw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')doAuth();};
  on('#ac_now',async()=>{const o=await push();msg=o?'저장했어요 ☁':'저장이 안 됐어요. 잠시 뒤 다시 해봐요';ok=o;render();});
  on('#ac_out',async()=>{try{await sb.auth.signOut();}catch(e){}user=null;ready=false;label();msg='로그아웃했어요';ok=true;render();});
@@ -411,7 +413,7 @@ function render(keep){
 }
 btn.addEventListener('click',e=>{e.stopPropagation();render();});
 label();
-if(sb){sb.auth.getSession().then(async({data})=>{if(data&&data.session){user=data.session.user;label();await afterLogin2();}else{ready=false;}}).catch(()=>{});}
+if(sb){sb.auth.getSession().then(async({data})=>{if(data&&data.session){user=data.session.user;label();await afterLogin2();}else{ready=false;openGate();}}).catch(()=>{openGate();});}
 async function afterLogin2(){ // 이미 로그인된 채로 열었을 때는 조용히 맞추기
  const {data:row,error}=await sb.from('nyang_saves').select('data').eq('user_id',user.id).maybeSingle();if(error)return;
  const loc=getLocal(),lp=prog(loc),cd=row&&row.data,cp=prog(cd),s=sync(),lt=(loc&&loc.ts)||0,ct=(cd&&cd.ts)||0;
