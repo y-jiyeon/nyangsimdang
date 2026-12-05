@@ -265,12 +265,8 @@ body:has(#toast.on) #prompt{top:max(214px,calc(env(safe-area-inset-top) + 206px)
 <div id="fCard" hidden><div class="in"><div class="em"></div><h3></h3><p class="sz"></p><p class="nw"></p><p class="say"></p><div class="row"><button class="go">또 던지기</button><button class="sub">그만하기</button></div></div></div>
 <div id="flash"></div>
 <div id="panel" hidden>
-  <h2>랙돌에게 시킬 동작</h2>
-  <p style="margin:-4px 0 8px;font-size:15px;opacity:.75">그루밍 · 기지개 · 하품 · 뒹굴기 · 몸털기 · 잠자기 같은 건 랙돌이 상황에 맞게 알아서 해요 🐾</p>
   <div class="grid" id="acts"></div>
-  <div class="look"><span>쳐다보기</span>
-    <button class="pill" data-look="up" aria-label="위 보기">↑</button><button class="pill" data-look="down" aria-label="아래 보기">↓</button>
-    <button class="pill" data-look="left" aria-label="왼쪽 보기">←</button><button class="pill" data-look="right" aria-label="오른쪽 보기">→</button></div>
+  <div class="dp" role="group" aria-label="쳐다보기"><button class="dk u" data-look="up" aria-label="위 보기">↑</button><button class="dk l" data-look="left" aria-label="왼쪽 보기">←</button><i aria-hidden="true">👀</i><button class="dk r" data-look="right" aria-label="오른쪽 보기">→</button><button class="dk d" data-look="down" aria-label="아래 보기">↓</button></div>
 </div>
 <div id="goSheet" hidden><div class="in"><h4>📍 어디로 갈까요?</h4><button data-go="door">🏡 집 앞</button><button data-go="garden">🌱 냥냥 텃밭</button><button data-go="beach">🏖 바닷가</button><button data-go="pier">🎣 부두 끝 (낚시)</button><button data-book="1" style="border-style:dashed">📒 냥냥 수첩 (모은 것)</button><button data-go="home" class="home">🏠 집 안으로</button><h4 style="margin-top:4px">🌤 하늘</h4><div class="sky"><button data-sky="auto" class="on">🔄 자동</button><button data-sky="morning">🌄 아침</button><button data-sky="noon">☀️ 낮</button><button data-sky="sunset">🌇 노을</button><button data-sky="night">🌙 밤</button></div></div></div>
 <div id="intro"><div id="introLogo" aria-hidden="true"><span class="lc">NYANG<i class="lp"></i>SIMDANG<small>냥 심 당 마 을</small></span></div><div class="card">
@@ -425,6 +421,21 @@ async function afterLogin2(){ // 이미 로그인된 채로 열었을 때는 조
  chooseDlg(loc,cd);}
 })();
 </script>
+<style>
+/* 동작 팝업 리뉴얼: 둥근 버튼 5개 + 쳐다보기 십자 */
+body #panel{--bw:56px;--bh:62px;--dp:78px;display:flex !important;flex-direction:row;align-items:center;gap:10px !important;width:max-content !important;max-width:calc(100vw - 16px) !important;padding:8px 12px !important;border-radius:30px !important;background:rgba(255,248,240,.55) !important;border:1.5px solid var(--line) !important;box-shadow:none !important;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+body #panel[hidden]{display:none !important}
+body #acts{display:flex !important;gap:8px !important;grid-template-columns:none !important}
+body #acts .pill{grid-column:auto !important;flex:none;width:var(--bw) !important;height:var(--bh) !important;min-height:0 !important;padding:0 !important;border-radius:28px 28px 22px 22px !important;border:1.5px solid var(--line) !important;background:rgba(255,255,255,.75) !important;box-shadow:none !important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 13px "Gaegu",sans-serif !important;line-height:1 !important;color:var(--ink)}
+body #acts .pill.on{background:#ffd9e2 !important}
+#acts em{font-style:normal;font-size:calc(var(--bw)*.45);line-height:1.1}#acts small{font-size:13px;line-height:1.05}
+body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);border-radius:50%;background:rgba(255,255,255,.6);border:1.5px solid var(--line);margin:0 !important;display:block !important}
+#panel .dp i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:calc(var(--dp)*.24);pointer-events:none}
+#panel .dp .dk{position:absolute;width:30%;height:30%;padding:0;border:0;background:transparent;color:var(--ink);font:700 calc(var(--dp)*.22) "Gaegu",sans-serif;display:grid;place-items:center;touch-action:manipulation}
+#panel .dp .dk:active{background:#ffd9e2;border-radius:50%}
+#panel .dp .u{left:35%;top:3%}#panel .dp .d{left:35%;bottom:3%}#panel .dp .l{left:3%;top:35%}#panel .dp .r{right:3%;top:35%}
+@media(max-height:520px){body #panel{--bw:44px;--bh:50px;--dp:62px;gap:6px !important;padding:5px 8px !important;border-radius:24px !important;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 108px) !important}body #acts{gap:5px !important}#acts small{font-size:11px}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 /* ===== 냥심당마을 소리 ===== */
@@ -1210,7 +1221,7 @@ const NAMES={knead:'꾹꾹 꾹꾹',hunt:'사냥감 노리는 중',rub:'부비부
   groom:'그루밍 중',stretch:'쭈욱 기지개',yawn:'하아아암',scratch:'앞발로 휙휙',look:'두리번두리번',meow:'야옹~',eat:'냠냠 밥 먹는 중',drink:'할짝할짝 물 마시는 중'};
 NAMES.hide='숨는 중';
 const ACTS=['sit','lie','belly','knead','meow'];/* 직접 시키는 동작은 5개만, 나머지는 랙돌이 알아서 해요 */
-const LABEL={sit:'앉기',lie:'엎드리기',belly:'배까기',groom:'그루밍',stretch:'기지개',yawn:'하품',scratch:'할퀴기',look:'두리번',knead:'꾹꾹이',hunt:'사냥 자세',rub:'비비기',sleep:'잠자기',shake:'몸 털기',meow:'야옹',startle:'깜짝!',roll:'뒹굴기',eat:'밥 먹기',drink:'물 마시기'};
+const LABEL={sit:'앉기',lie:'엎드리기',belly:'발라당',groom:'그루밍',stretch:'기지개',yawn:'하품',scratch:'할퀴기',look:'두리번',knead:'꾹꾹이',hunt:'사냥 자세',rub:'비비기',sleep:'잠자기',shake:'몸 털기',meow:'야옹',startle:'깜짝!',roll:'뒹굴기',eat:'밥 먹기',drink:'물 마시기'};
 const DUR={stretch:2.6,yawn:1.9,scratch:3.4,look:4.5,meow:1.3,shake:1.1,startle:1.6,hunt:2.9,rub:3.6,roll:4.6},NEXT={stretch:'yawn',roll:'belly'};
 const TAIL={
   relax:{l:'살랑살랑',tb:-.45,tc:1,ty:0,wag:.18,ws:1.6,tip:.1,tw:0},
@@ -1494,7 +1505,7 @@ function onTap(x,y){if(OUT.on){if(OUT.tapGo)OUT.tapGo(x,y);return;}
   if(['sit','lie','meow'].includes(act)||!act){look.hy=clamp(Math.atan2(lx,lz),-1.1,1.1);look.hp=clamp(-Math.atan2(v.y,Math.hypot(lx,lz)),-.8,.7);look.hr=0;look.until=clock+3;idleT=0;}}
 
 /* 버튼 */
-const actsEl=$('#acts');actsEl.innerHTML=ACTS.map(a=>`<button class="pill" data-act="${a}">${LABEL[a]}</button>`).join('');
+const actsEl=$('#acts');const ACTI={sit:'🐱',lie:'🛏️',belly:'🙃',knead:'🐾',meow:'💬'};actsEl.innerHTML=ACTS.map(a=>`<button class="pill" data-act="${a}"><em>${ACTI[a]||'🐾'}</em><small>${LABEL[a]}</small></button>`).join('');
 function syncPills(){for(const b of actsEl.children)b.classList.toggle('on',b.dataset.act===act);}
 actsEl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)startAct(b.dataset.act);});
 const LOOKS={up:[-.7,0],down:[.6,0],left:[0,.9],right:[0,-.9]};
