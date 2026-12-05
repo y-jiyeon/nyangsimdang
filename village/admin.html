@@ -22,6 +22,7 @@ th{font-size:14px;opacity:.75}
 .tag{display:inline-block;padding:0 8px;border-radius:10px;background:#ffe9a8;color:#6b4c47;font-size:14px;margin-left:4px}
 .sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.sum div{background:#fff;border:1.5px solid #78aec8;border-radius:14px;padding:6px 14px}.sum b{font-size:24px;display:block}
 .row{display:flex;gap:6px;flex-wrap:wrap}
+#dm{position:fixed;inset:0;background:rgba(40,60,75,.45);display:grid;place-items:center;padding:16px;z-index:10}#dm[hidden]{display:none}#dm .box{background:#fff;border:1.5px solid #e3907f;border-radius:18px;padding:18px 20px;max-width:360px;width:100%;text-align:center}#dm p{margin:0 0 12px;font-size:19px;line-height:1.35}#dm .row{justify-content:center}
 @media(max-width:640px){.hide{display:none}}
 </style>
 </head>
@@ -40,6 +41,7 @@ th{font-size:14px;opacity:.75}
   <div class="card" id="pwbox" hidden><p style="margin:0 0 6px"><b id="pwwho"></b> 님의 새 비밀번호 (6자 이상)</p><input id="npw" placeholder="새 비밀번호"><div class="row"><button id="pwok">바꾸기</button><button class="alt" id="pwno">취소</button></div></div>
 </div>
 </div>
+<div id="dm" hidden><div class="box"><p id="dmt"></p><div class="row"><button class="warn" id="dmyes">Yes, 삭제할래요</button><button class="alt" id="dmno">아니요</button></div></div></div>
 <script src="../vendor/supabase-js-2.45.4.js"></script>
 <script>
 const URL_='https://xhzjbawzaszkbkmyfqew.supabase.co',KEY='sb_publishable_gKfyqXZTA-kDjsTg-C281Q_s7E4O86J';
@@ -48,7 +50,7 @@ const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRe
 const emailOf=id=>'n'+Array.from(new TextEncoder().encode(id.trim().toLowerCase())).map(x=>x.toString(16).padStart(2,'0')).join('')+'@nyang-village.app';
 const fmt=t=>{if(!t)return '-';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pwTarget=null;
+let pwTarget=null,delTarget=null;
 function say(t,ok){const m=$('#msg');m.textContent=t||'';m.className='msg'+(ok?' ok':'');}
 async function call(body){const {data,error}=await sb.functions.invoke('admin',{body});
  if(error){let st=error.context&&error.context.status;return {error:st===403?'not_admin':'failed'};}return data;}
@@ -68,8 +70,9 @@ $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click();};
 $('#refresh').onclick=load;$('#out').onclick=async()=>{await sb.auth.signOut();show(false);};
 $('#rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.r){pwTarget=b.dataset.r;$('#pwwho').textContent=b.dataset.n;$('#npw').value='';$('#pwbox').hidden=false;$('#npw').focus();return;}
- if(b.dataset.d){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='정말 삭제?';setTimeout(()=>{b.dataset.armed='';b.textContent='삭제';},4000);return;}
-  say('삭제 중…',true);const r=await call({action:'delete',user_id:b.dataset.d});if(r.ok){say(b.dataset.n+' 님을 삭제했어요 (자리 반환)',true);load();}else say('삭제하지 못했어요');}};
+ if(b.dataset.d){delTarget={id:b.dataset.d,n:b.dataset.n};$('#dmt').innerHTML='정말로 삭제하시겠어요?<br><b>'+esc(b.dataset.n)+'</b> 님의 계정과 게임 기록이 모두 사라지고 되돌릴 수 없어요.';$('#dm').hidden=false;}};
+$('#dmno').onclick=()=>{$('#dm').hidden=true;delTarget=null;};
+$('#dmyes').onclick=async()=>{const t=delTarget;$('#dm').hidden=true;delTarget=null;if(!t)return;say('삭제 중…',true);const r=await call({action:'delete',user_id:t.id});if(r.ok){say(t.n+' 님을 삭제했어요 (자리 반환)',true);load();}else say('삭제하지 못했어요');};
 $('#pwno').onclick=()=>{$('#pwbox').hidden=true;pwTarget=null;};
 $('#pwok').onclick=async()=>{const pw=$('#npw').value;if(pw.length<6){say('비밀번호는 6자 이상이에요');return;}
  const r=await call({action:'reset',user_id:pwTarget,password:pw});$('#pwbox').hidden=true;say(r.ok?'비밀번호를 바꿨어요. 친구에게 새 비밀번호를 알려줘요':'바꾸지 못했어요',!!r.ok);pwTarget=null;};
