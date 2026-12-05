@@ -630,7 +630,7 @@ stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),BG='#efe2d6';
 scene.background=new THREE.Color(BG);scene.fog=new THREE.Fog(BG,18,40);
 const camera=new THREE.PerspectiveCamera(48,1,.1,100);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?62:48;camera.updateProjectionMatrix();}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?68:56;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
 
@@ -1315,7 +1315,7 @@ const st={x:-1.6,z:1.4,y:0,vy:0,yaw:.6,speed:0,ground:true,ph:0,crouch:0,land:0}
 let earRnd=[0,0],earT=[1,2],gazeT=4,gazeOn=0,lblink=0,prevYaw=0,turnSm=0;
 let act=null,actT=0,idleT=0,blink=0,blinkT=2,twitch=0,twitchT=3,twitchEar=0;
 const look={hp:0,hy:0,hr:0,until:0};
-const cam={yaw:.5,pitch:.14,dist:3.1,tx:-1.6,ty:.5,tz:1.4};
+const cam={yaw:.5,pitch:.28,dist:6,tx:-1.6,ty:.5,tz:1.4};
 const keys={},joy={x:0,y:0};
 let clock=0;
 function toast(msg){const q=toast.q||(toast.q=[]);if(toast.cur===msg||q.includes(msg))return;const now=performance.now();if(toast.cur&&now-toast.t0<1300){if(q.length<3)q.push(msg);clearTimeout(toast.h);toast.h=setTimeout(toastNext,1300-(now-toast.t0));return;}toastShow(msg);}
@@ -1498,10 +1498,10 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size==1&&stroke){stroke.d+=Math.abs(dx)+Math.abs(dy);if(stroke.d-(stroke.h||0)>70){stroke.h=stroke.d;heartPop(e.clientX,e.clientY);}if(tap)tap.moved+=Math.abs(dx)+Math.abs(dy);if(stroke.d>130&&!stroke.done&&st.ground){stroke.done=1;startAct('rub');petN++;if(petN<=2||petN%5==0)toast('골골골… 쓰다듬어 주니 좋아해요 💕');}return;}
   if(ptrs.size==1){cam.yaw-=dx*.008;cam.pitch=clamp(cam.pitch+dy*.004,.02,.5);if(tap)tap.moved+=Math.abs(dx)+Math.abs(dy);}
-  else if(ptrs.size==2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){if(!OUT.on)cam.dist=clamp(dist0*pinch0/d,1.5,4.5);};}});
+  else if(ptrs.size==2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0){if(!OUT.on)cam.dist=clamp(dist0*pinch0/d,1.5,9);};}});
 const pEnd=e=>{ptrs.delete(e.pointerId);if(tap&&tap.moved<10&&performance.now()-tap.t<350)onTap(e.clientX,e.clientY);tap=null;if(ptrs.size<2)pinch0=0;};
 cv.addEventListener('pointerup',pEnd);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);tap=null;});
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*(1+e.deltaY*.001),1.5,4.5);},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*(1+e.deltaY*.001),1.5,9);},{passive:false});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function onTap(x,y){if(OUT.on){if(OUT.tapGo)OUT.tapGo(x,y);return;}
   $('#panel').hidden=true;$('#emoteBtn').setAttribute('aria-expanded','false');
