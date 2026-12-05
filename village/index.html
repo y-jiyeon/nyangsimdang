@@ -907,28 +907,28 @@ Cy(.1,.08,.16,'#e7a98b',RX-.28,3.06,-.35);for(let k=0;k<7;k++){const v=Sp(.03,.1
 /* 조명 */
 const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
 const cord=(x,y0,y1,z,c='#8a7464')=>{Cy(.008,.008,y1-y0,c,x,(y0+y1)/2,z,null,6);};
-const brass='#c9a46a';
+const brass='#c9a46a';const hy=y=>(y+RH-.24)/2;// 조명줄 길이 절반
 // 1) 거실 테이블 위: 큰 종이 등 (리브 무늬)
-{const LX=-3.7,LY=3.35,LZ=SZ;const pt=tex(256,256,(g,w,h)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=16){g.fillStyle='rgba(214,180,140,.55)';g.fillRect(0,y,w,2);}for(let k=0;k<200;k++){g.fillStyle=`rgba(230,200,160,${rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,rnd()*30,1);}});
+{const LX=-3.7,LY=hy(3.35),LZ=SZ;const pt=tex(256,256,(g,w,h)=>{g.fillStyle='#fff6e6';g.fillRect(0,0,w,h);for(let y=8;y<h;y+=16){g.fillStyle='rgba(214,180,140,.55)';g.fillRect(0,y,w,2);}for(let k=0;k<200;k++){g.fillStyle=`rgba(230,200,160,${rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,rnd()*30,1);}});
  const s=new THREE.Mesh(new THREE.SphereGeometry(.46,32,24),new THREE.MeshBasicMaterial({map:pt,color:'#fff2dc'}));s.scale.y=.86;s.position.set(LX,LY,LZ);room.add(s);
  Cy(.07,.07,.04,brass,LX,LY+.41,LZ,null,16);cord(LX,LY+.42,RH-.24,LZ);
  const l=new THREE.PointLight('#ffd7a3',.55,7,1.6);l.position.set(LX,LY-.1,LZ);scene.add(l);
  const pool=new THREE.Mesh(new THREE.CircleGeometry(1.4,40),new THREE.MeshBasicMaterial({color:'#ffcf8a',transparent:true,opacity:.08,depthWrite:false}));pool.rotation.x=-PI/2;pool.position.set(LX,.012,LZ);room.add(pool);}
 // 2) 방 가운데: 유백색 유리 구 3개 + 황동 캡
-{const C=[[1.0,3.15,.2],[1.45,3.55,.65],[.6,3.75,.8]];const base=new THREE.Group();room.add(base);
+{const C=[[1.0,hy(3.15),.2],[1.45,hy(3.55),.65],[.6,hy(3.75),.8]];const base=new THREE.Group();room.add(base);
  Cy(.22,.22,.04,brass,1.0,RH-.26,.55,null,24);
  for(const[x,y,z]of C){const s=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),glow('#fff4e2'));s.position.set(x,y,z);room.add(s);
   const halo=new THREE.Mesh(new THREE.SphereGeometry(.23,20,14),glow('#ffe2b8',.18));halo.position.set(x,y,z);room.add(halo);
   Cy(.05,.07,.07,brass,x,y+.18,z,null,16);cord(x,y+.21,RH-.28,z,brass);}
- const l=new THREE.PointLight('#ffe0b5',.45,7,1.6);l.position.set(1.0,3.3,.5);scene.add(l);}
+ const l=new THREE.PointLight('#ffe0b5',.45,7,1.6);l.position.set(1.0,hy(3.3),.5);scene.add(l);}
 // 3) 부엌 조리대 위: 주름진 도자기 펜던트 2개
 const pleatT=tex(256,64,(g,w,h)=>{for(let x=0;x<w;x+=16){const gr=g.createLinearGradient(x,0,x+16,0);gr.addColorStop(0,'#fffdf8');gr.addColorStop(.5,'#efe6d8');gr.addColorStop(1,'#fffdf8');g.fillStyle=gr;g.fillRect(x,0,16,h);}});
-for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=2.2;const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.22,.26,48,1,true),new THREE.MeshToonMaterial({color:'#ffffff',map:pleatT,gradientMap:grad2,side:THREE.DoubleSide,emissive:'#5a4a3a',emissiveIntensity:.25}));sh.position.set(x,y,z);room.add(sh);
+for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=hy(2.2);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.22,.26,48,1,true),new THREE.MeshToonMaterial({color:'#ffffff',map:pleatT,gradientMap:grad2,side:THREE.DoubleSide,emissive:'#5a4a3a',emissiveIntensity:.25}));sh.position.set(x,y,z);room.add(sh);
  const t=new THREE.Mesh(new THREE.TorusGeometry(.22,.008,6,30),RM(brass));t.rotation.x=PI/2;t.position.set(x,y-.13,z);room.add(t);
  const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),glow('#fff1d6'));b.position.set(x,y-.08,z);room.add(b);Cy(.035,.035,.05,brass,x,y+.15,z,null,12);cord(x,y+.17,RH-.24,z);}
 {const l=new THREE.PointLight('#ffe3bd',.3,4,1.8);l.position.set(-3.85,1.95,-RZ+.95);scene.add(l);}
 // 4) 넓은 거실 가운데: 구름 + 파스텔 별 조명
-{const X=4.5,Z=4.2,Y=4.0,cm=new THREE.MeshBasicMaterial({color:'#fffaf4'});
+{const X=4.5,Z=4.2,Y=hy(4.0),cm=new THREE.MeshBasicMaterial({color:'#fffaf4'});
  for(const[dx,dy,dz,r]of[[0,0,0,.55],[.55,-.08,.1,.42],[-.55,-.06,-.05,.45],[.25,.22,-.2,.4],[-.25,.2,.2,.38],[.9,-.15,0,.28],[-.95,-.12,.05,.26]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),cm);m.position.set(X+dx,Y+dy,Z+dz);room.add(m);}
  for(const[dx,r]of[[0,.75],[.5,.6],[-.5,.6]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),glow('#ffe9c8',.12));m.position.set(X+dx,Y,Z);room.add(m);}
  for(const x of[-.4,.4])cord(X+x,Y+.5,RH,Z,brass);Cy(.4,.4,.04,brass,X,RH-.04,Z,null,24);
