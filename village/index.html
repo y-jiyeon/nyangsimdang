@@ -928,7 +928,7 @@ for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=2.2;const sh=new THREE.Mesh(new THR
  const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),glow('#fff1d6'));b.position.set(x,y-.08,z);room.add(b);Cy(.035,.035,.05,brass,x,y+.15,z,null,12);cord(x,y+.17,RH-.24,z);}
 {const l=new THREE.PointLight('#ffe3bd',.3,4,1.8);l.position.set(-3.85,1.95,-RZ+.95);scene.add(l);}
 /* 숨을 곳: 구멍 뚫린 상자, 터널 / 몬스테라 / 햇빛 방석 / 스크래처 / 밥그릇 */
-const BXX=3.0,BXZ=-1.6,BXR=-.65,BXK=1.3,BXY=1.7;const bx=new THREE.Group();bx.position.set(BXX,0,BXZ);bx.rotation.y=BXR;bx.scale.set(BXK,BXY,BXK);room.add(bx);
+const BXX=3.0,BXZ=-1.6,BXR=-.65,BXK=1.8,BXY=1.8;const bx=new THREE.Group();bx.position.set(BXX,0,BXZ);bx.rotation.y=BXR;bx.scale.set(BXK,BXY,BXK);room.add(bx);
 for(const[w,h,d,x,y,z]of[[1.7,1.05,.05,0,.525,-.75],[.05,1.05,1.5,-.85,.525,0],[.05,1.05,1.5,.85,.525,0]])B(w,h,d,'#d8b088',x,y,z,boxT,bx);
 B(.45,1.05,.05,'#d8b088',-.625,.525,.75,boxT,bx);B(.45,1.05,.05,'#d8b088',.625,.525,.75,boxT,bx);B(.8,.35,.05,'#d8b088',0,.875,.75,boxT,bx);
 {const inner=new THREE.Mesh(new THREE.BoxGeometry(1.64,1.0,1.44),new THREE.MeshBasicMaterial({color:'#9c7550',side:THREE.BackSide}));inner.position.y=.5;bx.add(inner);}
@@ -1192,7 +1192,7 @@ const glintT=tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.
 const glints=eyes.map(e=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glintT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));sp.scale.set(.09,.09,1);sp.position.set(0,.005,.04);e.add(sp);return sp;});
 function nearestHide(maxD){let b=null,bd=maxD;for(const h of HIDES){const d=Math.hypot(h.tx-st.x,h.tz-st.z);if(d<bd){bd=d;b=h;}}return b;}
 const angDiff=(a,b)=>((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI;
-let hidePhase=null,tunK=0,bxK=0;
+let hidePhase=null,tunK=0,bxK=0,tnS=0;
 function enterHide(h){SFX.play({box:'box',tunnel:'tunnel',tunnel2:'tunnel',curtain:'curtain',blanket:'blanket',house:'blanket'}[h.id]);hide=h;hideGo=null;act=null;hidePhase='in';idleT=0;hideLock=true;st.speed=0;st.vy=0;st.ground=true;st.crouch=0;st.jt=null;
   const pts=[];
   if(h.y-st.y>.2){pts.push({x:h.tx,z:h.tz,y:st.y});pts.push({x:h.x,z:h.z,y:h.y,arc:1});pts.push({x:h.x,z:h.z,y:h.y});}
@@ -1443,7 +1443,7 @@ function update(dt){
   {const want=hide&&hide.id=='curtain'?clamp((-RZ+1.0-st.z)/.45,0,1):0;hideB+=(want-hideB)*(1-Math.exp(-dt*8));if(hideB>.002||hideB<-.002||want)bulgeCurtain(cur2,hideB,st.x);}
   blanketK+=((hide&&hide.id=='blanket'&&hidePhase=='hidden'?1:0)-blanketK)*(1-Math.exp(-dt*5));blanket.visible=blanketK>.02;if(blanket.visible){const br=(1+Math.sin(clock*1.6)*.03)*blanketK;blanket.position.set(st.x-Math.sin(st.yaw)*.12,st.y+.02,st.z-Math.cos(st.yaw)*.12);blanket.rotation.y=st.yaw;blanket.scale.set(.5*br,.5*br,.72);}
   cat.position.set(st.x,st.y,st.z);cat.rotation.y=st.yaw;
-  {let bxS=0;let tg=Math.abs(st.z-4.7)<.5&&st.x>-4.1&&st.x<-.1?Math.max(0,Math.min(1,(Math.min(st.x+3.6,-.6-st.x)+.5)/.5)):0;{const dx=st.x-BXX,dz=st.z-BXZ,lx=dx*Math.cos(BXR)-dz*Math.sin(BXR),lz=dx*Math.sin(BXR)+dz*Math.cos(BXR);if(Math.abs(lx)<.85*BXK&&lz<.75*BXK+.5&&lz>-.75*BXK){const kb=Math.max(0,Math.min(1,(.75*BXK+.5-lz)/.5));tg=Math.max(tg,kb);bxS=Math.max(bxS,kb);}}tunK+=(tg-tunK)*(1-Math.exp(-dt*8));bxK+=(bxS-bxK)*(1-Math.exp(-dt*8));cat.scale.setScalar(1-.35*tunK*(1-bxK)-.6*bxK);}
+  {let bxS=0,tT=0;let tg=Math.abs(st.z-4.7)<.5&&st.x>-4.1&&st.x<-.1?Math.max(0,Math.min(1,(Math.min(st.x+3.6,-.6-st.x)+.5)/.5)):0;tT=tg;{const dx=st.x-BXX,dz=st.z-BXZ,lx=dx*Math.cos(BXR)-dz*Math.sin(BXR),lz=dx*Math.sin(BXR)+dz*Math.cos(BXR);if(Math.abs(lx)<.85*BXK&&lz<.75*BXK+.5&&lz>-.75*BXK){const kb=Math.max(0,Math.min(1,(.75*BXK+.5-lz)/.5));tg=Math.max(tg,kb);bxS=Math.max(bxS,kb);}}tunK+=(tg-tunK)*(1-Math.exp(-dt*8));bxK+=(bxS-bxK)*(1-Math.exp(-dt*8));tnS+=(tT-tnS)*(1-Math.exp(-dt*8));cat.scale.setScalar(1-.35*tnS);}
   {const g=groundAt(st.x,st.z,st.y+.01),h=st.y-g;catAO.position.set(st.x,g+.015,st.z);catAO.rotation.z=st.yaw;catAO.scale.setScalar(Math.max(.4,1-h*.5));catAO.material.opacity=1;}
   {const z=$('#zz');if(act=='sleep'){const v=new THREE.Vector3();head.getWorldPosition(v);v.y+=.25;v.project(camera);z.style.display='block';z.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px)`;}else z.style.display='none';}
   $('#stateChip').textContent=(hide?hide.n+'에 숨는 중':NAMES[state])+' · 꼬리 '+TAIL[MOOD[state]].l;
