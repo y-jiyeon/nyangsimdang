@@ -338,6 +338,7 @@ const prog=d=>!!d&&((d.plots||[]).some(p=>p&&p.s>0)||d.shells>0||d.fish>0||Objec
 const emailOf=id=>{const b=new TextEncoder().encode(id.trim().toLowerCase());return 'n'+Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('')+'@nyang-village.app';};
 const fmt=t=>{if(!t)return '기록 없음';const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 const lid=()=>user?(user.user_metadata&&user.user_metadata.login_id)||'':'';
+const devId=()=>{let d='';try{d=localStorage.nyangDev||'';if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)+'aaaaaaaaaaaa');localStorage.nyangDev=d;}}catch(e){d=String(Date.now())+Math.random().toString(16).slice(2)+'aaaaaaaaaaaa';}return d;};
 const sync=()=>{try{return JSON.parse(localStorage.nyangSync||'null');}catch(e){return null;}};
 const setSync=(uid,ts)=>{try{localStorage.nyangSync=JSON.stringify({uid,ts});}catch(e){}};
 function label(){btn.textContent=user?'☁ '+lid():(hasSB?'☁ 로그인·저장':'💾 저장 코드');}
@@ -369,8 +370,9 @@ async function doAuth(){
  if(pw.length<6){msg='비밀번호는 6자 이상이에요';ok=false;return render(1);}
  busy=true;msg='잠깐만요…';ok=true;render(1);
  try{
-  if(mode==='up'){const r=await fetch(URL_+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({id,password:pw})});
+  if(mode==='up'){const r=await fetch(URL_+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({id,password:pw,device:devId()})});
    if(r.status===409){busy=false;msg='이미 있는 아이디예요. 다른 걸로 해봐요';ok=false;return render(1);}
+   if(r.status===403){let j={};try{j=await r.json();}catch(e){}busy=false;msg=j.error==='full'?'가입 자리가 다 찼어요 (최대 10명)':'이 기기에서는 이미 아이디를 만들었어요. 그 아이디로 로그인해 줘요';ok=false;return render(1);}
    if(!r.ok){busy=false;msg='가입이 안 됐어요. 잠시 뒤 다시 해봐요';ok=false;return render(1);}}
   const {data,error}=await sb.auth.signInWithPassword({email:emailOf(id),password:pw});
   if(error||!data.user){busy=false;msg='아이디나 비밀번호가 맞지 않아요';ok=false;return render(1);}
