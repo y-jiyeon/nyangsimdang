@@ -37,7 +37,7 @@ th{font-size:14px;opacity:.75}
 <div id="main" hidden>
   <div class="card"><div class="sum" id="sum"></div>
   <div class="row"><button id="refresh">새로고침</button><button class="alt" id="out">로그아웃</button></div><div class="msg" id="msg"></div></div>
-  <div class="card" style="overflow-x:auto"><table><thead><tr><th>아이디</th><th>가입일</th><th class="hide">마지막 로그인</th><th>조개</th><th>물고기</th><th class="hide">도감</th><th class="hide">텃밭</th><th class="hide">마지막 저장</th><th>관리</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="card" style="overflow-x:auto"><table><thead><tr><th>아이디</th><th>최근 접속</th><th>가입일</th><th class="hide">마지막 로그인</th><th>조개</th><th>물고기</th><th class="hide">도감</th><th class="hide">텃밭</th><th class="hide">마지막 저장</th><th>관리</th></tr></thead><tbody id="rows"></tbody></table></div>
   <div class="card" id="pwbox" hidden><p style="margin:0 0 6px"><b id="pwwho"></b> 님의 새 비밀번호 (6자 이상)</p><input id="npw" placeholder="새 비밀번호"><div class="row"><button id="pwok">바꾸기</button><button class="alt" id="pwno">취소</button></div></div>
 </div>
 </div>
@@ -48,6 +48,8 @@ const URL_='https://xhzjbawzaszkbkmyfqew.supabase.co',KEY='sb_publishable_gKfyqX
 const $=s=>document.querySelector(s);
 const sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'nyangAdminAuth'}});
 const emailOf=id=>'n'+Array.from(new TextEncoder().encode(id.trim().toLowerCase())).map(x=>x.toString(16).padStart(2,'0')).join('')+'@nyang-village.app';
+const fmtFull=t=>{if(!t)return '-';const d=new Date(t);if(isNaN(d))return '-';return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+'시 '+String(d.getMinutes()).padStart(2,'0')+'분';};
+const lastSeen=u=>{const a=u.last_sign_in_at?+new Date(u.last_sign_in_at):0,b=u.saved_at?+new Date(u.saved_at):0;const m=Math.max(a||0,b||0);return m?m:null;};
 const fmt=t=>{if(!t)return '-';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pwTarget=null,delTarget=null;
@@ -60,7 +62,7 @@ async function load(){say('불러오는 중…',true);const r=await call({action
  const us=r.users;us.sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
  const nonAdm=us.filter(u=>!u.is_admin).length;
  $('#sum').innerHTML='<div>가입자<b>'+us.length+' / '+r.max+'</b></div><div>남은 자리<b>'+Math.max(0,r.max-us.length)+'</b></div><div>조개 합계<b>'+us.reduce((a,u)=>a+u.shells,0)+'</b></div><div>낚은 물고기<b>'+us.reduce((a,u)=>a+u.fish,0)+'</b></div>';
- $('#rows').innerHTML=us.map(u=>'<tr><td>'+esc(u.login_id)+(u.is_admin?'<span class="tag">관리자</span>':'')+'</td><td>'+fmt(u.created_at)+'</td><td class="hide">'+fmt(u.last_sign_in_at)+'</td><td>'+u.shells+'</td><td>'+u.fish+'</td><td class="hide">'+u.book+'종</td><td class="hide">'+u.planted+'/10칸</td><td class="hide">'+(u.has_save?fmt(u.saved_at):'기록 없음')+'</td><td>'+(u.is_admin?'':'<div class="row"><button class="alt" data-r="'+u.user_id+'" data-n="'+esc(u.login_id)+'">비번 초기화</button><button class="warn" data-d="'+u.user_id+'" data-n="'+esc(u.login_id)+'">삭제</button></div>')+'</td></tr>').join('')||'<tr><td colspan="9">아직 가입한 친구가 없어요</td></tr>';
+ $('#rows').innerHTML=us.map(u=>'<tr><td>'+esc(u.login_id)+(u.is_admin?'<span class="tag">관리자</span>':'')+'</td><td style="white-space:nowrap">'+fmtFull(lastSeen(u))+'</td><td>'+fmt(u.created_at)+'</td><td class="hide">'+fmt(u.last_sign_in_at)+'</td><td>'+u.shells+'</td><td>'+u.fish+'</td><td class="hide">'+u.book+'종</td><td class="hide">'+u.planted+'/10칸</td><td class="hide">'+(u.has_save?fmt(u.saved_at):'기록 없음')+'</td><td>'+(u.is_admin?'':'<div class="row"><button class="alt" data-r="'+u.user_id+'" data-n="'+esc(u.login_id)+'">비번 초기화</button><button class="warn" data-d="'+u.user_id+'" data-n="'+esc(u.login_id)+'">삭제</button></div>')+'</td></tr>').join('')||'<tr><td colspan="10">아직 가입한 친구가 없어요</td></tr>';
  say('');}
 function show(isMain){$('#main').hidden=!isMain;$('#login').hidden=isMain;}
 $('#go').onclick=async()=>{const id=$('#id').value,pw=$('#pw').value;$('#lmsg').textContent='잠깐만요…';
