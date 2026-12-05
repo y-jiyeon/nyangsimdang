@@ -653,7 +653,7 @@ function B(w,h,d,c,x,y,z,map,parent=room){const m=new THREE.Mesh(new THREE.BoxGe
 function Cy(r1,r2,h,c,x,y,z,map,seg=32,parent=room){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),RM(c,map));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 function Sp(sx,sy,sz,c,x,y,z,parent=room){const m=new THREE.Mesh(SPH,RM(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m;}
 const plats=[],plat=(x,z,w,d,top,bot=0)=>plats.push({x,z,w,d,top,bot}),solid=(x,z,w,d)=>plat(x,z,w,d,9);
-const LX=7,RX=10,RZ=6,RF=9.8,RH=5.0,WH=3.6,CW=LX+RX,CX=(RX-LX)/2,CD=RZ+RF,CZ=(RF-RZ)/2;// RH: 천장 높이, WH: 벽지 높이
+const LX=7,RX=10,RZ=6,RF=9.8,RH=6.5,WH=3.6,CW=LX+RX,CX=(RX-LX)/2,CD=RZ+RF,CZ=(RF-RZ)/2;// RH: 천장 높이, WH: 벽지 높이
 
 /* 조명: 창밖 해가 창문으로 들어오고, 방 안은 부드러운 하늘빛 */
 scene.add(new THREE.HemisphereLight('#fff5e8','#a48a78',.56));
@@ -902,8 +902,8 @@ Cy(.1,.08,.16,'#e7a98b',RX-.28,3.06,-.35);for(let k=0;k<7;k++){const v=Sp(.03,.1
  // 벽지 위 몰딩(픽처 레일)과 천장 몰딩
  for(const[y,h,t]of[[WH,.08,.06],[RH-.08,.16,.12]]){B(CW,h,t,'#fffaf3',CX,y,-RZ+t/2);B(t,h,CD,'#fffaf3',-LX+t/2,y,CZ);B(t,h,CD,'#fffaf3',RX-t/2,y,CZ);}
  // 서까래
- for(const z of[-4.5,-2.25,0,2.25,4.5,6.75,9])if(z<RF-.2)B(CW,.24,.2,'#d9b48c',CX,RH-.12,z,woodT);
- B(.24,.2,CD,'#d2aa82',CX,RH-.34,CZ,woodT);}
+ 
+ }
 /* 조명 */
 const glow=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
 const cord=(x,y0,y1,z,c='#8a7464')=>{Cy(.008,.008,y1-y0,c,x,(y0+y1)/2,z,null,6);};
@@ -927,6 +927,13 @@ for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=2.2;const sh=new THREE.Mesh(new THR
  const t=new THREE.Mesh(new THREE.TorusGeometry(.22,.008,6,30),RM(brass));t.rotation.x=PI/2;t.position.set(x,y-.13,z);room.add(t);
  const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),glow('#fff1d6'));b.position.set(x,y-.08,z);room.add(b);Cy(.035,.035,.05,brass,x,y+.15,z,null,12);cord(x,y+.17,RH-.24,z);}
 {const l=new THREE.PointLight('#ffe3bd',.3,4,1.8);l.position.set(-3.85,1.95,-RZ+.95);scene.add(l);}
+// 4) 넓은 거실 가운데: 구름 + 파스텔 별 조명
+{const X=4.5,Z=4.2,Y=4.0,cm=new THREE.MeshBasicMaterial({color:'#fffaf4'});
+ for(const[dx,dy,dz,r]of[[0,0,0,.55],[.55,-.08,.1,.42],[-.55,-.06,-.05,.45],[.25,.22,-.2,.4],[-.25,.2,.2,.38],[.9,-.15,0,.28],[-.95,-.12,.05,.26]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),cm);m.position.set(X+dx,Y+dy,Z+dz);room.add(m);}
+ for(const[dx,r]of[[0,.75],[.5,.6],[-.5,.6]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),glow('#ffe9c8',.12));m.position.set(X+dx,Y,Z);room.add(m);}
+ for(const x of[-.4,.4])cord(X+x,Y+.5,RH,Z,brass);Cy(.4,.4,.04,brass,X,RH-.04,Z,null,24);
+ for(const[dx,dy,dz,c]of[[1.3,-.6,.3,'#fff0b0'],[-1.2,-.9,-.2,'#fbd5e0'],[.8,-1.1,-.4,'#d9e8ff'],[-.5,-1.3,.4,'#fff0b0']]){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.16),glow(c));st.scale.set(1,1.5,1);st.position.set(X+dx,Y+dy,Z+dz);room.add(st);cord(X+dx,Y+dy+.2,Y+dy+1.0,Z+dz,brass);}
+ const l=new THREE.PointLight('#ffdfae',.8,10,1.4);l.position.set(X,Y-.2,Z);scene.add(l);}
 /* 숨을 곳: 구멍 뚫린 상자, 터널 / 몬스테라 / 햇빛 방석 / 스크래처 / 밥그릇 */
 const BXX=3.0,BXZ=-1.6,BXR=-.65,BXK=1.8,BXY=1.8;const bx=new THREE.Group();bx.position.set(BXX,0,BXZ);bx.rotation.y=BXR;bx.scale.set(BXK,BXY,BXK);room.add(bx);
 for(const[w,h,d,x,y,z]of[[1.7,1.05,.05,0,.525,-.75],[.05,1.05,1.5,-.85,.525,0],[.05,1.05,1.5,.85,.525,0]])B(w,h,d,'#d8b088',x,y,z,boxT,bx);
