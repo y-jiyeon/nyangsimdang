@@ -259,10 +259,13 @@ body:has(#toast.on) #prompt{top:max(214px,calc(env(safe-area-inset-top) + 206px)
 <div id="rbtns"><button id="emoteBtn" class="round sm" aria-expanded="false" aria-controls="panel">동작</button><button id="hideBtn" class="round sm hb" aria-pressed="false">숨기</button><button id="jumpBtn" class="round">점프</button></div>
 <div id="prompt" hidden><span></span><button></button><button class="b2" hidden></button></div>
 <div id="info" hidden></div>
-<div id="fishUI" hidden><div id="fHint"></div><div id="fPow"><i></i></div><div id="fTen"><label>줄 당김 <em></em></label><div class="bar"><span class="safe"></span><i></i></div><label>물고기 거리</label><div class="bar2"><i></i></div></div><button id="fBtn">던지기</button><button id="fStop">그만하기</button></div>
+<div id="fishUI" hidden><div id="fHint"></div><div id="fPow"><i></i></div><div id="fTen"><label>줄 당김 <em></em></label><div class="bar"><span class="safe"></span><i></i></div><label>물고기 거리</label><div class="bar2"><i></i></div></div><button id="fBtn">던지기</button><button id="fStop">그만하기</button><div id="baitUI"><div class="bw"><button class="bt on" data-b="n"><em>🪱</em><span>일반</span><b>0</b></button><button class="bt" data-b="p"><em>🦐</em><span>고급</span><b>0</b></button></div><small id="baitNext"></small></div></div>
 <div id="bookCard" hidden><div class="in"><h3>📒 냥냥 수첩</h3><div class="bk"></div><button class="cls">닫기</button></div></div>
 <div id="seedCard" hidden><div class="in"><h3>🌱 어떤 씨앗을 심을까요?</h3><div class="grid"></div><button class="sub">다음에 할래요</button></div></div>
 <div id="fCard" hidden><div class="in"><div class="em"></div><h3></h3><p class="sz"></p><p class="nw"></p><p class="say"></p><div class="row"><button class="go">또 던지기</button><button class="sub">그만하기</button></div></div></div>
+<div id="baitAsk" class="bmod" hidden><div class="in"><h3>🦐 고급 미끼로 바꿀까요?</h3><p class="bm"></p><p class="bs">고급 미끼는 큰 물고기가 훨씬 잘 와요!</p><div class="row"><button class="yes">고급 미끼로 바꿀래요</button><button class="no">일반 미끼로 계속해요</button></div></div></div>
+<div id="chestCard" class="bmod" hidden><div class="in"><div class="ch"><span class="ci">🎁</span></div><h3>고급상자를 눌러주세요</h3><p class="bs"></p><div class="row"><button class="ok" hidden>확인</button></div></div></div>
+<div id="baitGrant" hidden><span>🪱 일반미끼가 지급되었습니다 <b>+30</b></span><button>확인</button></div>
 <div id="flash"></div>
 <div id="panel" hidden>
   <div class="grid" id="acts"></div>
@@ -435,6 +438,29 @@ body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);bor
 #panel .dp .dk:active{background:#ffd9e2;border-radius:50%}
 #panel .dp .u{left:35%;top:3%}#panel .dp .d{left:35%;bottom:3%}#panel .dp .l{left:3%;top:35%}#panel .dp .r{right:3%;top:35%}
 @media(max-height:520px){body #panel{--bw:44px;--bh:50px;--dp:62px;gap:6px !important;padding:5px 8px !important;border-radius:24px !important;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 108px) !important}body #acts{gap:5px !important}#acts small{font-size:11px}}
+</style>
+<style id="baitCSS">
+#baitUI{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px 6px;border-radius:22px;background:linear-gradient(180deg,rgba(214,240,249,.55),rgba(170,216,236,.55));border:1.5px solid #78aec8;box-shadow:0 0 0 6px rgba(255,255,255,.16);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font:700 17px "Gaegu",sans-serif;color:#2f5a72;text-shadow:0 0 5px #fff;zoom:.8}
+#baitUI .bw{display:flex;gap:10px}
+#baitUI .bt{display:flex;align-items:center;gap:6px;min-width:112px;min-height:46px;padding:4px 14px;border-radius:16px;background:rgba(255,255,255,.28);border:1.5px solid rgba(42,106,144,.35);font:700 18px "Gaegu",sans-serif;color:#2f5a72;text-shadow:0 0 5px #fff}
+#baitUI .bt em{font-style:normal;font-size:24px;line-height:1}
+#baitUI .bt b{margin-left:auto;font-size:22px;color:#1f3d50}
+#baitUI .bt.on{background:rgba(255,255,255,.82);border-color:#2a6a90;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+#baitUI .bt.off{opacity:.5}
+#baitUI small{font-size:13px;opacity:.85;min-height:14px}
+.bmod{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,246,236,.35);z-index:16}
+.bmod[hidden],#baitGrant[hidden]{display:none}
+.bmod .in{background:linear-gradient(180deg,rgba(226,245,252,.92),rgba(186,224,240,.92));border:1.5px solid #78aec8;border-radius:24px;box-shadow:0 0 0 7px rgba(255,255,255,.2);padding:18px 26px 20px;text-align:center;font:700 19px "Gaegu",sans-serif;color:#2f5a72;max-width:84vw;word-break:keep-all;animation:pop2 .35s;zoom:.8}
+.bmod h3{margin:4px 0 6px;font-size:28px;color:#1f3d50}.bmod p{margin:4px 0}.bmod .bs{font-size:17px;opacity:.9}.bmod .bm{font-size:21px}
+.bmod .row{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.bmod button{min-height:50px;padding:0 22px;border-radius:16px;background:rgba(255,255,255,.85);border:1.5px solid #2a6a90;font:700 19px "Gaegu",sans-serif;color:#1f3d50}
+.bmod button.yes,.bmod button.ok{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+.bmod .ch{font-size:78px;line-height:1.1;cursor:pointer;padding:4px 40px;-webkit-tap-highlight-color:transparent}.bmod .ci{display:inline-block;cursor:pointer;animation:chb 1.1s ease-in-out infinite}
+@keyframes chb{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
+.bmod .ci.open{animation:chop .6s ease-out both}@keyframes chop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(8deg)}100%{transform:scale(1.15)}}
+#baitGrant{position:fixed;left:50%;transform:translateX(-50%);top:max(74px,calc(env(safe-area-inset-top) + 66px));z-index:17;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 18px;border-radius:20px;background:linear-gradient(180deg,rgba(226,245,252,.94),rgba(186,224,240,.94));border:1.5px solid #78aec8;box-shadow:0 0 0 6px rgba(255,255,255,.18);font:700 19px "Gaegu",sans-serif;color:#1f3d50;zoom:.8;white-space:nowrap}
+#baitGrant b{color:#e0705a;margin-left:4px}
+#baitGrant button{min-height:38px;padding:0 14px;border-radius:12px;background:#fff;border:1.5px solid #2a6a90;font:700 16px "Gaegu",sans-serif;color:#1f3d50}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
@@ -2315,16 +2341,50 @@ function fset(s){F.st=s;F.t=0;fBtn.classList.remove('hot');fPow.classList.toggle
  if(s=='bite'){fBtn.textContent='지금!\n챔기기';fBtn.classList.add('hot');hint('앗! 입질이다! 지금 눌러요!','go');}
  if(s=='reel'){fBtn.textContent='꾹 눌러\n감기';hint('꾹 눌러 감고, 줄이 빨개지면 살짝 놓아주세요');}
  if(s=='show'){fBtn.textContent='…';}}
+/* ===== 미끼: 일반(4시간마다 +30) / 고급(보물상자 → +3) ===== */
+const BAIT_MS=4*3600*1000,BAIT_N=30,BAIT_CH=3;
+function persistQ(){const t=save.ts;persist();if(t!==undefined){save.ts=t;try{localStorage.nyangOut=JSON.stringify(save);}catch(e){}}}/* 미끼만 바뀐 저장은 시각(ts)을 올리지 않음 → 기기 간 충돌창 방지 */
+if(!save.bait||typeof save.bait!='object'){save.bait={n:BAIT_N,p:0,last:Date.now()};persistQ();}
+{const b=save.bait;b.n=Number.isFinite(b.n)?Math.max(0,Math.floor(b.n)):BAIT_N;b.p=Number.isFinite(b.p)?Math.max(0,Math.floor(b.p)):0;b.pend=Number.isFinite(b.pend)?Math.max(0,Math.floor(b.pend)):0;if(!Number.isFinite(b.last))b.last=Date.now();}
+const baitUI=$('#baitUI'),baitAsk=$('#baitAsk'),chestCard=$('#chestCard'),baitGrant=$('#baitGrant');
+function baitLeftTxt(){const b=save.bait,ms=Math.max(0,BAIT_MS-(Date.now()-b.last)),m=Math.ceil(ms/60000),h=Math.floor(m/60);return '다음 일반미끼 +'+BAIT_N+' · '+(h?h+'시간 ':'')+(m%60)+'분 후';}
+function baitRender(){const b=save.bait;baitUI.querySelectorAll('.bt').forEach(bt=>{const k=bt.dataset.b;bt.querySelector('b').textContent=k=='p'?b.p:b.n;bt.classList.toggle('on',F.bait==k);bt.classList.toggle('off',(k=='p'?b.p:b.n)<=0);});$('#baitNext').textContent=baitLeftTxt();}
+function baitGrantUI(k){k=k||1;baitGrant.querySelector('span').innerHTML='🪱 일반미끼가 지급되었습니다 <b>+'+(BAIT_N*k)+'</b>';baitGrant.hidden=false;clearTimeout(baitGrant._t);baitGrant._t=setTimeout(()=>{baitGrant.hidden=true;},6000);}
+baitGrant.querySelector('button').addEventListener('click',()=>{baitGrant.hidden=true;});
+// live=true: 게임 켠 채로 지급 시각이 지나면 알림. 접속 전에 쌓인 건 조용히 지급
+function baitTick(live){const b=save.bait,now=Date.now();if(b.last>now)b.last=now;if(b.pend>0&&!F.chest){b.p+=BAIT_CH*b.pend;b.pend=0;persistQ();if(F.on)baitRender();}const k=Math.floor((now-b.last)/BAIT_MS);
+ if(k>0){b.n+=BAIT_N*k;b.last+=k*BAIT_MS;persistQ();if(F.on)baitRender();
+  const blocked=!document.querySelector('#intro[hidden]')&&document.querySelector('#intro')&&getComputedStyle($('#intro')).display!='none'||(document.querySelector('#acct')&&!document.querySelector('#acct').hidden&&getComputedStyle($('#acct')).display!='none');
+  if(live&&!blocked)baitGrantUI(k);}}
+baitTick(false);setInterval(()=>{baitTick(true);if(F.on)$('#baitNext').textContent=baitLeftTxt();},1000);
+function askBait(why){F.ask=1;const b=save.bait;baitAsk.querySelector('.bm').textContent=why=='empty'?'일반 미끼가 다 떨어졌어요! 고급 미끼 '+b.p+'개로 낚시할까요?':(why=='chest'?'고급 미끼가 '+b.p+'개 생겼어요!':'고급 미끼가 '+b.p+'개 있어요!');
+ baitAsk.querySelector('h3').textContent=why=='empty'?'🦐 고급 미끼로 낚시할까요?':'🦐 고급 미끼로 바꿀까요?';baitAsk.querySelector('.no').textContent=why=='empty'?'잠깐만요':'일반 미끼로 계속해요';baitAsk.hidden=false;}
+function closeAsk(){baitAsk.hidden=true;F.ask=0;F.prev=true;baitRender();}
+baitAsk.querySelector('.yes').addEventListener('click',()=>{F.bait='p';closeAsk();hint('고급 미끼로 낚시해요! 큰 물고기가 잘 와요 ✨');});
+baitAsk.querySelector('.no').addEventListener('click',()=>{if(F.bait=='p'&&save.bait.p<=0)F.bait='n';closeAsk();});
+baitUI.querySelectorAll('.bt').forEach(bt=>bt.addEventListener('click',()=>{const k=bt.dataset.b;if(F.ask)return;if(F.st=='charge'||F.st=='cast')return;if((k=='p'?save.bait.p:save.bait.n)<=0){toast(k=='p'?'고급 미끼가 없어요. 보물상자를 낚으면 3개를 받아요!':'일반 미끼가 없어요. '+baitLeftTxt());return;}F.bait=k;baitRender();}));
+// 던지기 전 미끼 확인: 던질 수 있으면 true
+function canCast(){const b=save.bait;let cur=F.bait=='p'?b.p:b.n;if(cur>0)return true;
+ if(F.bait=='p'){if(b.n>0){F.bait='n';baitRender();toast('고급 미끼를 다 썼어요. 일반 미끼로 이어서 해요');return true;}}
+ else if(b.p>0){askBait('empty');return false;}
+ hint('미끼가 없어요 😿 '+baitLeftTxt(),'warn');setTimeout(()=>{if(F.on&&F.st=='ready')hint('톡 누르면 방금 세기로, 꾹 눌렀다 떼면 새 세기로 던져요 🎣');},3500);return false;}
+function useBait(){const b=save.bait;if(F.bait=='p')b.p=Math.max(0,b.p-1);else b.n=Math.max(0,b.n-1);F.baitUsed=F.bait;persist();baitRender();}
+function showChest(f){fBtn.classList.add('gone');F.chest=1;save.bait.pend=(save.bait.pend|0)+1;persistQ();const ci=chestCard.querySelector('.ci'),ok=chestCard.querySelector('.ok');ci.classList.remove('open');ci.textContent='🎁';chestCard.querySelector('h3').textContent='고급상자를 눌러주세요';chestCard.querySelector('.bs').textContent='낚시로 보물상자를 건졌어요!';ok.hidden=true;chestCard.hidden=false;F.ask=1;}
+function openChest(){if(!F.chest||F.chestOpen)return;F.chestOpen=1;const ci=chestCard.querySelector('.ci');ci.textContent='✨';ci.classList.add('open');SFX.play('catch');
+ save.bait.p+=BAIT_CH;save.bait.pend=Math.max(0,(save.bait.pend|0)-1);persist();baitRender();chestCard.querySelector('h3').textContent='고급미끼가 지급되었습니다';chestCard.querySelector('.bs').textContent='🦐 고급 미끼 +'+BAIT_CH+'개 (지금 '+save.bait.p+'개)';chestCard.querySelector('.ok').hidden=false;}
+chestCard.querySelector('.ch').addEventListener('click',openChest);
+chestCard.querySelector('.ok').addEventListener('click',()=>{if(!F.chestOpen)return;chestCard.hidden=true;F.chest=0;F.chestOpen=0;F.ask=0;F.prev=true;fBtn.classList.remove('gone');toPail();if(F.on){fset('ready');if(F.bait!='p'&&save.bait.p>0)askBait('chest');}});
+window.__fishT={save:()=>save,F,startFish,stopFish,fset,pickFish,landFish,baitTick,FISH,canCast,openChest,get fuiHidden(){return fUI.hidden}};
 function startFish(){p.sit=false;F.on=true;myPail.visible=true;Object.assign(p,{x:SPOT.x,z:SPOT.z,y:PY,yaw:0,speed:0,act:null});myRod.visible=true;can.visible=false;
- document.body.classList.add('fishing');fUI.hidden=false;cam.yaw=PI;fset('ready');toast('고등어 아저씨: "낚싯대 하나 빌려줄게! 찌가 쏙 들어가면 챔기는 거야"');hud();}
+ document.body.classList.add('fishing');fUI.hidden=false;cam.yaw=PI;F.bait='n';F.ask=0;F.chest=0;F.chestOpen=0;baitTick(false);fset('ready');baitRender();if(save.bait.p>0)askBait('start');toast('고등어 아저씨: "낚싯대 하나 빌려줄게! 찌가 쏙 들어가면 챔기는 거야"');hud();}
 function stopFish(){F.on=false;myRod.visible=false;myLine.visible=false;fbob.visible=false;bang.visible=false;shadowF.material.opacity=0;if(catchM){S.remove(catchM);catchM=null;}
- document.body.classList.remove('fishing');fUI.hidden=true;fCard.hidden=true;F.btn=false;hud();}
-function pickFish(){const ws=FISH.map(f=>f.w*(f.r>=3?.7+F.pow*.8:1));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<FISH.length;i++){r-=ws[i];if(r<=0)return FISH[i];}return FISH[0];}
+ document.body.classList.remove('fishing');fUI.hidden=true;fCard.hidden=true;baitAsk.hidden=true;chestCard.hidden=true;F.ask=0;F.chest=0;F.chestOpen=0;F.btn=false;hud();}
+function pickFish(){const pm=F.baitUsed=='p';const ws=FISH.map(f=>f.w*(f.r>=3?.7+F.pow*.8:1)*(pm&&f.r==4&&!f.chest?7:1)*(pm&&f.boot?.25:1));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<FISH.length;i++){r-=ws[i];if(r<=0)return FISH[i];}return FISH[0];}
 function failFish(msg,say){fset('ready');hint(msg,'warn');setTimeout(()=>{if(F.on&&F.st=='ready')hint('톡 누르면 방금 세기로, 꾹 눌렀다 떼면 새 세기로 던져요 🎣');},2600);if(say)toast('고등어 아저씨: "'+say+'"');}
 function landFish(){const f=F.fish,cm=f.min?Math.round(F.cm):0;fset('show');fbob.visible=false;shadowF.material.opacity=0;
  catchM=fishModel(f,cm);S.add(catchM);F.a.copy(F.land);SFX.play('splash');ripple(F.land.x,F.land.z,1.4);
  const rec=save.book[f.id]||{n:0,best:0},isNew=!rec.n;save.dry=isNew?0:(save.dry||0)+1;trip.fish++;if(cm>trip.best)trip.best=cm;const best=cm>rec.best&&rec.n;rec.n++;if(cm>rec.best)rec.best=cm;save.book[f.id]=rec;save.fishMe=(save.fishMe||0)+1;persist();
- setTimeout(()=>{if(!F.on)return;SFX.play('catch');const c=fCard;c.querySelector('.em').innerHTML=FE(f);c.querySelector('h3').textContent=f.n;
+ setTimeout(()=>{if(!F.on)return;if(f.chest){SFX.play('catch');showChest(f);hud();return;}SFX.play('catch');const c=fCard;c.querySelector('.em').innerHTML=FE(f);c.querySelector('h3').textContent=f.n;
   c.querySelector('.sz').textContent=(cm?cm+'cm · ':'')+'★'.repeat(Math.max(1,f.r))+'☆'.repeat(4-Math.max(1,f.r));
   c.querySelector('.nw').textContent=isNew?'📖 새로운 발견! 도감에 올렸어요':best?'🏆 최고 기록 갱신!':'';
   c.querySelector('.say').textContent='고등어 아저씨: "'+SAYS[f.r]+'"';c.querySelector('.go').textContent='또 던지기';c.querySelector('.sub').hidden=false;fBtn.classList.add('gone');c.hidden=false;hud();},900);}
@@ -2341,11 +2401,11 @@ const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};let sha
 function feel(ms,fl=1){vib(ms);shakeT=.18;fBtn.classList.remove('bump');void fBtn.offsetWidth;fBtn.classList.add('bump');if(fl){flashEl.classList.add('on');setTimeout(()=>flashEl.classList.remove('on'),90);}}
 function pailUpdate(dt){for(let i=flyFish.length-1;i>=0;i--){const f=flyFish[i];f.t+=dt*1.6;const u=Math.min(1,f.t),to=myPail.position.clone().add(new THREE.Vector3(0,.35,0));f.m.position.lerpVectors(f.a,to,u);f.m.position.y+=Math.sin(u*PI)*.8;f.m.scale.multiplyScalar(1-dt*1.2);f.m.rotation.z+=dt*10;
  if(u>=1){S.remove(f.m);flyFish.splice(i,1);pailAdd(f.c);SFX.play('plop');ripple(to.x,to.z,.4);}}}
-function fishUpdate(dt){F.t+=dt;const hold=F.btn||keys.Space||keys.KeyE,press=hold&&!F.prev;F.prev=hold;OUT.jumpReq=false;
+function fishUpdate(dt){F.t+=dt;const hold=(F.btn||keys.Space||keys.KeyE)&&!F.ask,press=hold&&!F.prev;F.prev=hold;OUT.jumpReq=false;
  const tip=new THREE.Vector3();rodTip.getWorldPosition(tip);
- if(F.st=='ready'){if(press)fset('charge');}
+ if(F.st=='ready'){if(press&&canCast())fset('charge');}
  else if(F.st=='charge'){F.pow+=F.pd*dt*1.15;if(F.pow>1){F.pow=1;F.pd=-1;}if(F.pow<0){F.pow=0;F.pd=1;}fPow.firstChild.style.height=(F.pow*100)+'%';
-  if(!hold){if(F.t<.22)F.pow=F.lastPow!=null?F.lastPow:.62;F.lastPow=F.pow;F.land.set(SPOT.x+(Math.random()-.5)*.8,.05,PZ1+1.6+F.pow*6.5);F.a.copy(tip);fset('cast');SFX.play('cast');}}
+  if(!hold){if(F.t<.22)F.pow=F.lastPow!=null?F.lastPow:.62;F.lastPow=F.pow;F.land.set(SPOT.x+(Math.random()-.5)*.8,.05,PZ1+1.6+F.pow*6.5);F.a.copy(tip);useBait();fset('cast');SFX.play('cast');}}
  else if(F.st=='cast'){const u=Math.min(1,F.t/.75);fbob.visible=true;fbob.position.lerpVectors(F.a,F.land,u);fbob.position.y+=Math.sin(u*PI)*(1.2+F.pow*1.5)*(1-u*.3);
   if(u>=1){SFX.play('plop');ripple(F.land.x,F.land.z);fset('wait');save.casts=(save.casts||0)+1;F.easy=save.casts<=3;F.wait=2.5+Math.random()*5.5;F.nt=F.easy?99:.8+Math.random()*1.5;F.nib=0;}}
  else if(F.st=='wait'){F.nt-=dt;if(F.nt<0){F.nib=.35;F.nt=.9+Math.random()*1.8;ripple(F.land.x,F.land.z,.5);}F.nib-=dt;
