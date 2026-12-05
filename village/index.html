@@ -722,7 +722,7 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(CW,CD),new THREE.MeshPhongMat
 const yard=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshBasicMaterial({color:'#e9dccf'}));yard.rotation.x=-PI/2;yard.position.y=-.02;scene.add(yard);
 const wallMats=[0,1,2,3].map(()=>new THREE.MeshToonMaterial({map:wallTexFor(wallId),gradientMap:grad2,transparent:true,emissive:'#3b2f26',emissiveIntensity:.26}));
 function setWall(id){wallId=id;for(const m of wallMats){m.map=wallTexFor(id);m.needsUpdate=true;}if(window.__upSet)window.__upSet(id);}
-const WX0=-.2,WX1=3.4,WY0=1.0,WY1=2.85,WZ=-RZ-.12;
+const WX0=-.2,WX1=4.2,WY0=.6,WY1=3.3,WZ=-RZ-.12;
 const wallParts=[[[-LX-.25,WX0],[0,WH]],[[WX1,RX+.25],[0,WH]],[[WX0,WX1],[0,WY0]],[[WX0,WX1],[WY1,WH]]].map(([[x0,x1],[y0,y1]])=>{
   const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,.24),wallMats[0]);m.position.set((x0+x1)/2,(y0+y1)/2,WZ);m.castShadow=m.receiveShadow=true;room.add(m);return m;});
 const wl=new THREE.Mesh(new THREE.BoxGeometry(.24,WH,CD+.5),wallMats[1]);wl.position.set(-LX-.12,WH/2,CZ);
@@ -781,7 +781,7 @@ function curtain(x,w){const g=new THREE.PlaneGeometry(w,3.12,40,26),P=g.attribut
   m.position.set(x,1.72,-RZ+.2);m.renderOrder=2;room.add(m);m.userData.p0=Float32Array.from(P.array);return m;}
 {const gT=tex(128,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);for(const[o,a]of[[0,.10],[.36,.10],[.42,.5],[.48,.14],[.55,.38],[.6,.10],[1,.10]])gr.addColorStop(o,`rgba(255,255,255,${a})`);g.fillStyle=gr;g.fillRect(0,0,w,h);});
  const gl=new THREE.Mesh(new THREE.PlaneGeometry(WW,WHh),new THREE.MeshBasicMaterial({map:gT,color:'#eef6f8',transparent:true,opacity:.32,depthWrite:false,fog:false}));gl.position.set(WC,WCy,WZ+.03);gl.renderOrder=1;scene.add(gl);}
-const cur1=curtain(WX0-.47,.9),cur2=curtain(WX1+.7,1.4);
+const cur1=curtain(WX0-.47,.9),cur2=curtain(3.4+.7,1.4);
 /* 벽-바닥 모서리 그늘: 방이 납작해 보이지 않게 */
 {const cT=tex(8,64,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(70,45,30,.38)');gr.addColorStop(.35,'rgba(70,45,30,.14)');gr.addColorStop(1,'rgba(70,45,30,0)');c.fillStyle=gr;c.fillRect(0,0,w,h);});
  const cm=new THREE.MeshBasicMaterial({map:cT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
@@ -1189,7 +1189,7 @@ const HIDES=[
  {id:'tunnel',n:'터널 속',tail:{tb:-.15,tc:.25,ty:0,wag:.05,ws:1,tip:.1,tw:1},x:-1.55,z:4.7,y:.04,yaw:PI/2,tx:-4.0,tz:4.7,r:.45,auto:1,glint:1,ex:-.15},
  {id:'tunnel2',n:'터널 속',tail:{tb:-.15,tc:.25,ty:0,wag:.05,ws:1,tip:.1,tw:1},x:-2.65,z:4.7,y:.04,yaw:-PI/2,tx:-.2,tz:4.7,r:.45,auto:1,glint:1,ex:-4.05},
  {id:'house',n:'캣타워 집',x:H1.x,z:H1.z-.02,y:.08,yaw:0,tx:H1.x,tz:H1.z+1.25,r:.45,auto:1,glint:1,turn:1,tail:{tb:-1.05,tc:.3,ty:1.9,wag:.04,ws:1,tip:.5,tw:1}},
- {id:'curtain',n:'커튼 뒤',x:WX1+.75,z:-RZ+.3,y:0,yaw:0,tx:WX1+.75,tz:-RZ+1.35,r:.45,auto:1,sit:1,turn:1,turnD:.12},
+ {id:'curtain',n:'커튼 뒤',x:3.4+.75,z:-RZ+.3,y:0,yaw:0,tx:3.4+.75,tz:-RZ+1.35,r:.45,auto:1,sit:1,turn:1,turnD:.12},
  {id:'blanket',n:'소파 담요 속',x:SX+.25,z:SZ-.35,y:.62,yaw:0,tx:SX+1.6,tz:SZ-.35,r:.6,auto:0}];
 let blanketK=0,hide=null,hideLock=false,hideGo=null,hideCool=0,hideB=0;
 const knitT=tex(128,128,(g,w,h)=>{g.fillStyle='#f6e3c8';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){g.fillStyle=(x/16+y/16)%2?'#efd3b0':'#f9ead6';g.beginPath();g.ellipse(x+8,y+8,6,7,0,0,7);g.fill();}g.fillStyle='#f2b8b4';g.fillRect(0,56,w,10);});
@@ -1538,8 +1538,8 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 
 /* 바깥으로 나가는 문 (오른쪽 벽) */
-const DZ=5.0;
-{const DG=new THREE.Group();room.add(DG);const X=RX-.02;
+const DZ=5.0,DK=1.35;
+{const DG=new THREE.Group();DG.scale.set(1,DK,DK);DG.position.z=DZ*(1-DK);room.add(DG);const X=RX-.02;
  B(.08,2.55,1.5,'#fffaf3',X,1.27,DZ,null,DG);B(.06,2.35,1.22,'#e7c9a7',X-.04,1.18,DZ,woodT,DG);
  for(const y of[.65,1.65])B(.03,.7,.9,'#dcb995',X-.08,y,DZ,woodT,DG);
  B(.03,.5,.55,'#cfe6f2',X-.09,1.95,DZ,null,DG);
@@ -1547,13 +1547,27 @@ const DZ=5.0;
  // 고양이 문 + 발자국 매트
  B(.04,.42,.46,'#d9b48c',X-.1,.28,DZ,null,DG);B(.02,.34,.38,'#f3e2c3',X-.12,.27,DZ,null,DG);
  const mt=tex(128,96,(c,w,h)=>{c.fillStyle='#e9b9a4';c.fillRect(0,0,w,h);c.fillStyle='#fbe3d6';for(const[x,y]of[[34,30],[64,60],[94,32]]){c.beginPath();c.arc(x,y,9,0,7);c.fill();for(const[a,b]of[[-9,-12],[0,-15],[9,-12]]){c.beginPath();c.arc(x+a,y+b,4,0,7);c.fill();}}});
- const m=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.3),new THREE.MeshToonMaterial({map:mt,gradientMap:grad2}));m.rotation.set(-PI/2,0,PI/2);m.position.set(RX-.6,.012,DZ);m.receiveShadow=true;room.add(m);}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.3),new THREE.MeshToonMaterial({map:mt,gradientMap:grad2}));m.rotation.set(-PI/2,0,PI/2);m.position.set(RX-.6*DK,.012,DZ);m.scale.set(DK,DK,1);m.receiveShadow=true;room.add(m);}
+// 고양이 화장실 (문 오른쪽 공간, 모래 가득)
+{const LTX=RX-.95,LTZ=DZ+2.7,LK=1.35,mint='#bfe4d6',rim='#d9f0e6',n0=room.children.length;
+ const sandT=tex(128,128,(g,w,h)=>{g.fillStyle='#ead7ac';g.fillRect(0,0,w,h);for(let k=0;k<420;k++){g.fillStyle=`rgba(${190+rnd()*40|0},${160+rnd()*40|0},${110+rnd()*30|0},${.25+rnd()*.3})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2);}for(let k=0;k<5;k++){g.strokeStyle='rgba(170,140,95,.35)';g.lineWidth=2;g.beginPath();const y0=18+k*22;g.moveTo(8,y0);g.bezierCurveTo(40,y0-8,80,y0+8,120,y0);g.stroke();}});
+ B(.86,.05,1.16,mint,LTX,.025,LTZ);
+ B(.06,.26,1.16,mint,LTX+.4,.13,LTZ);B(.06,.26,1.16,mint,LTX-.4,.07,LTZ);// 문 쪽(방 안쪽)은 낮게
+ B(.86,.26,.06,mint,LTX,.13,LTZ-.55);B(.86,.26,.06,mint,LTX,.13,LTZ+.55);
+ B(.1,.03,1.2,rim,LTX+.4,.27,LTZ);B(.9,.03,.1,rim,LTX,.27,LTZ-.55);B(.9,.03,.1,rim,LTX,.27,LTZ+.55);B(.08,.02,1.16,rim,LTX-.4,.15,LTZ);
+ const sand=B(.74,.2,1.04,'#ffffff',LTX,.12,LTZ,sandT);
+ const top=new THREE.Mesh(new THREE.PlaneGeometry(.74,1.04),new THREE.MeshToonMaterial({map:sandT,gradientMap:grad2}));top.rotation.x=-PI/2;top.position.set(LTX,.225,LTZ);top.receiveShadow=true;room.add(top);
+ for(let k=0;k<9;k++){const a=rnd()*PI*2,rr=.18+rnd()*.2;Cy(.03+rnd()*.025,.035+rnd()*.025,.012,'#e3cd9d',LTX-.55-rnd()*.35,.008,LTZ+(rnd()-.5)*1.0,null,10);}
+ // 모래삽
+ B(.05,.02,.32,'#f2b8c6',LTX+.68,.01,LTZ-.2,null);B(.14,.02,.14,'#f2b8c6',LTX+.68,.01,LTZ-.42,null);
+ {const LG=new THREE.Group();LG.position.set(LTX,0,LTZ);LG.scale.set(LK,LK,LK);for(const c of room.children.slice(n0)){c.position.x-=LTX;c.position.z-=LTZ;LG.add(c);}room.add(LG);}
+ plat(LTX,LTZ,.86*LK,1.16*LK,.27*LK);AO(LTX,LTZ,1.4*LK,1.7*LK);}
 let doorShown=false;
-function doorCheck(){const near=st.ground&&st.y<.2&&!hide&&!st.script&&Math.hypot(st.x-(RX-.7),st.z-DZ)<1.15;const pr=$('#prompt');
+function doorCheck(){const near=st.ground&&st.y<.2&&!hide&&!st.script&&Math.hypot(st.x-(RX-.7*DK),st.z-DZ)<1.15*DK;const pr=$('#prompt');
  if(near&&!doorShown){pr.hidden=false;pr.querySelector('span').textContent='밖으로 나갈까요?';pr.querySelector('button').textContent='나가기 🌿';pr.querySelector('.b2').hidden=true;}
  if(!near&&doorShown)pr.hidden=true;doorShown=near;}
 $('#prompt button').addEventListener('click',()=>{if(!OUT.on&&doorShown){doorShown=false;$('#prompt').hidden=true;stopAct();OUT.enter();}});
-window.__backInside=()=>{setTimeout(()=>{if(!OUT.on&&!hide){startAct('stretch');setTimeout(()=>{if(!OUT.on&&!hide){startAct('rub');toast('랙돌이 반가워서 골골송을 불러요 💕');}},2600);}},700);$('#hideBtn').classList.remove('ready');$('#hideBtn').style.whiteSpace='';$('#prompt').hidden=true;doorShown=false;Object.assign(st,{x:RX-1.1,z:DZ,y:0,yaw:-PI/2});$('#hideBtn').textContent='숨기';};
+window.__backInside=()=>{setTimeout(()=>{if(!OUT.on&&!hide){startAct('stretch');setTimeout(()=>{if(!OUT.on&&!hide){startAct('rub');toast('랙돌이 반가워서 골골송을 불러요 💕');}},2600);}},700);$('#hideBtn').classList.remove('ready');$('#hideBtn').style.whiteSpace='';$('#prompt').hidden=true;doorShown=false;Object.assign(st,{x:RX-1.1*DK,z:DZ,y:0,yaw:-PI/2});$('#hideBtn').textContent='숨기';};
 let last=performance.now();
 document.addEventListener('visibilitychange',()=>{last=performance.now();});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('화면을 다시 불러올게요…');});renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload());
