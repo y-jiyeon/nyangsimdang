@@ -930,7 +930,7 @@ for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=2.2;const sh=new THREE.Mesh(new THR
 /* 숨을 곳: 구멍 뚫린 상자, 터널 / 몬스테라 / 햇빛 방석 / 스크래처 / 밥그릇 */
 const BXX=3.0,BXZ=-1.6,BXR=-.65,BXK=1.8,BXY=1.8;const bx=new THREE.Group();bx.position.set(BXX,0,BXZ);bx.rotation.y=BXR;bx.scale.set(BXK,BXY,BXK);room.add(bx);
 for(const[w,h,d,x,y,z]of[[1.7,1.05,.05,0,.525,-.75],[.05,1.05,1.5,-.85,.525,0],[.05,1.05,1.5,.85,.525,0]])B(w,h,d,'#d8b088',x,y,z,boxT,bx);
-B(.45,1.05,.05,'#d8b088',-.625,.525,.75,boxT,bx);B(.45,1.05,.05,'#d8b088',.625,.525,.75,boxT,bx);B(.8,.35,.05,'#d8b088',0,.875,.75,boxT,bx);
+B(.45,1.05,.05,'#d8b088',-.625,.525,.75,boxT,bx);B(.45,1.05,.05,'#d8b088',.625,.525,.75,boxT,bx);{const sh=new THREE.Shape();sh.moveTo(-.4,.45);sh.absarc(0,.45,.4,PI,0,true);sh.lineTo(.4,1.05);sh.lineTo(-.4,1.05);sh.closePath();const ag=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false,curveSegments:24});ag.translate(0,0,.725);const am=new THREE.Mesh(ag,RM('#d8b088',boxT));am.castShadow=am.receiveShadow=true;bx.add(am);}
 {const inner=new THREE.Mesh(new THREE.BoxGeometry(1.64,1.0,1.44),new THREE.MeshBasicMaterial({color:'#9c7550',side:THREE.BackSide}));inner.position.y=.5;bx.add(inner);}
 for(const s of[-1,1]){const f=B(1.7,.05,.6,'#d1a67c',0,1.08,s*.98,boxT,bx);f.rotation.x=s*.55;B(.12,.06,.62,'#e9d9b8',0,1.09,s*.98,null,bx).rotation.x=s*.55;}
 {const lab=tex(128,96,(g,w,h)=>{g.fillStyle='#fffaf0';g.fillRect(0,0,w,h);g.strokeStyle='#c98e7a';g.lineWidth=4;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#9fc4e0';g.beginPath();g.ellipse(56,48,30,16,0,0,7);g.fill();g.beginPath();g.moveTo(84,48);g.lineTo(110,30);g.lineTo(110,66);g.fill();g.fillStyle='#5d4740';g.beginPath();g.arc(40,44,4,0,7);g.fill();});
