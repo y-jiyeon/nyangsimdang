@@ -366,7 +366,7 @@ function chooseDlg(loc,cd){
  $('#ac_cld').onclick=()=>applyCloud(cd,(cd&&cd.ts)||0);}
 async function doAuth(){
  const id=($('#ac_id').value||'').trim(),pw=$('#ac_pw').value||'';if(busy)return;
- if(!/^[0-9A-Za-z가-힣_]{2,16}$/.test(id)){msg='아이디는 한글·영어·숫자·_ 로 2~16자예요';ok=false;return render(1);}
+ if(!/^[0-9A-Za-zㄱ-ㅎㅏ-ㅣ가-힣_]{2,16}$/.test(id)){msg='아이디는 한글·영어·숫자·_ 로 2~16자예요 (띄어쓰기는 안 돼요)';ok=false;return render(1);}
  if(pw.length<6){msg='비밀번호는 6자 이상이에요';ok=false;return render(1);}
  busy=true;msg='잠깐만요…';ok=true;render(1);
  try{
