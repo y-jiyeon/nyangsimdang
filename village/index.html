@@ -720,20 +720,21 @@ const boxT=tex(256,256,(g,w,h)=>{g.fillStyle='#d8b088';g.fillRect(0,0,w,h);g.fil
 /* 바닥과 벽 (뒷벽에는 창문 구멍) */
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(CW,CD),new THREE.MeshPhongMaterial({map:ftex,shininess:22,specular:new THREE.Color('#3a2e22'),emissive:new THREE.Color('#2a1d12'),emissiveIntensity:.28}));floor.rotation.x=-PI/2;floor.position.set(CX,0,CZ);floor.receiveShadow=true;room.add(floor);
 const yard=new THREE.Mesh(new THREE.CircleGeometry(40,48),new THREE.MeshBasicMaterial({color:'#e9dccf'}));yard.rotation.x=-PI/2;yard.position.y=-.02;scene.add(yard);
-const wallMats=[0,1,2].map(()=>new THREE.MeshToonMaterial({map:wallTexFor(wallId),gradientMap:grad2,transparent:true,emissive:'#3b2f26',emissiveIntensity:.26}));
-function setWall(id){wallId=id;for(const m of wallMats){m.map=wallTexFor(id);m.needsUpdate=true;}}
+const wallMats=[0,1,2,3].map(()=>new THREE.MeshToonMaterial({map:wallTexFor(wallId),gradientMap:grad2,transparent:true,emissive:'#3b2f26',emissiveIntensity:.26}));
+function setWall(id){wallId=id;for(const m of wallMats){m.map=wallTexFor(id);m.needsUpdate=true;}if(window.__upSet)window.__upSet(id);}
 const WX0=-.2,WX1=3.4,WY0=1.0,WY1=2.85,WZ=-RZ-.12;
 const wallParts=[[[-LX-.25,WX0],[0,WH]],[[WX1,RX+.25],[0,WH]],[[WX0,WX1],[0,WY0]],[[WX0,WX1],[WY1,WH]]].map(([[x0,x1],[y0,y1]])=>{
   const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,.24),wallMats[0]);m.position.set((x0+x1)/2,(y0+y1)/2,WZ);m.castShadow=m.receiveShadow=true;room.add(m);return m;});
 const wl=new THREE.Mesh(new THREE.BoxGeometry(.24,WH,CD+.5),wallMats[1]);wl.position.set(-LX-.12,WH/2,CZ);
 const wr=new THREE.Mesh(new THREE.BoxGeometry(.24,WH,CD+.5),wallMats[2]);wr.position.set(RX+.12,WH/2,CZ);
-for(const m of[wl,wr]){m.castShadow=m.receiveShadow=true;room.add(m);}
-for(const m of wallParts)worldUV(m,'x');worldUV(wl,'z');worldUV(wr,'z');
+const wf=new THREE.Mesh(new THREE.BoxGeometry(CW+.5,WH,.24),wallMats[3]);wf.position.set(CX,WH/2,RF+.12);wf.userData.front=1;
+for(const m of[wl,wr,wf]){m.castShadow=m.receiveShadow=true;room.add(m);}
+for(const m of wallParts)worldUV(m,'x');worldUV(wl,'z');worldUV(wr,'z');worldUV(wf,'x');
 const ceil=new THREE.Mesh(new THREE.BoxGeometry(CW+.5,.2,CD+.5),RM('#fbf6ee'));ceil.position.set(CX,RH+.1,CZ);ceil.material.emissive=new THREE.Color('#5c4a3a');ceil.material.emissiveIntensity=.34;ceil.castShadow=true;room.add(ceil);ceil.visible=true;ceil.receiveShadow=true;ceil.material.side=THREE.DoubleSide;
 const ceilShadow=new THREE.Mesh(ceil.geometry,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));ceilShadow.position.copy(ceil.position);ceilShadow.castShadow=true;room.add(ceilShadow);
-const pan=[B(CW-.1,.95,.04,'#fff',CX,.48,-RZ+.02,ptex),B(.04,.95,CD-.1,'#fff',-LX+.02,.48,CZ,ptex),B(.04,.95,CD-.1,'#fff',RX-.02,.48,CZ,ptex)];
-B(CW,.05,.07,'#fffaf3',CX,.98,-RZ+.04);B(.07,.05,CD,'#fffaf3',-LX+.04,.98,CZ);B(.07,.05,CD,'#fffaf3',RX-.04,.98,CZ);
-B(CW,.12,.05,'#fffaf3',CX,.06,-RZ+.05);B(.05,.12,CD,'#fffaf3',-LX+.05,.06,CZ);B(.05,.12,CD,'#fffaf3',RX-.05,.06,CZ);
+const pan=[B(CW-.1,.95,.04,'#fff',CX,.48,RF-.02,ptex),B(CW-.1,.95,.04,'#fff',CX,.48,-RZ+.02,ptex),B(.04,.95,CD-.1,'#fff',-LX+.02,.48,CZ,ptex),B(.04,.95,CD-.1,'#fff',RX-.02,.48,CZ,ptex)];
+B(CW,.05,.07,'#fffaf3',CX,.98,-RZ+.04);B(CW,.05,.07,'#fffaf3',CX,.98,RF-.04);B(.07,.05,CD,'#fffaf3',-LX+.04,.98,CZ);B(.07,.05,CD,'#fffaf3',RX-.04,.98,CZ);
+B(CW,.12,.05,'#fffaf3',CX,.06,-RZ+.05);B(CW,.12,.05,'#fffaf3',CX,.06,RF-.05);B(.05,.12,CD,'#fffaf3',-LX+.05,.06,CZ);B(.05,.12,CD,'#fffaf3',RX-.05,.06,CZ);
 /* 창문과 바깥 풍경 */
 const skyM=new THREE.Mesh(new THREE.PlaneGeometry(40,20),new THREE.MeshBasicMaterial({map:skyT,fog:false}));skyM.position.set(2,7,-26);scene.add(skyM);
 /* 창밖: 가까이 정원과 텃밭, 멀리 바다와 부두·등대·배 */
@@ -784,7 +785,7 @@ const cur1=curtain(WX0-.47,.9),cur2=curtain(WX1+.7,1.4);
 /* 벽-바닥 모서리 그늘: 방이 납작해 보이지 않게 */
 {const cT=tex(8,64,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(70,45,30,.38)');gr.addColorStop(.35,'rgba(70,45,30,.14)');gr.addColorStop(1,'rgba(70,45,30,0)');c.fillStyle=gr;c.fillRect(0,0,w,h);});
  const cm=new THREE.MeshBasicMaterial({map:cT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
- for(const[w,x,z,ry]of[[CW,CX,-RZ+.3,0],[CD,-LX+.3,CZ,PI/2],[CD,RX-.3,CZ,-PI/2]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.6),cm);m.rotation.set(-PI/2,ry,0,'YXZ');m.position.set(x,.008,z);room.add(m);}}
+ for(const[w,x,z,ry]of[[CW,CX,RF-.3,PI],[CW,CX,-RZ+.3,0],[CD,-LX+.3,CZ,PI/2],[CD,RX-.3,CZ,-PI/2]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.6),cm);m.rotation.set(-PI/2,ry,0,'YXZ');m.position.set(x,.008,z);room.add(m);}}
 function bulgeCurtain(c,b,cx){const P=c.geometry.attributes.position,p0=c.userData.p0;for(let i=0;i<P.count;i++){const x=p0[i*3],y=p0[i*3+1]+1.72,dx=x+c.position.x-cx;
   const hy=y<1.4?1-Math.pow(Math.max(0,.2-y)/.2,2)*.25:Math.exp(-Math.pow(y-1.4,2)/.05);P.setZ(i,p0[i*3+2]+b*.9*Math.exp(-dx*dx/.3)*hy);}P.needsUpdate=true;c.geometry.computeVertexNormals();}B(WW+2,.06,.06,'#c8a27c',WC,3.32,-RZ+.22);
 for(let i=0;i<3;i++){Cy(.09,.07,.14,'#e7a98b',WC-1+i,WY0+.09,-RZ+.22);for(let k=0;k<5;k++){const l=Sp(.035,.08,.02,'#7cbf8b',WC-1+i+Math.cos(k*1.3)*.04,WY0+.23+(k%2)*.03,-RZ+.22+Math.sin(k*1.3)*.04);l.rotation.z=Math.cos(k*1.3)*.5;}}
@@ -897,10 +898,11 @@ Cy(.1,.08,.16,'#e7a98b',RX-.28,3.06,-.35);for(let k=0;k<7;k++){const v=Sp(.03,.1
 
 
 /* 높은 천장: 윗벽 + 몰딩 + 원목 서까래 */
-{const upM=new THREE.MeshToonMaterial({color:'#f5ede2',gradientMap:grad2,emissive:'#3b2f26',emissiveIntensity:.2});const UH=RH-WH;
- for(const[w,d,x,z]of[[CW+.5,.24,CX,WZ],[.24,CD+.5,-LX-.12,CZ],[.24,CD+.5,RX+.12,CZ]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,UH,d),upM);m.position.set(x,WH+UH/2,z);m.castShadow=m.receiveShadow=true;room.add(m);}
+{const UB={molding:'#f6eee2',damask:'#efdcd5',stripe:'#f2e4dc',linen:'#e7ded3',floral:'#e8f0e9',mix:'#f4ece0'},upT={};const upTex=id=>upT[id]||(upT[id]=tex(256,256,(g,w,h)=>{g.fillStyle=UB[id]||'#f6eee2';g.fillRect(0,0,w,h);lin(g,w,h,.075);}));
+ const upM=new THREE.MeshToonMaterial({map:upTex(wallId),gradientMap:grad2,transparent:true,emissive:'#3b2f26',emissiveIntensity:.26});window.__upSet=id=>{upM.map=upTex(id);upM.needsUpdate=true;};const UH=RH-WH;
+ for(const[w,d,x,z]of[[CW+.5,.24,CX,RF+.12],[CW+.5,.24,CX,WZ],[.24,CD+.5,-LX-.12,CZ],[.24,CD+.5,RX+.12,CZ]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,UH,d),upM);m.position.set(x,WH+UH/2,z);m.castShadow=m.receiveShadow=true;room.add(m);}
  // 벽지 위 몰딩(픽처 레일)과 천장 몰딩
- for(const[y,h,t]of[[WH,.08,.06],[RH-.08,.16,.12]]){B(CW,h,t,'#fffaf3',CX,y,-RZ+t/2);B(t,h,CD,'#fffaf3',-LX+t/2,y,CZ);B(t,h,CD,'#fffaf3',RX-t/2,y,CZ);}
+ for(const[y,h,t]of[[RH-.08,.16,.12]]){B(CW,h,t,'#fffaf3',CX,y,RF-t/2);B(CW,h,t,'#fffaf3',CX,y,-RZ+t/2);B(t,h,CD,'#fffaf3',-LX+t/2,y,CZ);B(t,h,CD,'#fffaf3',RX-t/2,y,CZ);}
  // 서까래
  
  }
@@ -1457,7 +1459,7 @@ function update(dt){
   const kc=1-Math.exp(-dt*4),ftx=st.x,ftz=st.z;cam.tx+=(ftx-cam.tx)*kc;cam.ty+=(Math.min(st.y+.5,RH-.75)-cam.ty)*kc;cam.tz+=(ftz-cam.tz)*kc;
   {const pe=Math.max(-.3,Math.min(cam.pitch,Math.asin(clamp((RH-.3-cam.ty)/cam.dist,-1,1))));const ex=Math.cos(pe)*Math.sin(cam.yaw),ey=Math.sin(pe),ez=Math.cos(pe)*Math.cos(cam.yaw);let D=cam.dist;
    const lim=(o,e,lo,hi)=>{if(e>1e-4)D=Math.min(D,(hi-o)/e);else if(e<-1e-4)D=Math.min(D,(lo-o)/e);};
-   lim(cam.tx,ex,-LX+.15,RX-.15);lim(cam.ty,ey,.1,RH-.15);lim(cam.tz,ez,-RZ+.15,RF+8);
+   lim(cam.tx,ex,-LX+.15,RX-.15);lim(cam.ty,ey,.1,RH-.15);lim(cam.tz,ez,-RZ+.15,RF-.15);
    if(!camBlock){camBlock=[];for(const[k,g]of[['box',bx],['tunnel',tunG],['tunnel2',tunG],['house',houseG]]){camSkip[k]=new Set();g.traverse(m=>camSkip[k].add(m));}const twSet=new Set();tw.traverse(o=>twSet.add(o));room.traverse(o=>{if(o.isMesh&&!twSet.has(o)&&!o.material.transparent&&o!==floor&&o.geometry.type!='PlaneGeometry'){o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>.12)camBlock.push(o);}});}
    camRay.set(new THREE.Vector3(cam.tx,cam.ty,cam.tz),new THREE.Vector3(ex,ey,ez));camRay.far=D;const sk=hide&&camSkip[hide.id],hit=camRay.intersectObjects(camBlock,false).find(h=>!sk||!sk.has(h.object));if(hit)D=Math.min(D,hit.distance-.12);
    D=Math.max(.3,D);
@@ -1465,7 +1467,7 @@ function update(dt){
    cam.cd=cam.cd==null?D:cam.cd+(D-cam.cd)*(1-Math.exp(-dt*(D<cam.cd?9:3)));
    camera.position.set(cam.tx+cam.cd*ex,cam.ty+cam.cd*ey,cam.tz+cam.cd*ez);fadeTower(dt);}
   camera.lookAt(cam.tx,cam.ty,cam.tz);
-  wallMats[0].opacity=camera.position.z<-RZ+.1?.15:1;wallMats[1].opacity=camera.position.x<-LX+.1?.15:1;wallMats[2].opacity=camera.position.x>RX-.1?.15:1;
+  wallMats[0].opacity=camera.position.z<-RZ+.1?.15:1;wallMats[1].opacity=camera.position.x<-LX+.1?.15:1;wallMats[2].opacity=camera.position.x>RX-.1?.15:1;wallMats[3].opacity=camera.position.z>RF-.1?.15:1;
   for(let i=0;i<dustN;i++){dp[i*3+1]=dust0[i*3+1]+Math.sin(clock*.5+i)*.06;dp[i*3]=dust0[i*3]+Math.sin(clock*.3+i*1.7)*.05;}dustG.attributes.position.needsUpdate=true;
   {const ty=toy.position,cy=st.y+.45,near=(x,y,z,r)=>Math.hypot(st.x-x,cy-y,st.z-z)<r;toyT-=dt;toyK=Math.max(0,toyK-dt*.6);if(toyT<0&&(near(toyX,toyY,toyZ,.8)||near(.45,.8,4.82,.75))){toyT=3;toyK=1;SFX.play('jingle');}}
   toy.position.x=toy.userData.x0+Math.sin(clock*1.4)*.04+Math.sin(clock*7)*.1*toyK;animOutside(clock);{const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;const[hH,hM]=window.__clockHands;hM.rotation.z=-m/60*PI*2;hH.rotation.z=-((d.getHours()%12)+m/60)/12*PI*2;}}
