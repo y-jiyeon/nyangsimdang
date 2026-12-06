@@ -2256,8 +2256,8 @@ function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=
  const ws=SHELLS.map(t=>(t.max&&(cnt[t.n]||0)>=t.max)?0:t.pearl?(nt?6:1.5):t.w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
  for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SHELLS[i];}return SHELLS[0];}
 function placeShell(s){let x,z;do{x=(Math.random()-.5)*40;z=15.5+Math.random()*11.5;}while(Math.abs(x-PX)<PW+.6);s.position.set(x,0,z);s.rotation.y=Math.random()*6;
- const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.5;{const sp=s.userData.sp,q=Math.random(),ci=q<.5?2:[0,1,3,4][Math.min(3,((q-.5)/.125)|0)];sp.userData.ph=Math.random();sp.userData.f=(Math.random()<.7?.136:.2)/.27;sp.material.map=window.sparkTs[ci];sp.userData.mini.forEach(c=>c.material.map=window.sparkTs[ci]);};s.visible=true;s.userData.away=0;}
-for(let k=0;k<14;k++){const s=makeShell();placeShell(s);shells.push(s);}
+ const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.5;{const sp=s.userData.sp,q=Math.random(),ci=q<.5?2:[0,1,3,4][Math.min(3,((q-.5)/.125)|0)];sp.userData.ph=Math.random();sp.userData.f=(Math.random()<.7?.136:.2)/.27;sp.material.map=window.sparkTs[ci];sp.userData.mini.forEach(c=>c.material.map=window.sparkTs[ci]);};s.visible=true;s.userData.away=0;s.userData.nt=0;}
+for(let k=0;k<18;k++){const s=makeShell();placeShell(s);shells.push(s);}
 // 발자국 (모래)
 const fpGeo=new THREE.CircleGeometry(.07,10),fps=[];for(let k=0;k<50;k++){const m=new THREE.Mesh(fpGeo,new THREE.MeshBasicMaterial({color:'#c9ae86',transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-PI/2;m.scale.y=1.4;S.add(m);fps.push({m,t:0});}let fpI=0;
 // 갈매기
@@ -2710,6 +2710,7 @@ function update(dt){clock+=dt;
  for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&NOW()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
  plotIcons();weedTick(dt);potChipUpdate();
  // 조개 다시 나타나기
+ if(zone=='beach'&&!p.act&&!F.on){for(const s of shells){if(!s.visible||s.userData.nt)continue;if(Math.hypot(p.x-s.position.x,p.z-s.position.z)<2.4){s.userData.nt=1;toast('✨ 조개가 반짝이고 있어요! 가까이 가 볼까요?');break;}}}
  for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*1.9+(sp.userData.ph||0)*6.3),k2=.5+.5*Math.sin(clock*4.1+s.position.z);sp.scale.setScalar((.95+k*.5+k2*.1)*(sp.userData.f||1));const ft=(clock+(sp.userData.ph||0)*9)%4.6,fl=ft<.9?Math.sin(ft/.9*PI):0;sp.scale.multiplyScalar(1+fl*.9);sp.material.opacity=Math.max(.06+.94*k*k,fl);
  {const rg=s.userData.ring;if(fl>0){const u=ft/.9;rg.scale.setScalar(.25+u*1.0);rg.material.opacity=fl*.5;}else rg.material.opacity=0;}
  sp.userData.mini.forEach(c=>{const a=clock*1.4+c.userData.ph,rr=.28+.1*Math.sin(clock*2+c.userData.ph);c.position.set(Math.cos(a)*rr,Math.sin(a*1.3)*rr*.8,0);const t=.5+.5*Math.sin(clock*4+c.userData.ph*3);c.scale.setScalar(.5+t*.7);c.material.opacity=.25+.75*t;});}}
