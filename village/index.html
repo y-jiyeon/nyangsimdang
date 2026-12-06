@@ -2476,6 +2476,9 @@ function trans(fn){fade.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>
 let goal=null,goalStuck=0;const goalRC=new THREE.Raycaster(),goalPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),goalV=new THREE.Vector3();
 const goalMk=new THREE.Mesh(new THREE.RingGeometry(.16,.24,28),new THREE.MeshBasicMaterial({color:'#fffaf0',transparent:true,opacity:0,depthWrite:false}));goalMk.rotation.x=-PI/2;S.add(goalMk);
 function tapGo(sx,sy){if(F.on||p.act)return;
+ for(const w of weeds){if(!weedReady(w))continue;let hit=false;for(const y of[1.05,.3]){const v=new THREE.Vector3(w.x,y,w.z).project(ocam);if(v.z>1)continue;if(Math.hypot((v.x+1)/2*innerWidth-sx,(1-v.y)/2*innerHeight-sy)<52){hit=true;break;}}
+  if(!hit)continue;if(Math.hypot(p.x-w.x,p.z-w.z)<1.1){doAct({k:'weed',w});return;}
+  const dx=p.x-w.x,dz=p.z-w.z,d=Math.hypot(dx,dz)||1;goal={x:w.x+dx/d*.75,z:w.z+dz/d*.75,d0:9e9};goalStuck=0;p.chain={k:'weed',w};goalMk.position.set(goal.x,.03,goal.z);goalMk.material.opacity=.9;goalMk.scale.setScalar(1.4);SFX.play('pick');return;}
  for(const pl of plots){if(!pl.ic||!pl.ic.visible)continue;const v=pl.ic.position.clone().project(ocam);if(v.z>1)continue;const px=(v.x+1)/2*innerWidth,py=(1-v.y)/2*innerHeight;if(Math.hypot(px-sx,py-sy)<46){if(pl.s==0){if(curN&&curN.k=='plant'&&curN.pl===pl)doAct(curN);return;}const k=isRipe(pl)?'harvest':'water';const sz=p.z<pl.z?-1:1;goal={x:clamp(p.x,pl.x-.6,pl.x+.6),z:pl.z+sz*.95,d0:9e9};goalStuck=0;p.chain={k,pl};goalMk.position.set(goal.x,.03,goal.z);goalMk.material.opacity=.9;goalMk.scale.setScalar(1.4);SFX.play('pick');return;}}
 goalRC.setFromCamera(new THREE.Vector2(sx/innerWidth*2-1,-(sy/innerHeight)*2+1),ocam);if(goalRC.intersectObject(P,true).length){goal=null;SFX.play('meow');toast('냐앙~ 🐾');return;}if(!goalRC.ray.intersectPlane(goalPl,goalV))return;
  let gx=goalV.x,gz=goalV.z;if(Math.hypot(gx-p.x,gz-p.z)>32)return;const onP=Math.abs(gx-PX)<PW&&gz>PZ0-1.2;if(!onP)gz=Math.min(gz,shoreZ-.3);gx=clamp(gx,-24,24);
@@ -2673,7 +2676,7 @@ function update(dt){clock+=dt;
  let ix=joy.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=joy.y+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
  let mag=Math.min(1,Math.hypot(ix,iy));const run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.93;
  if(goal){if(mag>.08||F.on||p.act){goal=null;p.chain=null;}else{const dx=goal.x-p.x,dz=goal.z-p.z,d=Math.hypot(dx,dz);
-   if(d<.3){goal=null;if(p.chain){const c=p.chain;p.chain=null;const ok=c.k=='water'?isThirsty(c.pl):isRipe(c.pl);if(ok){p.yaw=Math.atan2(c.pl.x-p.x,c.pl.z-p.z);doAct({k:c.k,pl:c.pl});}}}else{if(d<goal.d0-.02){goal.d0=d;goalStuck=0;}else if((goalStuck+=dt)>1.2){goal=null;p.chain=null;}
+   if(d<.3){goal=null;if(p.chain){const c=p.chain;p.chain=null;if(c.k=='weed'){if(weedReady(c.w)){p.yaw=Math.atan2(c.w.x-p.x,c.w.z-p.z);doAct({k:'weed',w:c.w});}}else{const ok=c.k=='water'?isThirsty(c.pl):isRipe(c.pl);if(ok){p.yaw=Math.atan2(c.pl.x-p.x,c.pl.z-p.z);doAct({k:c.k,pl:c.pl});}}}}else{if(d<goal.d0-.02){goal.d0=d;goalStuck=0;}else if((goalStuck+=dt)>1.2){goal=null;p.chain=null;}
     if(goal){const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw),nx=dx/d,nz=dz/d;ix=c*nx-s*nz;iy=-s*nx-c*nz;mag=Math.min(1,.35+d*.5);if(p.sit){p.sit=false;p.z-=.35;}}}}}
  goalMk.material.opacity=Math.max(0,goalMk.material.opacity-dt*(goal?.25:2));goalMk.scale.setScalar(1+.4*goalMk.material.opacity);
  if(p.sit&&mag>.15){p.sit=false;p.z-=.35;}
