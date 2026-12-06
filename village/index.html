@@ -2846,7 +2846,7 @@ for(const k in SKYP)SKYP[k].fi=k=='sunset'?.16:k=='night'?.12:.22;
 let HOUR_OV=null,SKYMODE='auto';
 const DAYK=[[0,'night'],[4.5,'night'],[6,'dawn'],[8,'morning'],[12,'noon'],[15.5,'noon'],[17.5,'sunset'],[19,'dusk'],[20.5,'night'],[24,'night']];
 let CURN=0,ambK='';
-function ambSync(f){try{if(!OUT.on)return;}catch(e){return;}const bch=typeof zone!='undefined'&&zone=='beach',nt=CURN>.6,k=F.on?(nt?'FN':'FD'):bch?(nt?'N':'B'):(zone=='garden'&&!nt)?'G':(zone=='path'&&!nt)?'P':nt?'LN':'L';if(!f&&k==ambK)return;ambK=k;SFX.amb(k=='G'?['gdM','birds','wind']:k=='P'?['gdH','birds','wind']:k=='LN'?['bgmN','birds','wind']:k=='FN'?['fbgmN','wavesN']:k=='FD'?['fbgmD','waves']:k=='N'?['nbgm','waves']:k=='B'?['bgm','waves']:['bgm','birds','wind']);}
+function ambSync(f){try{if(!OUT.on)return;}catch(e){return;}const bch=typeof zone!='undefined'&&zone=='beach',nt=CURN>.6,k=F.on?(nt?'FN':'FD'):bch?(nt?'N':'B'):(zone=='garden'&&!nt)?'G':(zone=='path'&&!nt)?'P':nt?'LN':'L';if(!f&&k==ambK)return;ambK=k;SFX.amb(k=='G'?['gdM','birds','wind']:k=='P'?['gdH','birds','wind']:k=='LN'?['bgmN','birds','wind']:k=='FN'?['fbgmN','wavesN']:k=='FD'?['fbgmD','waves']:k=='N'?['nbgm','waves']:k=='B'?['gdH','waves']:['bgm','birds','wind']);}
 function gameHour(){if(HOUR_OV!=null)return HOUR_OV;if(!save.t0){save.t0=NOW();persist();}return(10+(NOW()-save.t0)/3600000*6)%24;}
 const hexC=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
 function lerpSky(a,b,t){const o={};for(const k of['hz','zn','sun','hs','hg','cl'])o[k]=hexC(a[k],b[k],t);for(const k of['si','hi','fi'])o[k]=a[k]+(b[k]-a[k])*t;o.off=a.off.map((v,i)=>v+(b.off[i]-v)*t);return o;}
