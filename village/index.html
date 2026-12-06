@@ -2189,6 +2189,8 @@ function makeShell(){const g=new THREE.Group();
   window.sparkTs=[mk(.22,'255,226,120','255,236,246','240,228,255','255,252,255'),mk(.22,'255,230,130','225,248,252','200,240,248','245,255,255'),mk(.40,'255,205,90','255,246,222','255,225,160','255,250,235'),mk(.20,'255,228,130','238,228,255','215,200,250','250,246,255'),mk(.24,'255,225,120','255,225,240','215,240,255','255,252,252')];}
  const sp=new THREE.Mesh(new THREE.PlaneGeometry(.27,.27),new THREE.MeshBasicMaterial({map:window.sparkTs[2],transparent:true,depthWrite:false,depthTest:false,opacity:.9}));sp.position.y=.3;sp.userData.mini=[];
  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.1,.1),new THREE.MeshBasicMaterial({map:window.sparkTs[2],transparent:true,depthWrite:false,depthTest:false,opacity:.8}));c.userData.ph=i*2.1+Math.random()*2;sp.add(c);sp.userData.mini.push(c);}
+ if(!window.ringT)window.ringT=tex(64,64,(g2,w,h)=>{const gr=g2.createRadialGradient(32,32,14,32,32,31);gr.addColorStop(0,'rgba(255,240,190,0)');gr.addColorStop(.72,'rgba(255,244,205,.85)');gr.addColorStop(.86,'rgba(255,250,235,.4)');gr.addColorStop(1,'rgba(255,250,235,0)');g2.fillStyle=gr;g2.fillRect(0,0,w,h);});
+ const ring=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:window.ringT,transparent:true,depthWrite:false,opacity:0}));ring.rotation.x=-PI/2;ring.position.y=.03;g.add(ring);g.userData.ring=ring;
  g.add(sp);g.userData.sp=sp;S.add(g);return g;}
 function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=19||h<5;}catch(e){}
  const cnt={};for(const s of shells)if(s!==self&&s.userData.t)cnt[s.userData.t.n]=(cnt[s.userData.t.n]||0)+1;
@@ -2583,7 +2585,8 @@ function update(dt){clock+=dt;
  for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&Date.now()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
  plotIcons();
  // 조개 다시 나타나기
- for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*2.4+s.position.x*1.7),k2=.5+.5*Math.sin(clock*5.3+s.position.z);sp.scale.setScalar((.9+k*.7+k2*.2)*(sp.userData.f||1));sp.material.opacity=.55+.45*k;
+ for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*1.9+(sp.userData.ph||0)*6.3),k2=.5+.5*Math.sin(clock*4.1+s.position.z);sp.scale.setScalar((.95+k*.5+k2*.1)*(sp.userData.f||1));const ft=(clock+(sp.userData.ph||0)*9)%4.6,fl=ft<.9?Math.sin(ft/.9*PI):0;sp.scale.multiplyScalar(1+fl*.9);sp.material.opacity=Math.max(.06+.94*k*k,fl);
+ {const rg=s.userData.ring;if(fl>0){const u=ft/.9;rg.scale.setScalar(.25+u*1.0);rg.material.opacity=fl*.5;}else rg.material.opacity=0;}
  sp.userData.mini.forEach(c=>{const a=clock*1.4+c.userData.ph,rr=.28+.1*Math.sin(clock*2+c.userData.ph);c.position.set(Math.cos(a)*rr,Math.sin(a*1.3)*rr*.8,0);const t=.5+.5*Math.sin(clock*4+c.userData.ph*3);c.scale.setScalar(.5+t*.7);c.material.opacity=.25+.75*t;});}}
  // 발소리 · 발자국
  const st2=p.ground&&p.speed>.3&&!p.act;const prevPh=p.ph;p.ph+=p.speed*dt*(run?4.2:5.2);
