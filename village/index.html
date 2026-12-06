@@ -459,7 +459,10 @@ body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);bor
 .bmod .ch{font-size:78px;line-height:1.1;cursor:pointer;padding:4px 40px;-webkit-tap-highlight-color:transparent}.bmod .ci{display:inline-block;cursor:pointer;animation:chb 1.1s ease-in-out infinite}
 #prompt.mini{padding:3px 12px !important;font-size:13px !important;border-radius:12px !important;gap:0 !important;min-height:0 !important}#prompt.mini span{font-size:13px;line-height:1.25}
 #hideBtn.glowY{animation:glowY 1.15s ease-in-out infinite}@keyframes glowY{0%,100%{filter:drop-shadow(0 0 6px rgba(255,224,102,.6))}50%{filter:drop-shadow(0 0 24px rgba(255,212,50,1)) drop-shadow(0 0 9px #fff3b0)}}
-#shellCard .pic{display:block;margin:0 auto 4px;width:260px;height:182px;object-fit:contain;border-radius:18px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+#prompt.mini{background:rgba(247,234,208,.70) !important;border:1px solid #c9ab7c !important;color:#5a4129 !important;box-shadow:0 0 10px rgba(255,255,255,.7) inset !important;text-shadow:0 0 4px rgba(255,250,238,.9) !important}
+#shellCard .in{background:linear-gradient(180deg,rgba(252,244,226,.70),rgba(236,216,182,.70));border:1.5px solid #c9ab7c;box-shadow:0 0 0 5px rgba(255,255,255,.28),0 0 16px rgba(255,255,255,.75) inset;color:#5a4129;padding:10px 18px 12px;font-size:16px;border-radius:20px;zoom:.72}
+#shellCard .bq,#shellCard .bs{color:#6b5238}
+#shellCard .pic{display:block;margin:0 auto 2px;width:190px;height:133px;object-fit:contain;border-radius:18px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
 #info .r.sh{cursor:pointer}#info .r.sh:active{transform:scale(.97)}
 @keyframes spk{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}.bmod .spk{position:absolute;left:50%;top:34%;font-size:26px;pointer-events:none;animation:spk .95s ease-out forwards}.bmod .in{position:relative}.bmod .bq{font-size:18px;color:#3b6b86;margin-top:2px}.bmod button.quit{background:transparent;border:0;min-height:60px;font-size:17px;opacity:.75;text-decoration:underline}
 @keyframes chb{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
