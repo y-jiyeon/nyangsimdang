@@ -265,6 +265,7 @@ body:has(#toast.on) #prompt{top:max(214px,calc(env(safe-area-inset-top) + 206px)
 <div id="fCard" hidden><div class="in"><div class="em"></div><h3></h3><p class="sz"></p><p class="nw"></p><p class="say"></p><div class="row"><button class="go">또 던지기</button><button class="sub">그만하기</button></div></div></div>
 <div id="baitAsk" class="bmod" hidden><div class="in"><h3>🦐 고급 미끼로 바꿀까요?</h3><p class="bm"></p><p class="bs">고급 미끼는 큰 물고기가 훨씬 잘 와요!</p><div class="row"><button class="yes">고급 미끼로 바꿀래요</button><button class="no">일반 미끼로 계속해요</button></div><div class="row"><button class="quit">낚시 그만하기</button></div></div></div>
 <div id="chestCard" class="bmod" hidden><div class="in"><div class="ch" role="button" tabindex="0"><span class="ci">🎁</span></div><h3>고급상자를 눌러주세요</h3><p class="bs"></p><div class="row"><button class="ok" hidden>확인</button></div></div></div>
+<div id="shellCard" class="bmod" hidden><div class="in"><img class="pic" alt=""><h3></h3><p class="bs"></p><p class="bq"></p><div class="row"><button class="ok">닫기</button></div></div></div>
 <div id="baitGrant" hidden><span>🪱 일반미끼가 지급되었습니다 <b>+30</b></span><button>확인</button></div>
 <div id="flash"></div>
 <div id="panel" hidden>
@@ -456,6 +457,10 @@ body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);bor
 .bmod button{min-height:62px;padding:0 24px;border-radius:16px;background:rgba(255,255,255,.85);border:1.5px solid #2a6a90;font:700 19px "Gaegu",sans-serif;color:#1f3d50}
 .bmod button.yes,.bmod button.ok{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.55)}
 .bmod .ch{font-size:78px;line-height:1.1;cursor:pointer;padding:4px 40px;-webkit-tap-highlight-color:transparent}.bmod .ci{display:inline-block;cursor:pointer;animation:chb 1.1s ease-in-out infinite}
+#prompt.mini{padding:3px 12px !important;font-size:13px !important;border-radius:12px !important;gap:0 !important;min-height:0 !important}#prompt.mini span{font-size:13px;line-height:1.25}
+#hideBtn.glowY{animation:glowY 1.15s ease-in-out infinite}@keyframes glowY{0%,100%{filter:drop-shadow(0 0 6px rgba(255,224,102,.6))}50%{filter:drop-shadow(0 0 24px rgba(255,212,50,1)) drop-shadow(0 0 9px #fff3b0)}}
+#shellCard .pic{display:block;margin:0 auto 4px;width:260px;height:182px;object-fit:contain;border-radius:18px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+#info .r.sh{cursor:pointer}#info .r.sh:active{transform:scale(.97)}
 @keyframes spk{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}.bmod .spk{position:absolute;left:50%;top:34%;font-size:26px;pointer-events:none;animation:spk .95s ease-out forwards}.bmod .in{position:relative}.bmod .bq{font-size:18px;color:#3b6b86;margin-top:2px}.bmod button.quit{background:transparent;border:0;min-height:60px;font-size:17px;opacity:.75;text-decoration:underline}
 @keyframes chb{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
 .bmod .ci.open{animation:chop .6s ease-out both}@keyframes chop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(8deg)}100%{transform:scale(1.15)}}
@@ -2254,6 +2259,17 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
  for(const s of shells)if(s.visible){const d=Math.hypot(p.x-s.position.x,p.z-s.position.z);if(d<.9)chk(d-.2,{k:'shell',s,l:'줍기',q:s.userData.t.n+' 발견!'});}
  {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
  return bd<1.2?best:null;}
+const SH_EM={'분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
+const SH_DESC={'분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
+const SH_RAR=['','흔함','보통','드묾','전설'];let shPrev=null;const shImg={};
+function shellPic(t){if(shImg[t.n])return shImg[t.n];try{if(!shPrev){const c=document.createElement('canvas');c.width=520;c.height=364;const rd=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});rd.setSize(520,364,false);rd.setClearColor(0x000000,0);try{rd.outputEncoding=renderer.outputEncoding;rd.toneMapping=renderer.toneMapping;rd.toneMappingExposure=renderer.toneMappingExposure;}catch(e){}
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#eadbc0',1.15));const dl=new THREE.DirectionalLight('#fff4e0',1.4);dl.position.set(1,2.2,1.6);sc.add(dl);const cam=new THREE.PerspectiveCamera(30,520/364,.01,10);shPrev={rd,sc,cam};}
+ const{rd,sc,cam}=shPrev;const m=buildShell(t);m.rotation.y=-.55;sc.add(m);cam.position.set(0,.44,.5);cam.lookAt(0,.035,0);rd.render(sc,cam);const u=rd.domElement.toDataURL('image/png');sc.remove(m);return shImg[t.n]=u;}catch(e){return '';}}
+const shellCard=$('#shellCard');
+function showShell(name){const t=SHELLS.find(x=>x.n==name);if(!t)return;const n=(save.shellBook||{})[name]||0;if(!n)return;const u=shellPic(t),im=shellCard.querySelector('.pic');if(u){im.src=u;im.hidden=false;}else im.hidden=true;
+ shellCard.querySelector('h3').textContent=(u?'':(SH_EM[name]||'🐚')+' ')+name;shellCard.querySelector('.bs').textContent='★'.repeat(t.r||1)+' '+SH_RAR[t.r||1]+' · 지금까지 '+n+'개';shellCard.querySelector('.bq').textContent=SH_DESC[name]||'';shellCard.hidden=false;SFX.play('pick');}
+shellCard.querySelector('.ok').addEventListener('click',()=>{shellCard.hidden=true;});shellCard.addEventListener('click',e=>{if(e.target==shellCard)shellCard.hidden=true;});
+$('#info').addEventListener('click',e=>{const row=e.target.closest('[data-sh]');if(row)showShell(row.dataset.sh);});
 function openBook(){const el=$('#bookCard'),bk=el.querySelector('.bk'),sb=save.shellBook||{},gd=save.gold||{};save.book=save.book||{};
  const it=(ok,e,n,sub)=>'<div class="it'+(ok?'':' no')+'"><b>'+(ok?e:'❔')+'</b>'+(ok?n:'???')+(sub?'<small>'+sub+'</small>':'')+'</div>';
  const sEm={'분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
@@ -2299,8 +2315,11 @@ function infoHTML(){const nearPier=zone=='beach'&&Math.abs(p.x-PX)<PW+.3&&p.z>PZ
  if(F.on||nearPier){const got=FISH.filter(f=>save.book[f.id]);
   return '<h4>🎣 낚시 도감 <small>'+got.length+'/'+FISH.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+FISH.map(f=>{const b=save.book[f.id];
    return b?'<div class="r"><span>'+FE(f)+'</span><span>'+f.n+'</span><span class="st">'+(b.best?'최고 '+b.best+'cm':'')+'</span><span class="c">×'+b.n+'</span></div>':'';}).join('')+(got.length<FISH.length?'<div class="q" style="font-size:13px">❔ 아직 못 만난 친구 '+(FISH.length-got.length)+'종</div>':'')+'</div>';}
+ if(zone=='beach'){const got=SHELLS.filter(t=>(save.shellBook||{})[t.n]);
+  return '<h4>🐚 조개 수집 <small>'+got.length+'/'+SHELLS.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+SHELLS.map(t=>{const n=(save.shellBook||{})[t.n];return n?'<div class="r sh" data-sh="'+t.n+'"><span>'+(SH_EM[t.n]||'🐚')+'</span><span>'+t.n+'</span><span class="st">'+'★'.repeat(t.r||1)+'</span><span class="c">×'+n+'</span></div>':'<div class="r"><span>❔</span><span class="q">???</span><span class="st">'+'★'.repeat(t.r||1)+'</span><span class="c"></span></div>';}).join('')+'<div class="q" style="font-size:13px">찾은 조개를 누르면 사진이 보여요</div></div>';}
  return '';}
-function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoMin!==infoKey){infoKey=h+infoMin;el.innerHTML=h;el.classList.toggle('min',infoMin);el.classList.toggle('sea',h.indexOf('낚시 도감')>=0);}el.hidden=!h;
+function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoMin!==infoKey){infoKey=h+infoMin;el.innerHTML=h;el.classList.toggle('min',infoMin);el.classList.toggle('sea',h.indexOf('낚시 도감')>=0||h.indexOf('조개 수집')>=0);}
+ {const tb=$('#titleChip b'),want='냥심당 마을'+(OUT.on?' ('+(F.on?'부두':{path:'산책길',garden:'텃밭',beach:'바닷가'}[zone])+')':'');if(tb.textContent!==want)tb.textContent=want;}el.hidden=!h;
  const inv=CROPS.filter(c=>save.inv[c.id]).map(c=>c.e+save.inv[c.id]).join(' ');$('#stateChip').textContent=(F.on?'낚시 중 · 🐟 '+(save.fishMe||0)+'마리':{path:'산책 중',garden:'냥냥 텃밭',beach:'바닷가'}[zone])+' · 🐚 조개 '+(save.shells||0)+'개'+(inv?' · '+inv:'');}
 
 /* ---------- 들어가기 · 나가기 ---------- */
@@ -2316,7 +2335,7 @@ goalRC.setFromCamera(new THREE.Vector2(sx/innerWidth*2-1,-(sy/innerHeight)*2+1),
  goal={x:gx,z:gz,d0:9e9};goalStuck=0;p.chain=null;goalMk.position.set(gx,.03,gz);goalMk.material.opacity=.9;goalMk.scale.setScalar(1.4);}
 function enter(){trans(()=>{Object.assign(trip,{harvest:0,fish:0,best:0,shells:0});while(pailFish.length)myPail.remove(pailFish.pop());myPail.visible=false;OUT.saved={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist};cam.yaw=PI;cam.pitch=.2;OUT.on=true;p.x=0;p.z=2.4;p.y=0;p.yaw=0;p.speed=0;p.act=null;p.sit=false;oc.yaw=PI;oc.cd=2.6;outfit='';setOutfit('path');zone='path';
  document.body.classList.add('outside');$('#hideBtn').textContent='하기';$('#panel').hidden=true;ambSync(true);hud();toast('밖으로 나왔어요! 텃밭은 오른쪽, 바닷가는 앞쪽이에요 🌿');if(!save.tipOut){save.tipOut=1;persist();setTimeout(()=>OUT.on&&toast('👆 가고 싶은 땅을 톡 누르면 그곳까지 걸어가요'),4200);setTimeout(()=>{if(!OUT.on)return;toast('📍 오른쪽 위 버튼으로 텃밭·바닷가·부두에 바로 갈 수 있어요');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},9000);}});}
-function exit(){try{SFX.loop('rain',false);}catch(e){}if(F.on)stopFish();trans(()=>{OUT.on=false;$('#info').hidden=true;if(OUT.saved)Object.assign(cam,OUT.saved);document.body.classList.remove('outside');window.__backInside&&__backInside();if(trip.harvest+trip.fish+trip.shells){const c=fCard;c.querySelector('.em').textContent='🏡';c.querySelector('h3').textContent='오늘의 나들이';c.querySelector('.sz').textContent=[trip.harvest?'🧺 수확 '+trip.harvest+'개':'',trip.fish?'🐟 물고기 '+trip.fish+'마리'+(trip.best?' (최고 '+trip.best+'cm)':''):'',trip.shells?'🐚 조개 '+trip.shells+'개':''].filter(Boolean).join(' · ');c.querySelector('.nw').textContent='';c.querySelector('.say').textContent='랙돌이 뿌듯한 얼굴로 집에 돌아왔어요';c.querySelector('.go').textContent='좋아요';c.querySelector('.sub').hidden=true;c.hidden=false;}SFX.amb(['bgm','birds','wind']);});}
+function exit(){try{SFX.loop('rain',false);}catch(e){}try{prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');$('#titleChip b').textContent='냥심당 마을';}catch(e){}if(F.on)stopFish();trans(()=>{OUT.on=false;$('#info').hidden=true;try{$('#titleChip b').textContent='냥심당 마을';prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');}catch(e){}if(OUT.saved)Object.assign(cam,OUT.saved);document.body.classList.remove('outside');window.__backInside&&__backInside();if(trip.harvest+trip.fish+trip.shells){const c=fCard;c.querySelector('.em').textContent='🏡';c.querySelector('h3').textContent='오늘의 나들이';c.querySelector('.sz').textContent=[trip.harvest?'🧺 수확 '+trip.harvest+'개':'',trip.fish?'🐟 물고기 '+trip.fish+'마리'+(trip.best?' (최고 '+trip.best+'cm)':''):'',trip.shells?'🐚 조개 '+trip.shells+'개':''].filter(Boolean).join(' · ');c.querySelector('.nw').textContent='';c.querySelector('.say').textContent='랙돌이 뿌듯한 얼굴로 집에 돌아왔어요';c.querySelector('.go').textContent='좋아요';c.querySelector('.sub').hidden=true;c.hidden=false;}SFX.amb(['bgm','birds','wind']);});}
 const prompt=$('#prompt'),pText=$('#prompt span'),pBtn=$('#prompt button');let curN=null;
 pBtn.addEventListener('click',()=>{if(OUT.on)doAct(curN);});
 const b2=$('#prompt .b2');b2.addEventListener('click',()=>{if(OUT.on&&curN&&curN.k2)doAct(Object.assign({},curN,{k:curN.k2}));});
@@ -2574,7 +2593,7 @@ function update(dt){clock+=dt;
  animCat(dt,run);
  hudT-=dt;if(hudT<0){hudT=.4;hud();}
  // 프롬프트
- curN=OUT.on&&!p.act&&!F.on?nearest():null;{const hb=$('#hideBtn'),L={plant:'🌱\n심기',water:'💧\n물주기',harvest:'🧺\n수확',shell:'🐚\n줍기',fish:'🎣\n낚시',home:'🏠\n집으로',wait:'🌱\n기다려요'},t=curN?L[curN.k]||'하기':'하기';if(hb.textContent!==t){hb.textContent=t;hb.style.whiteSpace='pre-line';}hb.classList.toggle('ready',!!curN&&curN.k!='wait');hb.classList.toggle('idle',OUT.on&&!curN);}b2.hidden=!(curN&&curN.l2);if(curN&&curN.l2)b2.textContent=curN.l2;if(curN&&(curN.k=='water'||curN.k=='harvest'||curN.k=='wait'||curN.k=='plant'))prompt.hidden=true;else if(curN){prompt.hidden=false;pText.textContent=curN.q;pBtn.textContent=curN.l;}else prompt.hidden=true;
+ curN=OUT.on&&!p.act&&!F.on?nearest():null;{const hb=$('#hideBtn'),L={plant:'🌱\n심기',water:'💧\n물주기',harvest:'🧺\n수확',shell:'🐚\n줍기',fish:'🎣\n낚시',home:'🏠\n집으로',wait:'🌱\n기다려요'},t=curN?L[curN.k]||'하기':'하기';if(hb.textContent!==t){hb.textContent=t;hb.style.whiteSpace='pre-line';}hb.classList.toggle('ready',!!curN&&curN.k!='wait');hb.classList.toggle('idle',OUT.on&&!curN);}b2.hidden=!(curN&&curN.l2);if(curN&&curN.l2)b2.textContent=curN.l2;if(curN&&(curN.k=='water'||curN.k=='harvest'||curN.k=='wait'||curN.k=='plant'))prompt.hidden=true;else if(curN){prompt.hidden=false;pText.textContent=curN.q;pBtn.textContent=curN.l;pBtn.hidden=curN.k=='shell';prompt.classList.toggle('mini',curN.k=='shell');}else prompt.hidden=true;{const hb2=$('#hideBtn');hb2.classList.toggle('glowY',!!curN&&curN.k=='shell');}
  // 카메라: 어깨 너머 — 낮고 멀리 바라보기
  if(ptrs.size)oc.dragT=clock;const back=!F.on&&Math.abs(angDiff(p.yaw+PI,cam.yaw))>2.1;
  if(!ptrs.size&&clock-(oc.dragT||-9)>1.5&&!back&&(p.speed>.3||F.on)){cam.yaw=angLerp(cam.yaw,(F.on?0:p.yaw)+PI,1-Math.exp(-dt*(F.on?3:1.2)));}
