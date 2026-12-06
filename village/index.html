@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fbe6df;color:var(--in
 #goSheet .in{max-height:calc(100dvh - 90px);overflow:auto;background:#fffaf3;border:3px solid var(--line);border-radius:20px;padding:10px;display:grid;gap:8px;box-shadow:4px 4px 0 rgba(122,90,85,.25);animation:pop2 .25s}
 #goSheet h4{margin:0 4px 2px;font:700 17px "Gaegu",sans-serif;color:var(--ink)}
 #goSheet button{min-width:168px;min-height:50px;border-radius:16px;border:2.5px solid var(--line);background:#fff3e6;font:700 19px "Gaegu",sans-serif;color:var(--ink);text-align:left;padding:4px 14px;touch-action:manipulation}
-#goSheet button.home{background:#fde2e6}#goSheet .sky{display:flex;gap:6px}#goSheet .sky button{min-width:0;flex:1;font-size:16px;padding:4px 6px;text-align:center}#goSheet .sky button.on{background:#cdeee0}
+#goSheet button.home{background:#fde2e6}#goSheet .sky{display:flex;gap:6px}#goSheet .sky[hidden],#goSheet h4[hidden]{display:none}#skyTxt{grid-column:1/-1;font:700 17px "Gaegu",sans-serif;color:var(--ink);padding:2px 6px 0}#goSheet .sky button{min-width:0;flex:1;font-size:16px;padding:4px 6px;text-align:center}#goSheet .sky button.on{background:#cdeee0}
 #rbtns{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:14px}
 button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #7fb6ec;outline-offset:2px}
@@ -272,7 +272,7 @@ body:has(#toast.on) #prompt{top:max(214px,calc(env(safe-area-inset-top) + 206px)
   <div class="grid" id="acts"></div>
   <div class="dp" role="group" aria-label="쳐다보기"><button class="dk u" data-look="up" aria-label="위 보기">↑</button><button class="dk l" data-look="left" aria-label="왼쪽 보기">←</button><i aria-hidden="true">👀</i><button class="dk r" data-look="right" aria-label="오른쪽 보기">→</button><button class="dk d" data-look="down" aria-label="아래 보기">↓</button></div>
 </div>
-<div id="goSheet" hidden><div class="in"><h4>📍 어디로 갈까요?</h4><button data-go="door">🏡 집 앞</button><button data-go="garden">🌱 냥냥 텃밭</button><button data-go="beach">🏖 바닷가</button><button data-go="pier">🎣 부두 끝 (낚시)</button><button data-book="1" style="border-style:dashed">📒 냥냥 수첩 (모은 것)</button><button data-go="home" class="home">🏠 집 안으로</button><h4 style="margin-top:4px">🌤 하늘</h4><div class="sky"><button data-sky="auto" class="on">🔄 자동</button><button data-sky="morning">🌄 아침</button><button data-sky="noon">☀️ 낮</button><button data-sky="sunset">🌇 노을</button><button data-sky="night">🌙 밤</button></div></div></div>
+<div id="goSheet" hidden><div class="in"><h4>📍 어디로 갈까요?</h4><button data-go="door">🏡 집 앞</button><button data-go="garden">🌱 냥냥 텃밭</button><button data-go="beach">🏖 바닷가</button><button data-go="pier">🎣 부두 끝 (낚시)</button><button data-book="1" style="border-style:dashed">📒 냥냥 수첩 (모은 것)</button><button data-go="home" class="home">🏠 집 안으로</button><div id="skyTxt"></div><h4 id="skyH" style="margin-top:4px" hidden>🌤 하늘 (관리자)</h4><div class="sky" hidden><button data-sky="auto" class="on">🔄 자동</button><button data-sky="morning">🌄 아침</button><button data-sky="noon">☀️ 낮</button><button data-sky="sunset">🌇 노을</button><button data-sky="night">🌙 밤</button></div></div></div>
 <div id="intro"><div id="introLogo" aria-hidden="true"><span class="lc">NYANG<i class="lp"></i>SIMDANG<small>냥 심 당 마 을</small></span></div><div class="card">
   <h1>냥심당 마을</h1>
   <p class="fit">랙돌과 함께 집 안과 바깥 마을을 느긋하게 돌아다녀요.</p>
@@ -387,7 +387,7 @@ async function doAuth(){
    if(!r.ok){busy=false;msg='가입이 안 됐어요. 잠시 뒤 다시 해봐요';ok=false;return render(1);}}
   const {data,error}=await sb.auth.signInWithPassword({email:emailOf(id),password:pw});
   if(error||!data.user){busy=false;msg='아이디나 비밀번호가 맞지 않아요';ok=false;return render(1);}
-  user=data.user;label();busy=false;await afterLogin();
+  user=data.user;label();busy=false;chkAdm();await afterLogin();
  }catch(e){busy=false;msg='인터넷 연결을 확인해 줘요';ok=false;render(1);}}
 function code(){const d=getLocal()||{};return 'NYANG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));}
 function parseCode(t){t=(t||'').trim();if(t.indexOf('NYANG1.')!==0)return null;try{const d=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));return d&&typeof d==='object'&&Array.isArray(d.plots)?d:null;}catch(e){return null;}}
@@ -413,7 +413,8 @@ function render(keep){
 }
 btn.addEventListener('click',e=>{e.stopPropagation();render();});
 label();
-if(sb){sb.auth.getSession().then(async({data})=>{if(data&&data.session){user=data.session.user;label();await afterLogin2();}else{ready=false;openGate();}}).catch(()=>{openGate();});}
+if(sb){sb.auth.getSession().then(async({data})=>{if(data&&data.session){user=data.session.user;label();chkAdm();await afterLogin2();}else{ready=false;openGate();}}).catch(()=>{openGate();});}
+async function chkAdm(){try{if(!sb)return;const {error}=await sb.functions.invoke('admin',{body:{action:'ping'}});if(error&&error.context&&error.context.status===400){window.__isAdm=true;window.__admOn&&window.__admOn();}}catch(e){}}
 async function afterLogin2(){ // 이미 로그인된 채로 열었을 때는 조용히 맞추기
  const {data:row,error}=await sb.from('nyang_saves').select('data').eq('user_id',user.id).maybeSingle();if(error)return;
  const loc=getLocal(),lp=prog(loc),cd=row&&row.data,cp=prog(cd),s=sync(),lt=(loc&&loc.ts)||0,ct=(cd&&cd.ts)||0;
@@ -2728,7 +2729,7 @@ S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh||!o.frustumCulled
 const WARP={door:[0,2.4,0,0],garden:[-9.6,3.0,0,0],beach:[2,18.2,0,0],pier:[PX,PZ1-2.6,PY,0]};
 function warp(k){if(k=='home'){if(OUT.on)exit();return;}const w=WARP[k];if(!w)return;if(!OUT.on){enter();setTimeout(()=>warp(k),1100);return;}if(F.on)stopFish();trans(()=>{goal=null;p.sit=false;p.act=null;p.speed=0;p.vy=0;p.ground=true;p.x=w[0];p.z=w[1];p.y=w[2];p.yaw=w[3];cam.yaw=w[3]+PI;oc.cd=3;});SFX.play('pick');}
 {const gs=document.getElementById('goSheet');document.getElementById('goBtn').addEventListener('click',e=>{e.stopPropagation();gs.hidden=!gs.hidden;});
- document.getElementById('goBtn').addEventListener('click',()=>{gs.querySelector('[data-go=home]').style.display=OUT.on?'':'none';gs.querySelector('[data-go=door]').textContent=OUT.on?'🏡 집 앞':'🚪 밖으로 나가기 (집 앞)';},true);
+ document.getElementById('goBtn').addEventListener('click',()=>{gs.querySelector('[data-go=home]').style.display=OUT.on?'':'none';gs.querySelector('[data-go=door]').textContent=OUT.on?'🏡 집 앞':'🚪 밖으로 나가기 (집 앞)';window.__skyTxt&&window.__skyTxt();},true);
  gs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.sky){setSky(b.dataset.sky);return;}if(b&&b.dataset.book){gs.hidden=true;openBook();return;}gs.hidden=true;if(b&&b.dataset.go)warp(b.dataset.go);});}
 /* 하늘 시간: 아침 · 오후 · 노을 (고른 것은 저장돼요) */
 const SKYP={
@@ -2766,7 +2767,11 @@ function curSky(){const h=gameHour();let s;if(SKYMODE=='auto')s=skyAtHour(h);els
 function applyNow(){const s=curSky();fillO.color.set(s.hs||'#fff1e2');fillO.intensity=s.fi;skyU.hz.value.set(s.hz);skyU.zn.value.set(s.zn);S.fog.color.set(s.hz);S.background.set(s.hz);seaU.hz.value.set(s.hz);
  sun.color.set(s.sun);sun.intensity=s.si;sunOff.set(...s.off);skyU.sd.value.copy(sunOff).normalize();hemi.color.set(s.hs);hemi.groundColor.set(s.hg);hemi.intensity=s.hi;for(const c of clouds)c.material.color.set(s.cl);
  const nf=s.night||0;CURN=nf;ambSync();stars.material.opacity=clamp(nf*1.3-.15,0,1)*(1-rain.k*.8);moon.material.opacity=clamp(nf*1.4-.2,0,1)*(1-rain.k*.9);for(const g of NGL)g.material.opacity=.3+nf*.55;
- document.querySelectorAll('#goSheet [data-sky]').forEach(b=>b.classList.toggle('on',b.dataset.sky==SKYMODE));}
+ document.querySelectorAll('#goSheet [data-sky]').forEach(b=>b.classList.toggle('on',b.dataset.sky==SKYMODE));skyTxt();}
+let IS_ADM=false;
+function skyTxt(){const el=document.getElementById('skyTxt');if(!el)return;const h=SKYMODE=='auto'?gameHour():({morning:9,noon:13,sunset:18,night:22,dawn:5.5,dusk:19.5})[SKYMODE];const nt=h<4.5||h>=20.5;const t=nt?'🌙 밤':h<6?'🌅 새벽':h<12?'🌄 오전':h<17.5?'☀️ 오후':h<19?'🌇 노을':'🌆 저녁';el.textContent=t+' · '+(rain.on?'🌧 비':(nt?'✨ 맑음':'☀️ 맑음'));}
+window.__skyTxt=skyTxt;
+window.__admOn=function(){if(IS_ADM)return;IS_ADM=true;document.querySelector('#goSheet .sky').hidden=false;document.getElementById('skyH').hidden=false;setSky(save.skyV2?save.sky:'auto',true);};if(window.__isAdm)window.__admOn();
 function setSky(k,quiet){if(k!='auto'&&!SKYP[k])return;const ap=()=>{SKYMODE=k;save.sky=k;save.skyV2=1;persist();applyNow();};if(quiet)ap();else trans(ap);}
 function skyTick(dt){const zzE=document.getElementById('zz');if(zzE&&zzE.style.display!=='none')zzE.style.display='none';rain.acc+=dt;
  if(!rain.next)rain.next=clock+420+Math.random()*600;
@@ -2779,7 +2784,7 @@ function skyTick(dt){const zzE=document.getElementById('zz');if(zzE&&zzE.style.d
  rainM.visible=rain.k>.02;if(rainM.visible){rainM.material.opacity=.55*rain.k;rainM.position.set(ocam.position.x,0,ocam.position.z);for(let i=0;i<rainN;i++){const r=rainS[i];r[1]-=dt*r[3];if(r[1]<0)r[1]+=14;rainP.set([r[0],r[1],r[2],r[0]-.08,r[1]+.55,r[2]],i*6);}rainG.attributes.position.needsUpdate=true;}
  try{SFX.loop('rain',rain.k>.2);}catch(e){}
  if(rain.acc>.4){rain.acc=0;applyNow();}}
-setSky(save.skyV2?save.sky:'auto',true);
+applyNow();/* 일반 유저는 자동 하늘(저장값은 건드리지 않음), 관리자만 직접 고르기 */
 const OUT={plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
 setOutfit('path');return OUT;})();
 
