@@ -126,17 +126,17 @@ body.fishing #joy,body.fishing #rbtns,body.fishing #prompt,body.fishing #info .r
 /* 정원 잡초뽑기 · 약물포션 */
 #potChip{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 90px));z-index:6;background:rgba(255,250,243,.92);border:3px solid var(--line);border-radius:16px;padding:6px 12px;font:700 17px "Gaegu",sans-serif;color:var(--ink);box-shadow:3px 3px 0 rgba(122,90,85,.25);zoom:.8;cursor:pointer}
 #potChip[hidden]{display:none}#potChip:active{transform:scale(.95)}
-#potCard[hidden]{display:none}#potCard{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(90,70,60,.28);backdrop-filter:blur(2px);z-index:16}
-#potCard .in{zoom:.8;background:#fffaf3;border:4px solid var(--line);border-radius:24px;padding:14px 16px 16px;text-align:center;font:700 18px "Gaegu",sans-serif;color:var(--ink);box-shadow:6px 6px 0 rgba(122,90,85,.3);animation:pop2 .3s;width:min(92vw,520px);box-sizing:border-box;max-height:88vh;overflow:auto}
+#potCard[hidden]{display:none}#potCard{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(90,70,60,.05);z-index:16}
+#potCard .in{zoom:.8;background:rgba(204,240,214,.05);border:0;border-radius:24px;padding:14px 16px 16px;text-align:center;font:700 18px "Gaegu",sans-serif;color:var(--ink);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 5px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9);animation:pop2 .3s;width:min(92vw,520px);box-sizing:border-box;max-height:88vh;overflow:auto}
 #potCard h3{margin:2px 0 8px;font-size:24px}#potCard .cnt{font-size:20px;margin-bottom:8px}
-#potCard .ex{min-height:46px;padding:0 18px;border-radius:14px;background:#e3f4e6;border:3px solid var(--line);font:700 18px "Gaegu",sans-serif;color:var(--ink)}#potCard .ex:disabled{opacity:.45}
+#potCard .ex{min-height:46px;padding:0 18px;border-radius:14px;background:rgba(204,240,214,.18);border:0;font:700 18px "Gaegu",sans-serif;color:var(--ink)}#potCard .ex:disabled{opacity:.45}
 #potCard .sub2{margin:12px 0 6px;font-size:16px;opacity:.75}
-#potCard .rows button{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;margin:5px 0;padding:4px 12px;border-radius:16px;border:3px solid var(--line);background:#fff3e6;font:700 18px "Gaegu",sans-serif;color:var(--ink);text-align:left}
+#potCard .rows button{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;margin:5px 0;padding:4px 12px;border-radius:16px;border:0;background:rgba(204,240,214,.18);font:700 18px "Gaegu",sans-serif;color:var(--ink);text-align:left}
 #potCard .rows button b{font-size:30px}#potCard .rows button span{flex:1}#potCard .rows button small{font-size:13px;opacity:.7;display:block}
 #potCard .rows button:disabled{opacity:.5}
-#potCard .rows button.best{background:#fff9d6;border-color:#e9c94a;animation:potGlow 1.6s ease-in-out infinite}
+#potCard .rows button.best{background:rgba(255,240,150,.62);animation:potGlow 1.6s ease-in-out infinite}
 @keyframes potGlow{0%,100%{box-shadow:0 0 6px 1px rgba(255,226,110,.55)}50%{box-shadow:0 0 18px 6px rgba(255,226,110,.95)}}
-#potCard .sub{margin-top:10px;min-height:46px;padding:0 22px;border-radius:14px;background:#f1e6dc;border:3px solid var(--line);font:700 17px "Gaegu",sans-serif;color:var(--ink)}
+#potCard .sub{margin-top:10px;min-height:46px;padding:0 22px;border-radius:14px;background:rgba(204,240,214,.18);border:0;font:700 17px "Gaegu",sans-serif;color:var(--ink)}
 body.fishing #potChip{display:none}
 #seedCard[hidden]{display:none}#seedCard{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(90,70,60,.28);backdrop-filter:blur(2px);z-index:16}
 #seedCard .in{background:#fffaf3;border:4px solid var(--line);border-radius:24px;padding:14px 16px 16px;text-align:center;font:700 18px "Gaegu",sans-serif;color:var(--ink);box-shadow:6px 6px 0 rgba(122,90,85,.3);animation:pop2 .3s;width:min(92vw,430px);box-sizing:border-box}
