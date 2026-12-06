@@ -464,7 +464,7 @@ body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);bor
 #shellCard .bq,#shellCard .bs{color:#6b5238}#shellCard button.ok{background:transparent !important;border:1.5px solid #b98f63 !important;color:#6a4a2c;box-shadow:none !important}
 #shellCard .pic{display:block;margin:0 auto 2px;width:150px;height:105px;object-fit:contain;border-radius:18px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
 #info.sea.shl{background:linear-gradient(180deg,rgba(252,244,226,.80),rgba(236,216,182,.80));border:1.5px solid #c9ab7c;box-shadow:0 0 12px rgba(255,255,255,.7) inset;color:#5a4129}#info.sea.shl .st,#info.sea.shl h4{color:#5a4129}
-#info .r.sh{cursor:pointer}#info .r.sh:active{transform:scale(.97)}
+#info.shl .r{grid-template-columns:1.3em 7.4em 1fr auto}#info .r.sh{cursor:pointer}#info .r.sh:active{transform:scale(.97)}
 @keyframes spk{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}.bmod .spk{position:absolute;left:50%;top:34%;font-size:26px;pointer-events:none;animation:spk .95s ease-out forwards}.bmod .in{position:relative}.bmod .bq{font-size:18px;color:#3b6b86;margin-top:2px}.bmod button.quit{background:transparent;border:0;min-height:60px;font-size:17px;opacity:.75;text-decoration:underline}
 @keyframes chb{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
 .bmod .ci.open{animation:chop .6s ease-out both}@keyframes chop{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(8deg)}100%{transform:scale(1.15)}}
@@ -2157,16 +2157,24 @@ const fishM=new THREE.Group();S.add(fishM);fishM.visible=false;outline(sph(.12,.
 let fishT=6,fishA=-1,fishN=save.fish||0;
 // 조개 · 보물
 const SHELLS=[
- {n:'분홍 조개',c:'#f4a9b8',w:28,ok:.85,gs:1,gc:'#ffffff',sz:1.2,r:1},
- {n:'하얀 조개',c:'#fffaf0',w:26,ok:.85,gs:1,gc:'#ffffff',sz:1.2,r:1},
- {n:'노란 소라',c:'#f6cf7a',w:20,ok:.7,gs:1,gc:'#fff2b0',sz:1.2,r:2},
- {n:'바다 유리',c:'#7fd0c4',w:9,ok:.55,gs:1.3,gc:'#a8e8ff',sz:1.2,max:2,r:3},
- {n:'불가사리',c:'#f4a07a',w:14,ok:.55,gs:1.3,gc:'#a8e8ff',sz:1.2,max:2,r:3},
- {n:'가리비',c:'#f2b98a',w:16,ok:.7,gs:1,gc:'#fff2b0',sz:1.2,r:2}];
+ {n:'분홍 조개',c:'#f4a9b8',w:16.9,ok:.85,gs:1,gc:'#ffffff',sz:1.2,r:1},
+ {n:'하얀 조개',c:'#fffaf0',w:15.4,ok:.85,gs:1,gc:'#ffffff',sz:1.2,r:1},
+ {n:'노란 소라',c:'#f6cf7a',w:13.7,ok:.7,gs:1,gc:'#fff2b0',sz:1.2,r:2},
+ {n:'가리비',c:'#f2b98a',w:11.4,ok:.7,gs:1,gc:'#fff2b0',sz:1.2,r:2},
+ {n:'성게 껍데기',c:'#2a2733',w:9.8,ok:.65,gs:1,gc:'#fff2b0',sz:1.2,r:2},
+ {n:'불가사리',c:'#f4a07a',w:9.5,ok:.55,gs:1.3,gc:'#a8e8ff',sz:1.2,max:2,r:3},
+ {n:'바다 유리',c:'#7fd0c4',w:7.5,ok:.55,gs:1.3,gc:'#a8e8ff',sz:1.2,max:2,r:3},
+ {n:'무지개 조개',c:'#ffd0dc',w:4.3,ok:.45,gs:1.3,gc:'#fff2b0',sz:1.2,max:1,r:3},
+ {n:'무지개 소라',c:'#bfe6ff',w:4.3,ok:.45,gs:1.3,gc:'#fff2b0',sz:1.2,max:1,r:3},
+ {n:'오팔 진주',c:'#fff8fb',w:2.9,ok:.4,gs:1.3,gc:'#fff2b0',sz:1.2,max:1,r:4},
+ {n:'흑진주',c:'#1b1b24',w:2.4,ok:.3,gs:1.3,gc:'#fff2b0',sz:1.2,max:1,r:5},
+ {n:'오로라 펄진주',c:'#ffffff',w:1.9,ok:.25,gs:1.3,gc:'#fff2b0',sz:1.2,max:1,r:5}];
 const shellT=tex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,110,90,.4)';g.lineWidth=3;for(let k=-6;k<=6;k++){g.beginPath();g.moveTo(w/2,h);g.lineTo(w/2+k*6,0);g.stroke();}});
 const ribT=tex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(205,105,135,.38)';for(let x=0;x<w;x+=8)g.fillRect(x,0,3,h);});
 const clamT=tex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(95,145,200,.85)';for(let y=6;y<h;y+=9)g.fillRect(0,y,w,3);g.fillStyle='rgba(110,160,205,.22)';for(let x=0;x<w;x+=8)g.fillRect(x,0,2,h);});
 const bandT=tex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(190,120,50,.5)';for(let y=4;y<h;y+=11)g.fillRect(0,y,w,4);});
+const ribN=tex(64,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(150,125,115,.28)';for(let x=0;x<w;x+=7)g.fillRect(x,0,2,h);});
+const pearlGradT=tex(64,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);['#ff9fd0','#ffd78a','#9ff0d8','#8fd0ff','#c3a0ff','#ff9fd0'].forEach((c,i)=>gr.addColorStop(i/5,c));g.fillStyle=gr;g.fillRect(0,0,w,h);});
 const shells=[];
 const sparkT=tex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,245,200,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.75)';for(const[a,l]of[[0,26],[PI/2,26],[PI/4,12],[-PI/4,12]]){g.save();g.translate(32,32);g.rotate(a);g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(0,1.6,l,0);g.quadraticCurveTo(0,-1.6,-l,0);g.fill();g.restore();}});
 /* 조개 6종 모델: 종류별로 모양(실루엣)이 다르게. 모델은 칸(슬롯)마다 6종을 미리 만들어 두고 종류만 바꿔 보여줌 */
@@ -2183,6 +2191,30 @@ function buildShell(t){const g=new THREE.Group(),m=TM(t.c);
   sph(.018,.01,.018,'#eafffb',-.02,.062,.01,g);}
  else if(t.n=='불가사리'){const sh=shG('starShape',()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*PI*2,r=i%2?.045:.115;s[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r);}s.closePath();return new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:false});});
   add(sh,TM('#f4a07a'),g,[0,.035,0],null,[PI/2,0,0]);for(let i=0;i<5;i++){const a=i/5*PI*2;sph(.009,.008,.009,'#ffd9a8',Math.sin(a)*.055,.039,Math.cos(a)*.055,g);}sph(.014,.01,.014,'#e0764f',0,.04,0,g);}
+ else if(t.n=='오팔 진주'||t.n=='흑진주'||t.n=='오로라 펄진주'){/* 열린 조개 속 진주 */
+  const P={'오팔 진주':['#f1e2d6','#fff0f6',{color:'#fffafc',emissive:'#ffd9ee',emissiveIntensity:.28}],'흑진주':['#4b4553','#3c3646',{color:'#15151c',emissive:'#233044',emissiveIntensity:.6}],'오로라 펄진주':['#e8dcf2','#f6eefc',{color:'#ffffff',map:pearlGradT,emissive:'#ffffff',emissiveMap:pearlGradT,emissiveIntensity:.42}]}[t.n];
+  const hemi=shG('hemi',()=>new THREE.SphereGeometry(.1,28,12,0,PI*2,0,PI/2));
+  add(hemi,TM(P[1],null,{side:THREE.DoubleSide}),g,[0,.033,0],[.93,.3,.72],[PI,0,0]);
+  add(hemi,TM(P[0],ribN,{side:THREE.DoubleSide}),g,[0,.036,0],[1,.34,.78],[PI,0,0]);
+  add(shG('clamRim',()=>new THREE.TorusGeometry(.099,.004,6,32)),TM(P[0]),g,[0,.036,0],[1,.78,1],[PI/2,0,0]);
+  const piv=new THREE.Group();piv.position.set(0,.037,-.062);piv.rotation.x=-1.0;g.add(piv);add(hemi,TM(P[0],ribN,{side:THREE.DoubleSide}),piv,[0,0,.062],[1,.55,.78]);
+  const pm=new THREE.Mesh(shG('pearl',()=>new THREE.SphereGeometry(.036,24,16)),new THREE.MeshStandardMaterial(Object.assign({roughness:.18,metalness:.05},P[2])));pm.position.set(0,.058,0);g.add(pm);}
+ else if(t.n=='무지개 조개'){/* 파스텔 무지개 부채꼴 */
+  const geo=shG('rainDome',()=>{const q=new THREE.SphereGeometry(.11,36,12,0,PI*2,0,PI/2),a=q.attributes.position,cl=[],cols=['#ffc0cf','#ffd9b3','#fff2b8','#cdeec4','#bfe6ff','#dcc9ff'].map(c=>new THREE.Color(c));for(let i=0;i<a.count;i++){const an=Math.atan2(a.getZ(i),a.getX(i)),u=((an+PI)/(2*PI)*6)%6,c=cols[Math.floor(u)].clone().multiplyScalar(.9+.1*Math.sin(an*20));cl.push(c.r,c.g,c.b);}q.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));return q;});
+  const m2=add(geo,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad2,side:THREE.DoubleSide}),g,[0,.004,0],[1.15,.45,.95],[0,.5,0]);}
+ else if(t.n=='무지개 소라'){const b=new THREE.Group();b.rotation.set(0,.5,0);g.add(b);
+  add(SP,TM('#ffc0cf'),b,[-.03,.065,0],[.078,.07,.072]);add(SP,TM('#ffd9b3'),b,[.035,.055,.012],[.06,.052,.055]);add(SP,TM('#fff2b8'),b,[.082,.045,.02],[.042,.036,.036]);
+  add(SP,TM('#cdeec4'),b,[.112,.04,.024],[.03,.026,.026]);add(SP,TM('#bfe6ff'),b,[.134,.037,.026],[.022,.02,.02]);add(SP,TM('#dcc9ff'),b,[.15,.036,.027],[.014,.013,.013]);
+  add(SP,TM('#ffe0ec'),b,[-.1,.06,.02],[.022,.05,.04]);}
+ else if(t.n=='성게 껍데기'){/* 연보라 짧은 가시 성게 */
+  const geo=shG('urchin',()=>{const P=[],C=[],R=.052,n=110,body=new THREE.Color('#1c1a24'),tip=new THREE.Color('#4b4768'),v=(x,y,z,c)=>{P.push(x,y,z);C.push(c.r,c.g,c.b);};
+   for(let i=0;i<n;i++){const y=1-2*(i+.5)/n;if(y<-.3)continue;const rr=Math.sqrt(1-y*y),th=i*2.399963,d=[Math.cos(th)*rr,y,Math.sin(th)*rr],L=R*(1.0+.55*((i*37)%10)/10),c=i%3?tip:body;
+    const u=[-d[2],0,d[0]],ul=Math.hypot(u[0],u[2])||1;u[0]/=ul;u[2]/=ul;const w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+    const bx=d[0]*R,by=d[1]*R,bz=d[2]*R,t=[bx+d[0]*L,by+d[1]*L,bz+d[2]*L],rb=.0052,ps=[];for(let k=0;k<3;k++){const a=k*2.094;ps.push([bx+(u[0]*Math.cos(a)+w[0]*Math.sin(a))*rb,by+(u[1]*Math.cos(a)+w[1]*Math.sin(a))*rb,bz+(u[2]*Math.cos(a)+w[2]*Math.sin(a))*rb]);}
+    for(let k=0;k<3;k++){const a=ps[k],b=ps[(k+1)%3];v(a[0],a[1],a[2],c);v(b[0],b[1],b[2],c);v(t[0],t[1],t[2],c);}}
+   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('color',new THREE.Float32BufferAttribute(C,3));q.computeVertexNormals();return q;});
+  const um=new THREE.Mesh(geo,new THREE.MeshToonMaterial({vertexColors:true,gradientMap:grad2,side:THREE.DoubleSide}));um.position.y=.056;g.add(um);
+  add(SP,TM('#1c1a24'),g,[0,.056,0],[.054,.054,.054]);}
  else{/* 가리비: 부채꼴 + 방사 골 + 뒤쪽 귀 */
   const fan=shG('fan',()=>{const sh=new THREE.Shape();sh.moveTo(-.04,0);sh.lineTo(.04,0);sh.lineTo(.04,.016);sh.lineTo(.02,.02);for(let i=0;i<=18;i++){const a=(22+i*(136/18))*PI/180,rr=.145*(i%2?.93:1);sh.lineTo(Math.cos(a)*rr,Math.sin(a)*rr+.01);}sh.lineTo(-.02,.02);sh.lineTo(-.04,.016);sh.closePath();return new THREE.ExtrudeGeometry(sh,{depth:.026,bevelEnabled:true,bevelThickness:.01,bevelSize:.006,bevelSegments:1});});
   const fg=new THREE.Group();fg.rotation.x=-PI/2+.1;fg.position.set(0,.02,.07);g.add(fg);add(fan,TM('#f2b98a'),fg,[0,0,0]);
@@ -2290,11 +2322,15 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
  for(const s of shells)if(s.visible){const d=Math.hypot(p.x-s.position.x,p.z-s.position.z);if(d<.7)chk(d-.2,{k:'shell',s,l:'찾기',q:'✨ 반짝이는 모래'});}
  {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
  return bd<1.2?best:null;}
-const SH_EM={'분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
-const SH_DESC={'분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
-const SH_RAR=['','흔함','보통','드묾','전설'];let shPrev=null;const shImg={};
+const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐌','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
+const SH_DESC={'성게 껍데기':'동글동글 새까만 가시가 뾰족뾰족해요','무지개 조개':'파스텔 무지개가 부채처럼 펼쳐졌어요','무지개 소라':'알록달록 파스텔 소라예요, 소원을 들어줄 것 같아요','오팔 진주':'조개 속에서 은은하게 빛나는 진주예요','흑진주':'깊은 밤바다를 닮은 검은 진주예요','오로라 펄진주':'오로라처럼 일곱 빛깔이 번지는 전설의 진주예요','분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
+const SH_RAR=['','흔함','보통','드묾','귀함','전설'];
+const SH_TITLES=[[1,'조개 새싹냥'],[3,'해변 수집냥'],[5,'모래 탐정냥'],[8,'보물사냥꾼'],[12,'조개박사']];
+function shCnt(){const b=save.shellBook||{};return SHELLS.filter(t=>b[t.n]).length;}
+function shTitle(n){let t='';for(const[k,v]of SH_TITLES)if(n>=k)t=v;return t;}
+function shNext(n){for(const[k,v]of SH_TITLES)if(n<k)return[k-n,v];return null;}let shPrev=null;const shImg={};
 function shellPic(t){if(shImg[t.n])return shImg[t.n];try{if(!shPrev){const c=document.createElement('canvas');c.width=520;c.height=364;const rd=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});rd.setSize(520,364,false);rd.setClearColor(0x000000,0);try{rd.outputEncoding=renderer.outputEncoding;rd.toneMapping=renderer.toneMapping;rd.toneMappingExposure=renderer.toneMappingExposure;}catch(e){}
-  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#eadbc0',1.15));const dl=new THREE.DirectionalLight('#fff4e0',1.4);dl.position.set(1,2.2,1.6);sc.add(dl);const cam=new THREE.PerspectiveCamera(30,520/364,.01,10);shPrev={rd,sc,cam};}
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#eadbc0',.6));const dl=new THREE.DirectionalLight('#fff4e0',.75);dl.position.set(1,2.2,1.6);sc.add(dl);const cam=new THREE.PerspectiveCamera(30,520/364,.01,10);shPrev={rd,sc,cam};}
  const{rd,sc,cam}=shPrev;const m=buildShell(t);m.rotation.y=-.55;sc.add(m);cam.position.set(0,.44,.5);cam.lookAt(0,.035,0);rd.render(sc,cam);const u=rd.domElement.toDataURL('image/png');sc.remove(m);return shImg[t.n]=u;}catch(e){return '';}}
 const shellCard=$('#shellCard');
 function showShell(name){const t=SHELLS.find(x=>x.n==name);if(!t)return;const n=(save.shellBook||{})[name]||0;if(!n)return;const u=shellPic(t),im=shellCard.querySelector('.pic');if(u){im.src=u;im.hidden=false;}else im.hidden=true;
@@ -2304,9 +2340,9 @@ shellCard.addEventListener('click',e=>{if(e.target==shellCard)shellCard.hidden=t
 $('#info').addEventListener('click',e=>{const row=e.target.closest('[data-sh]');if(row)showShell(row.dataset.sh);});
 function openBook(){const el=$('#bookCard'),bk=el.querySelector('.bk'),sb=save.shellBook||{},gd=save.gold||{};save.book=save.book||{};
  const it=(ok,e,n,sub)=>'<div class="it'+(ok?'':' no')+'"><b>'+(ok?e:'❔')+'</b>'+(ok?n:'???')+(sub?'<small>'+sub+'</small>':'')+'</div>';
- const sEm={'분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
+ const sEm=SH_EM;
  const fGot=FISH.filter(f=>save.book[f.id]).length,sGot=SHELLS.filter(t=>sb[t.n]).length,cGot=CROPS.filter(c=>save.inv[c.id]||gd[c.id]).length;
- bk.innerHTML='<h4>🐚 바닷가 보물 <small>'+sGot+'/'+SHELLS.length+'</small></h4><div class="g">'+SHELLS.map(t=>{const ok=sb[t.n],st='★'.repeat(t.r||1);return '<div class="it'+(ok?'':' no')+'"><b'+(ok?'':' style="filter:brightness(0);opacity:.28"')+'>'+(sEm[t.n]||'🐚')+'</b>'+(ok?t.n:'???')+'<small>'+(ok?sb[t.n]+'개 · ':'')+st+'</small></div>';}).join('')+'</div>'
+ bk.innerHTML='<h4>🐚 바닷가 보물 <small>'+sGot+'/'+SHELLS.length+(shTitle(sGot)?' · 🏅 '+shTitle(sGot):'')+'</small></h4><div class="g">'+SHELLS.map(t=>{const ok=sb[t.n],st='★'.repeat(t.r||1);return '<div class="it'+(ok?'':' no')+'"><b'+(ok?'':' style="filter:brightness(0);opacity:.28"')+'>'+(sEm[t.n]||'🐚')+'</b>'+(ok?t.n:'???')+'<small>'+(ok?sb[t.n]+'개 · ':'')+st+'</small></div>';}).join('')+'</div>'
   +'<h4>🎣 물고기 <small>'+fGot+'/'+FISH.length+'</small></h4><div class="g">'+FISH.map(f=>{const r=save.book[f.id];return it(r,FE(f),f.n,r?r.n+'마리 · 최고 '+r.best+'cm':'');}).join('')+'</div>'
   +'<h4>🌱 텃밭 작물 <small>'+cGot+'/'+CROPS.length+'</small></h4><div class="g">'+CROPS.map(c=>{const k=save.inv[c.id]||0,g=gd[c.id]||0;return it(k||g,c.e,c.n,(k?k+'개':'')+(g?' ✨황금 '+g:''));}).join('')+'</div>';
  el.querySelector('.cls').onclick=e=>{e.stopPropagation();el.hidden=true;};el.onclick=e=>{if(e.target==el)el.hidden=true;};el.hidden=false;SFX.play('pick');}
@@ -2332,7 +2368,8 @@ function finishAct(){const n=p.target,k=p.act;p.act=null;p.target=null;
   if(!found){n.s.visible=false;n.s.userData.away=n.s.userData.real?14:9;toast(n.s.userData.real?'🔍 뭔가 있는 것 같았는데… 파도에 쓸려갔나 봐요':'✨ 반짝인 건 모래알뿐이었어요… 다른 반짝임을 찾아봐요');SFX.play('land');}
   else{SH_FAIL=0;n.s.visible=false;n.s.userData.away=37.5;save.shells=(save.shells||0)+1;save.shellBook=save.shellBook||{};const first=!save.shellBook[t.n];save.shellBook[t.n]=(save.shellBook[t.n]||0)+1;trip.shells++;
    p.vy=4.4;p.ground=false;SFX.play(t.pearl||t.gs>1?'catch':'pick');
-   toast(t.pearl?'🎉 진주 조개를 찾았어요!! 대박이냥!'+(first?' 📖 도감에 올렸어요':''):t.gs>1?'✨ 와! 반짝이는 '+J(t.n,'을','를')+' 찾았어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':''):'🐚 '+J(t.n,'을','를')+' 주웠어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':''));}}
+   {const ttl=first?SH_TITLES.find(x=>x[0]==shCnt()):null;if(ttl)setTimeout(()=>{toast('🏅 새 칭호! 「'+ttl[1]+'」이 되었어요');SFX.play('catch');},2600);}
+   toast('★'.repeat(t.r||1)+' '+SH_RAR[t.r||1]+' · '+(t.r>=4?'🎉 와!! '+J(t.n,'을','를')+' 찾았어요!! 대박이냥!'+(first?' 📖 도감에 올렸어요':''):t.pearl?'🎉 진주 조개를 찾았어요!! 대박이냥!'+(first?' 📖 도감에 올렸어요':''):t.gs>1?'✨ 와! 반짝이는 '+J(t.n,'을','를')+' 찾았어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':''):'🐚 '+J(t.n,'을','를')+' 주웠어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':'')));}}
  if(k=='water'||k=='harvest'){const want=k=='water'?isThirsty:isRipe;const nx=plots.filter(want).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
   if(nx){const sz=p.z<nx.z?-1:1;goal={x:clamp(p.x,nx.x-.6,nx.x+.6),z:nx.z+sz*.95,d0:9e9};goalStuck=0;p.chain={k,pl:nx};goalMk.position.set(goal.x,.03,goal.z);goalMk.material.opacity=.9;setTimeout(()=>toast(k=='water'?'💧 다음 밭에도 물 주러 가요 (조이스틱을 움직이면 멈춰요)':'🧺 다음 밭도 수확하러 가요'),900);}
   else if(n.pl&&plots.some(q=>q.s>0)&&k=='water')setTimeout(()=>toast('🌱 텃밭 물주기 끝! 냥~'),900);}
@@ -2349,7 +2386,7 @@ function infoHTML(){const nearPier=zone=='beach'&&Math.abs(p.x-PX)<PW+.3&&p.z>PZ
   return '<h4>🎣 낚시 도감 <small>'+got.length+'/'+FISH.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+FISH.map(f=>{const b=save.book[f.id];
    return b?'<div class="r"><span>'+FE(f)+'</span><span>'+f.n+'</span><span class="st">'+(b.best?'최고 '+b.best+'cm':'')+'</span><span class="c">×'+b.n+'</span></div>':'';}).join('')+(got.length<FISH.length?'<div class="q" style="font-size:13px">❔ 아직 못 만난 친구 '+(FISH.length-got.length)+'종</div>':'')+'</div>';}
  if(zone=='beach'){const got=SHELLS.filter(t=>(save.shellBook||{})[t.n]);
-  return '<h4>🐚 조개 수집 <small>'+got.length+'/'+SHELLS.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+SHELLS.map(t=>{const n=(save.shellBook||{})[t.n];return n?'<div class="r sh" data-sh="'+t.n+'"><span>'+(SH_EM[t.n]||'🐚')+'</span><span>'+t.n+'</span><span class="st">'+'★'.repeat(t.r||1)+'</span><span class="c">×'+n+'</span></div>':'<div class="r"><span>❔</span><span class="q">???</span><span class="st">'+'★'.repeat(t.r||1)+'</span><span class="c"></span></div>';}).join('')+'<div class="q" style="font-size:13px">찾은 조개를 누르면 사진이 보여요</div></div>';}
+  return '<h4>🐚 조개 수집 <small>'+got.length+'/'+SHELLS.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+SHELLS.map(t=>{const n=(save.shellBook||{})[t.n];return n?'<div class="r sh" data-sh="'+t.n+'"><span>'+(SH_EM[t.n]||'🐚')+'</span><span>'+t.n+'</span><span class="st"></span><span class="c">×'+n+'</span></div>':'<div class="r"><span>❔</span><span class="q">???</span><span class="st"></span><span class="c"></span></div>';}).join('')+'<div class="q" style="font-size:13px">'+(shTitle(got.length)?'🏅 '+shTitle(got.length)+(shNext(got.length)?' · 다음 칭호까지 '+shNext(got.length)[0]+'종':' · 모두 모았어요!'):'첫 조개를 찾으면 칭호를 얻어요')+'<br>찾은 조개를 누르면 사진이 보여요</div></div>';}
  return '';}
 function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoMin!==infoKey){infoKey=h+infoMin;el.innerHTML=h;el.classList.toggle('min',infoMin);el.classList.toggle('sea',h.indexOf('낚시 도감')>=0||h.indexOf('조개 수집')>=0);el.classList.toggle('shl',h.indexOf('조개 수집')>=0);}
  {const tb=$('#titleChip b'),want='냥심당 마을'+(OUT.on?' ('+(F.on?'부두':{path:'산책길',garden:'텃밭',beach:'바닷가'}[zone])+')':'');if(tb.textContent!==want)tb.textContent=want;}el.hidden=!h;
