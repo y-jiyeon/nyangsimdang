@@ -2171,14 +2171,14 @@ function buildShell(t){const g=new THREE.Group(),m=TM(t.c);
  g.scale.setScalar(t.sz);return g;}
 function makeShell(){const g=new THREE.Group();
  g.userData.vars=SHELLS.map(t=>{const v=buildShell(t);v.visible=false;g.add(v);return v;});
- const sp=new THREE.Mesh(new THREE.PlaneGeometry(.18,.18),new THREE.MeshBasicMaterial({map:sparkT,transparent:true,depthWrite:false,opacity:.8}));sp.position.y=.28;g.add(sp);g.userData.sp=sp;S.add(g);return g;}
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:sparkT,transparent:true,depthWrite:false,depthTest:false,opacity:.8}));sp.position.y=.28;g.add(sp);g.userData.sp=sp;S.add(g);return g;}
 function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=19||h<5;}catch(e){}
  const cnt={};for(const s of shells)if(s!==self&&s.userData.t)cnt[s.userData.t.n]=(cnt[s.userData.t.n]||0)+1;
  const ws=SHELLS.map(t=>(t.max&&(cnt[t.n]||0)>=t.max)?0:t.pearl?(nt?6:1.5):t.w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
  for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SHELLS[i];}return SHELLS[0];}
 function placeShell(s){let x,z;do{x=(Math.random()-.5)*40;z=15.5+Math.random()*5.5;}while(Math.abs(x-PX)<PW+.6);s.position.set(x,0,z);s.rotation.y=Math.random()*6;
- const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach((v,i)=>v.visible=SHELLS[i]===t);s.userData.sp.material.color.set(t.gc);s.visible=true;s.userData.away=0;}
-for(let k=0;k<12;k++){const s=makeShell();placeShell(s);shells.push(s);}
+ const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.3;s.userData.sp.material.color.set(0xffffff);s.visible=true;s.userData.away=0;}
+for(let k=0;k<14;k++){const s=makeShell();placeShell(s);shells.push(s);}
 // 발자국 (모래)
 const fpGeo=new THREE.CircleGeometry(.07,10),fps=[];for(let k=0;k<50;k++){const m=new THREE.Mesh(fpGeo,new THREE.MeshBasicMaterial({color:'#c9ae86',transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-PI/2;m.scale.y=1.4;S.add(m);fps.push({m,t:0});}let fpI=0;
 // 갈매기
@@ -2260,7 +2260,7 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
   else if(isRipe(pl))chk(d,{k:'harvest',pl,l:'수확하기',q:pl.c.e+' '+pl.c.n+' 수확할 때예요!'});
   else if(!pl.wet)chk(d,{k:'water',pl,l:'물 주기',q:pl.c.n+'에 물을 줄까요?'});
   else chk(d+.5,{k:'wait',pl,l:'기다리기',q:J(pl.c.n,'이','가')+' 쑥쑥 자라는 중… 🌱'});}}
- for(const s of shells)if(s.visible){const d=Math.hypot(p.x-s.position.x,p.z-s.position.z);if(d<.9)chk(d-.2,{k:'shell',s,l:'줍기',q:s.userData.t.n+' 발견!'});}
+ for(const s of shells)if(s.visible){const d=Math.hypot(p.x-s.position.x,p.z-s.position.z);if(d<.7)chk(d-.2,{k:'shell',s,l:'찾기',q:'✨ 반짝이는 모래'});}
  {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
  return bd<1.2?best:null;}
 const SH_EM={'분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
@@ -2293,14 +2293,15 @@ function doAct(n){if(!n||p.act||!$('#seedCard').hidden)return;const k=n.k;
  if(k=='wait'){toast(n.q);return;}
  if(k=='fish'){startFish();return;}
  if(k=='watch'){p.sit=!p.sit;if(p.sit){p.x=PX+.3;p.z=PZ1-.55;p.yaw=0;p.y=PY;toast('고등어 아저씨 옆에 앉았어요');}return;}
- p.target=n;p.act=k;p.actT=0;p.actD={plant:1.3,water:1.8,harvest:1.2,shell:1.8}[k]||1;
+ p.target=n;p.act=k;p.actT=0;p.actD={plant:1.3,water:1.8,harvest:1.2,shell:2.4}[k]||1;
  const tx=k=='shell'?n.s.position.x:n.pl.x,tz=k=='shell'?n.s.position.z:n.pl.z;p.yaw=Math.atan2(tx-p.x,tz-p.z);}
 function finishAct(){const n=p.target,k=p.act;p.act=null;p.target=null;
  if(k=='plant'){n.pl.s=1;n.pl.wet=1;n.pl.t=Date.now();buildCrop(n.pl);soilLook(n.pl);setTimeout(plotIcons,0);toast('🌱 '+n.pl.c.n+' 씨앗을 심고 물도 줬어요! 다 자라려면 약 '+n.pl.c.tot+'분');SFX.play('pick');}
  if(k=='water'){n.pl.wet=1;n.pl.t=Date.now();soilLook(n.pl);setTimeout(plotIcons,0);toast('💧 촉촉하게 물을 줬어요');}
  if(k=='harvest'){n.pl.s=0;n.pl.wet=0;buildCrop(n.pl);soilLook(n.pl);setTimeout(plotIcons,0);if(n.pl.gold){save.gold=save.gold||{};save.gold[n.pl.c.id]=(save.gold[n.pl.c.id]||0)+1;n.pl.gold=0;toast('✨ 반짝반짝 황금 '+n.pl.c.n+'! 아주 귀한 작물이에요');SFX.play('catch');}else{const big=Math.random()<.12,cnt=big?2+(Math.random()<.4?1:0):1;save.inv[n.pl.c.id]=(save.inv[n.pl.c.id]||0)+cnt;trip.harvest+=cnt;toast(big?'🎉 대풍작! '+n.pl.c.e+' '+J(n.pl.c.n,'을','를')+' '+cnt+'개나 수확했어요!':n.pl.c.e+' '+J(n.pl.c.n,'을','를')+' 수확했어요!');}SFX.play('pick');}
  if(k=='shell'){const t=n.s.userData.t;SH_FAIL=SH_FAIL||0;
-  if(SH_FAIL<2&&Math.random()>t.ok){SH_FAIL++;toast('🔍 어라? 조개가 안 보여요… 모래만 있었어요. 다시 찾아볼까요?');SFX.play('land');}
+  const found=n.s.userData.real&&Math.random()<t.ok*.6;
+  if(!found){n.s.visible=false;n.s.userData.away=n.s.userData.real?14:9;toast(n.s.userData.real?'🔍 뭔가 있는 것 같았는데… 파도에 쓸려갔나 봐요':'✨ 반짝인 건 모래알뿐이었어요… 다른 반짝임을 찾아봐요');SFX.play('land');}
   else{SH_FAIL=0;n.s.visible=false;n.s.userData.away=37.5;save.shells=(save.shells||0)+1;save.shellBook=save.shellBook||{};const first=!save.shellBook[t.n];save.shellBook[t.n]=(save.shellBook[t.n]||0)+1;trip.shells++;
    p.vy=4.4;p.ground=false;SFX.play(t.pearl||t.gs>1?'catch':'pick');
    toast(t.pearl?'🎉 진주 조개를 찾았어요!! 대박이냥!'+(first?' 📖 도감에 올렸어요':''):t.gs>1?'✨ 와! 반짝이는 '+J(t.n,'을','를')+' 찾았어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':''):'🐚 '+J(t.n,'을','를')+' 주웠어요! ('+save.shells+'개)'+(first?' 📖 도감에 올렸어요':''));}}
@@ -2563,7 +2564,7 @@ function update(dt){clock+=dt;
  for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&Date.now()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
  plotIcons();
  // 조개 다시 나타나기
- for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{s.userData.sp.lookAt(ocam.position);const k=.5+.5*Math.sin(clock*3+s.position.x);s.userData.sp.scale.setScalar((.6+k*.6)*s.userData.t.gs);s.userData.sp.material.opacity=k;}}
+ for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{s.userData.sp.lookAt(ocam.position);const k=.5+.5*Math.sin(clock*3+s.position.x);s.userData.sp.scale.setScalar(.8+k*.6);s.userData.sp.material.opacity=k;}}
  // 발소리 · 발자국
  const st2=p.ground&&p.speed>.3&&!p.act;const prevPh=p.ph;p.ph+=p.speed*dt*(run?4.2:5.2);
  if(st2&&Math.floor(p.ph/PI)!=Math.floor(prevPh/PI)){SFX.play(p.speed>2.4?'run':'walk');if(zone=='beach'&&!inPier){const f=fps[fpI++%fps.length];const side=(Math.floor(p.ph/PI)%2?1:-1)*.1;f.m.position.set(p.x+Math.cos(p.yaw)*side,.012,p.z-Math.sin(p.yaw)*side);f.m.rotation.z=-p.yaw;f.t=8;}}
