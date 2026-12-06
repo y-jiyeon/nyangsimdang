@@ -1419,7 +1419,10 @@ let twMeshes=null;const fadeRay=new THREE.Raycaster();
 let tunMs=null;function fadeTunnel(){if(!tunMs){tunMs=[];tunG.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;tunMs.push(o);}});}
  const c=camera.position,qx=clamp(c.x,-3.7,-.5),d=Math.hypot(c.x-qx,c.y-.56,c.z-4.7),op=clamp((d-.55)/.6,.18,1);
  for(const m of tunMs){m.material.opacity+=(op*(m.userData.o0??(m.userData.o0=1))-m.material.opacity)*.25;m.material.depthWrite=m.material.opacity>.95;}}
-function fadeTower(dt){fadeTunnel();if(!twMeshes){twMeshes=[];tw.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshBasicMaterial){o.material=o.material.clone();o.userData.op=1;twMeshes.push(o);}});}
+let bxMs=null;function fadeBox(){if(!bxMs){bxMs=[];bx.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;o.userData.o0=o.material.opacity;bxMs.push(o);}});}
+ const l=bx.worldToLocal(camera.position.clone()),dx=Math.max(Math.abs(l.x)-.95,0),dy=Math.max(l.y-1.5,0),dz=Math.max(Math.abs(l.z)-1.3,0),d=Math.hypot(dx,dy,dz)*BXK,inBox=hide&&hide.id=='box',op=inBox?1:clamp((d-.2)/1.0,.15,1);
+ for(const m of bxMs){m.material.opacity+=(op*m.userData.o0-m.material.opacity)*.25;m.material.depthWrite=m.material.opacity>.95;}}
+function fadeTower(dt){fadeTunnel();fadeBox();if(!twMeshes){twMeshes=[];tw.traverse(o=>{if(o.isMesh&&o.material&&!o.material.isMeshBasicMaterial){o.material=o.material.clone();o.userData.op=1;twMeshes.push(o);}});}
  const from=camera.position,to=new THREE.Vector3(st.x,st.y+.45,st.z),dir=to.clone().sub(from),len=dir.length();dir.normalize();
  fadeRay.set(from,dir);fadeRay.far=len-.25;const hit=new Set(fadeRay.intersectObjects(twMeshes,false).map(h=>h.object));
  for(const m of twMeshes){const want=hit.has(m)?.16:1;m.userData.op+=(want-m.userData.op)*(1-Math.exp(-dt*10));const op=m.userData.op,tr=op<.98;
