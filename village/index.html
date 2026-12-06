@@ -317,7 +317,7 @@ fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)doc
 /* 폰 가로(낮은 화면): 시작 카드가 잘리거나 밀려 올라가지 않게 */
 (function(){const it=document.getElementById('intro'),card=it&&it.querySelector('.card');if(!it||!card)return;
 function guard(){it.scrollTop=0;card.scrollTop=0;card.style.zoom='';
- if(innerHeight<=330&&innerWidth>innerHeight){const avail=innerHeight-34,h=card.offsetHeight;if(h>avail&&avail>80)card.style.zoom=Math.max(.5,avail/h).toFixed(3);}}
+ if(innerHeight<=330&&innerWidth>innerHeight){const avail=innerHeight-60,h=card.offsetHeight;if(h>avail&&avail>80)card.style.zoom=Math.max(.5,avail/h).toFixed(3);}}
 it.addEventListener('scroll',()=>{if(it.scrollTop)it.scrollTop=0;});
 addEventListener('resize',()=>setTimeout(guard,50));addEventListener('orientationchange',()=>setTimeout(guard,300));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(guard);setTimeout(guard,300);setTimeout(guard,1800);})();
@@ -2932,6 +2932,6 @@ body #panel{zoom:.74 !important;bottom:calc(max(6px,env(safe-area-inset-bottom))
 #baitUI .bt{min-width:0 !important;gap:5px !important;padding:4px 12px !important}#baitUI .bt b{margin-left:6px !important}
 </style>
 <style id="introFit">
-@media (orientation:landscape) and (max-height:330px){#intro{overflow:hidden !important;align-items:start !important;align-content:start}#intro .card{overflow:hidden !important;max-height:none !important}}
+@media (orientation:landscape) and (max-height:330px){#intro{overflow:hidden !important;align-items:start !important;align-content:start;padding-top:22px !important}#intro .card{overflow:hidden !important;max-height:none !important}}
 </style>
 </body></html>
