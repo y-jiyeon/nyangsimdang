@@ -472,6 +472,13 @@ body #panel .dp{position:relative;flex:none;width:var(--dp);height:var(--dp);bor
 #baitGrant b{color:#e0705a;margin-left:4px}
 #baitGrant button{min-height:60px;padding:0 18px;border-radius:12px;background:#fff;border:1.5px solid #2a6a90;font:700 16px "Gaegu",sans-serif;color:#1f3d50}
 </style>
+<script>
+/* 시계 조작 방지: 서버 시간과 비교해 보정하고, 시계가 뒤로 가도 시간은 되돌아가지 않아요 */
+var CLK=0;function NOW(){return Date.now()+CLK;}
+(function(){try{const seen=+localStorage.nyangSeen||0;if(Date.now()<seen)CLK=seen-Date.now();}catch(e){}
+ const mark=()=>{try{localStorage.nyangSeen=String(NOW());}catch(e){}};setInterval(mark,15000);mark();
+ try{fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date')||'');if(d>0){const off=d-Date.now();CLK=Math.abs(off)>90000?off:0;try{localStorage.nyangSeen=String(NOW());}catch(e){}}}).catch(()=>{});}catch(e){}})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 /* ===== 냥심당마을 소리 ===== */
@@ -2317,8 +2324,8 @@ function doAct(n){if(!n||p.act||!$('#seedCard').hidden)return;const k=n.k;
  p.target=n;p.act=k;p.actT=0;p.actD={plant:1.3,water:1.8,harvest:1.2,shell:2.4}[k]||1;
  const tx=k=='shell'?n.s.position.x:n.pl.x,tz=k=='shell'?n.s.position.z:n.pl.z;p.yaw=Math.atan2(tx-p.x,tz-p.z);}
 function finishAct(){const n=p.target,k=p.act;p.act=null;p.target=null;
- if(k=='plant'){n.pl.s=1;n.pl.wet=1;n.pl.t=Date.now();buildCrop(n.pl);soilLook(n.pl);setTimeout(plotIcons,0);toast('🌱 '+n.pl.c.n+' 씨앗을 심고 물도 줬어요! 다 자라려면 약 '+n.pl.c.tot+'분');SFX.play('pick');}
- if(k=='water'){n.pl.wet=1;n.pl.t=Date.now();soilLook(n.pl);setTimeout(plotIcons,0);toast('💧 촉촉하게 물을 줬어요');}
+ if(k=='plant'){n.pl.s=1;n.pl.wet=1;n.pl.t=NOW();buildCrop(n.pl);soilLook(n.pl);setTimeout(plotIcons,0);toast('🌱 '+n.pl.c.n+' 씨앗을 심고 물도 줬어요! 다 자라려면 약 '+n.pl.c.tot+'분');SFX.play('pick');}
+ if(k=='water'){n.pl.wet=1;n.pl.t=NOW();soilLook(n.pl);setTimeout(plotIcons,0);toast('💧 촉촉하게 물을 줬어요');}
  if(k=='harvest'){n.pl.s=0;n.pl.wet=0;buildCrop(n.pl);soilLook(n.pl);setTimeout(plotIcons,0);if(n.pl.gold){save.gold=save.gold||{};save.gold[n.pl.c.id]=(save.gold[n.pl.c.id]||0)+1;n.pl.gold=0;toast('✨ 반짝반짝 황금 '+n.pl.c.n+'! 아주 귀한 작물이에요');SFX.play('catch');}else{const big=Math.random()<.12,cnt=big?2+(Math.random()<.4?1:0):1;save.inv[n.pl.c.id]=(save.inv[n.pl.c.id]||0)+cnt;trip.harvest+=cnt;toast(big?'🎉 대풍작! '+n.pl.c.e+' '+J(n.pl.c.n,'을','를')+' '+cnt+'개나 수확했어요!':n.pl.c.e+' '+J(n.pl.c.n,'을','를')+' 수확했어요!');}SFX.play('pick');}
  if(k=='shell'){const t=n.s.userData.t;SH_FAIL=SH_FAIL||0;
   const found=n.s.userData.real&&Math.random()<t.ok*.6;
@@ -2443,15 +2450,15 @@ function fset(s){F.st=s;F.t=0;fBtn.classList.remove('hot');fPow.classList.toggle
 /* ===== 미끼: 일반(4시간마다 +30) / 고급(보물상자 → +3) ===== */
 const BAIT_MS=4*3600*1000,BAIT_N=30,BAIT_CH=3,BAIT_MAX=90;let GP=0;
 function persistQ(){const t=save.ts;persist();if(t!==undefined){save.ts=t;try{localStorage.nyangOut=JSON.stringify(save);}catch(e){}}}/* 미끼만 바뀐 저장은 시각(ts)을 올리지 않음 → 기기 간 충돌창 방지 */
-if(!save.bait||typeof save.bait!='object'){save.bait={n:BAIT_N,p:0,last:Date.now()};persistQ();}
-{const b=save.bait;b.n=Number.isFinite(b.n)?Math.max(0,Math.floor(b.n)):BAIT_N;b.p=Number.isFinite(b.p)?Math.max(0,Math.floor(b.p)):0;b.pend=Number.isFinite(b.pend)?Math.max(0,Math.floor(b.pend)):0;if(!Number.isFinite(b.last))b.last=Date.now();}
+if(!save.bait||typeof save.bait!='object'){save.bait={n:BAIT_N,p:0,last:NOW()};persistQ();}
+{const b=save.bait;b.n=Number.isFinite(b.n)?Math.max(0,Math.floor(b.n)):BAIT_N;b.p=Number.isFinite(b.p)?Math.max(0,Math.floor(b.p)):0;b.pend=Number.isFinite(b.pend)?Math.max(0,Math.floor(b.pend)):0;if(!Number.isFinite(b.last))b.last=NOW();}
 const baitUI=$('#baitUI'),baitAsk=$('#baitAsk'),chestCard=$('#chestCard'),baitGrant=$('#baitGrant');
-function baitLeftTxt(){const b=save.bait,ms=Math.max(0,BAIT_MS-(Date.now()-b.last)),m=Math.ceil(ms/60000),h=Math.floor(m/60);return b.n>=BAIT_MAX?'일반미끼가 가득 찼어요 (최대 '+BAIT_MAX+'개)':'다음 일반미끼 +'+BAIT_N+' · '+(h?h+'시간 ':'')+(m%60)+'분 후 (최대 '+BAIT_MAX+')';}
+function baitLeftTxt(){const b=save.bait,ms=Math.max(0,BAIT_MS-(NOW()-b.last)),m=Math.ceil(ms/60000),h=Math.floor(m/60);return b.n>=BAIT_MAX?'일반미끼가 가득 찼어요 (최대 '+BAIT_MAX+'개)':'다음 일반미끼 +'+BAIT_N+' · '+(h?h+'시간 ':'')+(m%60)+'분 후 (최대 '+BAIT_MAX+')';}
 function baitRender(){const b=save.bait;baitUI.querySelectorAll('.bt').forEach(bt=>{const k=bt.dataset.b;bt.querySelector('b').textContent=k=='p'?b.p:b.n;bt.classList.toggle('on',F.bait==k);bt.classList.toggle('off',(k=='p'?b.p:b.n)<=0);});$('#baitNext').textContent=baitLeftTxt();}
 function baitGrantUI(amt){amt=amt||BAIT_N;baitGrant.querySelector('span').innerHTML='🪱 일반미끼가 지급되었습니다 <b>+'+amt+'</b>';baitGrant.hidden=false;clearTimeout(baitGrant._t);baitGrant._t=setTimeout(()=>{baitGrant.hidden=true;},6000);}
 baitGrant.querySelector('button').addEventListener('click',()=>{baitGrant.hidden=true;});
 // live=true: 게임 켠 채로 지급 시각이 지나면 알림. 접속 전에 쌓인 건 조용히 지급
-function baitTick(live){const b=save.bait,now=Date.now();if(b.last>now)b.last=now;if(b.pend>0&&!F.chest){b.p+=BAIT_CH*b.pend;b.pend=0;persistQ();if(F.on)baitRender();}const k=Math.floor((now-b.last)/BAIT_MS);
+function baitTick(live){const b=save.bait,now=NOW();if(b.last>now)b.last=now;if(b.pend>0&&!F.chest){b.p+=BAIT_CH*b.pend;b.pend=0;persistQ();if(F.on)baitRender();}const k=Math.floor((now-b.last)/BAIT_MS);
  if(k>0){const add=Math.max(0,Math.min(BAIT_N*k,BAIT_MAX-b.n));b.n+=add;b.last+=k*BAIT_MS;persistQ();if(F.on)baitRender();
   const blocked=!document.querySelector('#intro[hidden]')&&document.querySelector('#intro')&&getComputedStyle($('#intro')).display!='none'||(document.querySelector('#acct')&&!document.querySelector('#acct').hidden&&getComputedStyle($('#acct')).display!='none');
   if(live&&!blocked&&add>0)GP+=add;}}
@@ -2582,7 +2589,7 @@ function update(dt){clock+=dt;
  for(const d of drops){if(d.userData.v){d.userData.v.y-=9*dt;d.position.addScaledVector(d.userData.v,dt);if(d.position.y<.05){d.position.y=-9;d.userData.v=null;}}}
  // 작물 자라기 (물 준 뒤 5초)
  if(!plots.icOK){plots.icOK=1;plotIcons();}for(const pl of plots)if(pl.ic&&pl.ic.visible){pl.ic.position.y=1.35+Math.sin(clock*2.4+pl.i)*.06;const d=Math.hypot(p.x-pl.x,p.z-pl.z);pl.ic.material.opacity=d<1.6?.35:1;const cd=ocam.position.distanceTo(pl.ic.position);pl.ic.scale.setScalar(.6*clamp(cd/4.5,.4,1));}
- for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&Date.now()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
+ for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&NOW()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
  plotIcons();
  // 조개 다시 나타나기
  for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*1.9+(sp.userData.ph||0)*6.3),k2=.5+.5*Math.sin(clock*4.1+s.position.z);sp.scale.setScalar((.95+k*.5+k2*.1)*(sp.userData.f||1));const ft=(clock+(sp.userData.ph||0)*9)%4.6,fl=ft<.9?Math.sin(ft/.9*PI):0;sp.scale.multiplyScalar(1+fl*.9);sp.material.opacity=Math.max(.06+.94*k*k,fl);
@@ -2700,7 +2707,7 @@ let HOUR_OV=null,SKYMODE='auto';
 const DAYK=[[0,'night'],[4.5,'night'],[6,'dawn'],[8,'morning'],[12,'noon'],[15.5,'noon'],[17.5,'sunset'],[19,'dusk'],[20.5,'night'],[24,'night']];
 let CURN=0,ambK='';
 function ambSync(f){try{if(!OUT.on)return;}catch(e){return;}const bch=typeof zone!='undefined'&&zone=='beach',nt=CURN>.6,k=bch?(nt?'N':'B'):'L';if(!f&&k==ambK)return;ambK=k;SFX.amb(k=='N'?['nbgm','waves']:k=='B'?['bgm','waves']:['bgm','birds','wind']);}
-function gameHour(){if(HOUR_OV!=null)return HOUR_OV;if(!save.t0){save.t0=Date.now();persist();}return(10+(Date.now()-save.t0)/3600000*6)%24;}
+function gameHour(){if(HOUR_OV!=null)return HOUR_OV;if(!save.t0){save.t0=NOW();persist();}return(10+(NOW()-save.t0)/3600000*6)%24;}
 const hexC=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
 function lerpSky(a,b,t){const o={};for(const k of['hz','zn','sun','hs','hg','cl'])o[k]=hexC(a[k],b[k],t);for(const k of['si','hi','fi'])o[k]=a[k]+(b[k]-a[k])*t;o.off=a.off.map((v,i)=>v+(b.off[i]-v)*t);return o;}
 function nightAt(h){return h<4.5||h>=20.5?1:h<6?(6-h)/1.5:h>19?(h-19)/1.5:0;}
@@ -2729,7 +2736,7 @@ function skyTick(dt){const zzE=document.getElementById('zz');if(zzE&&zzE.style.d
  if(!rain.on&&clock>rain.next){rain.on=true;rain.id++;rain.until=clock+240+Math.random()*200;}
  else if(rain.on&&clock>rain.until){rain.on=false;rain.next=clock+900+Math.random()*1500;}
  rain.k=clamp(rain.k+(rain.on?1:-1)*dt/8,0,1);
- if(rain.on&&rain.k>.3){let n=0;for(const pl of plots)if(isThirsty(pl)&&pl.rainId!=rain.id){pl.rainId=rain.id;pl.wet=1;pl.t=Date.now();soilLook(pl);n++;}if(n){persist();plotIcons();toast('🌧 비가 와서 텃밭에 물이 줘졌어요');}}
+ if(rain.on&&rain.k>.3){let n=0;for(const pl of plots)if(isThirsty(pl)&&pl.rainId!=rain.id){pl.rainId=rain.id;pl.wet=1;pl.t=NOW();soilLook(pl);n++;}if(n){persist();plotIcons();toast('🌧 비가 와서 텃밭에 물이 줘졌어요');}}
  stars.position.copy(ocam.position);{const o=sunOff.clone().normalize();const h=gameHour(),hh=(h-18.5+24)%24,an=clamp(hh/11,0,1)*PI;moon.position.set(ocam.position.x-Math.cos(an)*90,ocam.position.y+Math.sin(an)*95+10,ocam.position.z+55);}
  stars.material.opacity*=1;if(stars.material.opacity>0)stars.material.size=2.6*(.9+.1*Math.sin(clock*2.1));
  rainM.visible=rain.k>.02;if(rainM.visible){rainM.material.opacity=.55*rain.k;rainM.position.set(ocam.position.x,0,ocam.position.z);for(let i=0;i<rainN;i++){const r=rainS[i];r[1]-=dt*r[3];if(r[1]<0)r[1]+=14;rainP.set([r[0],r[1],r[2],r[0]-.08,r[1]+.55,r[2]],i*6);}rainG.attributes.position.needsUpdate=true;}
