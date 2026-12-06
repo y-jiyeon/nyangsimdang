@@ -2438,7 +2438,7 @@ function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoMin!==infoKey
 
 
 /* ---------- 정원 가꾸기: 잡초뽑기 · 약물포션 ---------- */
-const WEED_N=8,WEED_GROW=5,WEED_LIM=20,WEED_X=[-3.6,12],WEED_Z=[.8,10.4];
+const WEED_N=5,WEED_GROW=5,WEED_LIM=20,WEED_X=[-3.6,12],WEED_Z=[.8,10.4];
 save.wd=Array.isArray(save.wd)?save.wd:[];save.wp=Array.isArray(save.wp)?save.wp:[];save.wc=save.wc||0;save.pt=save.pt||0;
 const weeds=[];let weedsOn=false;
 const wPinT=tex(96,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.1)';c.beginPath();c.arc(48,42,34,0,7);c.fill();c.beginPath();c.moveTo(38,70);c.lineTo(48,88);c.lineTo(58,70);c.fill();c.fillStyle='#000';c.font='42px sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(60,90,40,.55)';c.shadowBlur=6;c.fillText('🌿',48,44);});
