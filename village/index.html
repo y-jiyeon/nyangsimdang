@@ -2915,9 +2915,10 @@ body #panel{zoom:.74 !important;bottom:calc(max(6px,env(safe-area-inset-bottom))
 #fPow{right:130px !important;bottom:22px !important;height:110px !important}
 #fCard{padding-top:max(46px,calc(env(safe-area-inset-top) + 40px)) !important}
 #fCard .in{zoom:.56 !important;max-width:88vw}
-#toast{top:max(44px,calc(env(safe-area-inset-top) + 40px)) !important}
+#toast{top:max(50px,calc(env(safe-area-inset-top) + 46px)) !important;max-width:calc(100vw - 420px) !important;min-width:0}
 #fHint{top:max(94px,calc(env(safe-area-inset-top) + 88px)) !important;font-size:17px !important;padding:5px 14px !important}
 }
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){#toast{top:max(92px,calc(env(safe-area-inset-top) + 88px)) !important}#fHint{top:max(128px,calc(env(safe-area-inset-top) + 122px)) !important}}
 #baitUI .bt{min-width:0 !important;gap:5px !important;padding:4px 12px !important}#baitUI .bt b{margin-left:6px !important}
 </style>
 </body></html>
