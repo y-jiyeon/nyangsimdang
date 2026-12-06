@@ -1675,13 +1675,13 @@ const sandT=tex(512,512,(g,w,h)=>{g.fillStyle='#efdcba';g.fillRect(0,0,w,h);
  for(let k=0;k<18;k++){const x=Math.random()*w,y=Math.random()*h,r=40+Math.random()*80;for(const[ox,oy]of[[0,0],[w,0],[-w,0],[0,h],[0,-h]]){const gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);gr.addColorStop(0,k%2?'rgba(255,246,226,.4)':'rgba(214,190,150,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}}
  for(let y=0;y<h;y+=9){g.strokeStyle='rgba(205,180,140,.18)';g.lineWidth=2;g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,y+Math.sin(x*.05+y)*2.5);g.stroke();}
  for(let k=0;k<9000;k++){const c=Math.random();g.fillStyle=c<.45?'rgba(190,160,120,.35)':c<.9?'rgba(255,252,240,.55)':'rgba(120,110,100,.4)';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.5,1+Math.random()*1.5);}});
-sandT.wrapS=sandT.wrapT=THREE.RepeatWrapping;sandT.repeat.set(50,5);sandT.anisotropy=8;
+sandT.wrapS=sandT.wrapT=THREE.RepeatWrapping;sandT.repeat.set(50,8.4);sandT.anisotropy=8;
 const grassM=LM('#ffffff',grassT);grassM.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='varying vec3 vWp;\nfloat gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat gN=gn(vWp.xz*.11)*.65+gn(vWp.xz*.37)*.35;diffuseColor.rgb*=mix(vec3(1.07,1.05,.88),vec3(.84,.96,.86),smoothstep(.3,.75,gN));diffuseColor.rgb*=1.-.1*smoothstep(10.5,13.,vWp.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.84,.74),smoothstep(18.,70.,length(vWp.xz-cameraPosition.xz))*.35);');};
 const grass=new THREE.Mesh(new THREE.PlaneGeometry(300,180),grassM);grass.rotation.x=-PI/2;grass.position.set(0,0,-75);grass.receiveShadow=true;S.add(grass);
 const sandM=LM('#ffffff',sandT);sandM.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  s.fragmentShader='varying vec3 vWp;\nfloat gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat sN=gn(vWp.xz*.13)*.6+gn(vWp.xz*.41)*.4;diffuseColor.rgb*=mix(vec3(1.04,1.02,.98),vec3(.91,.88,.84),smoothstep(.35,.8,sN));');};
-const sand=new THREE.Mesh(new THREE.PlaneGeometry(300,30),sandM);sand.rotation.x=-PI/2;sand.position.set(0,.004,28);sand.receiveShadow=true;S.add(sand);
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(300,50),sandM);sand.rotation.x=-PI/2;sand.position.set(0,.004,38);sand.receiveShadow=true;S.add(sand);
 {const g=new THREE.PlaneGeometry(300,3,300,1);const a=g.attributes.position;for(let i=0;i<a.count;i++){if(a.getY(i)>0)a.setY(i,a.getY(i)+Math.sin(a.getX(i)*.7)*.5+Math.sin(a.getX(i)*2.3)*.12);}
  const edgeT=tex(256,32,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#b6d496');gr.addColorStop(.55,'#cfd9a6');gr.addColorStop(1,'#e6dcb4');c.fillStyle=gr;c.fillRect(0,0,w,h);for(let k=0;k<500;k++){c.fillStyle=Math.random()<.5?'rgba(120,160,90,.4)':'rgba(240,230,200,.5)';c.fillRect(Math.random()*w,Math.random()*h,1.5,2);}});edgeT.wrapS=THREE.RepeatWrapping;edgeT.repeat.set(60,1);
  const m=new THREE.Mesh(g,LM('#ffffff',edgeT));m.rotation.x=-PI/2;m.position.set(0,.006,13.6);m.receiveShadow=true;S.add(m);}
@@ -2059,7 +2059,7 @@ const grassU={value:0};
 const RINGS=[[26,40,15.2]];const ringT=tex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let k=0;k<3;k++){const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.62+k*.02,'rgba(255,255,255,0)');gr.addColorStop(.74+k*.03,'rgba(255,255,255,.75)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}
  for(let k=0;k<300;k++){const a=Math.random()*7,r=40+Math.random()*20;g.fillStyle='rgba(255,255,255,.5)';g.fillRect(64+Math.cos(a)*r,64+Math.sin(a)*r,2,2);}});
 const ringM=new THREE.MeshBasicMaterial({map:ringT,transparent:true,depthWrite:false,opacity:.8});
-const SHORE=21.5;// 파도 기준선
+const SHORE=29;// 파도 기준선
 const seaT=tex(8,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6fb8dc');gr.addColorStop(.75,'#7cc6df');gr.addColorStop(1,'#9fe0e0');g.fillStyle=gr;g.fillRect(0,0,w,h);});
 const seaU=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{t:{value:0},sh:{value:SHORE},hz:{value:new THREE.Color(SKY)},sd:{value:skyU.sd.value}});
 const seaMat=new THREE.ShaderMaterial({uniforms:seaU,fog:true,transparent:true,
@@ -2090,7 +2090,7 @@ const shoreG=(w,h)=>{const q=new THREE.PlaneGeometry(w,h,600,1),a=q.attributes.p
 {const a=wet.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i);a.setY(i,a.getY(i)-(Math.sin(x*.33)*.35+Math.sin(x*.91+1)*.13));}}
 const foam=new THREE.Mesh(shoreG(300,.9),new THREE.MeshBasicMaterial({map:foamT,transparent:true,depthWrite:false}));foam.rotation.x=-PI/2;S.add(foam);
 const foam2=foam.clone();foam2.material=foam.material.clone();foam2.material.opacity=.5;S.add(foam2);
-const PX=6.5,PZ0=19,PZ1=33,PY=.55,PW=1.6;// 부두 (PW: 폭의 절반)
+const PX=6.5,PZ0=26.5,PZ1=40.5,PY=.55,PW=1.6;// 부두 (PW: 폭의 절반)
 {const L=[];for(const[x,z,s]of[[-19,18.5,1],[-17.6,19.4,.7],[19,18.2,1.1],[17.8,17.4,.65],[-20.2,17.6,.45],[20.4,19.1,.5]]){const q=blobGeo(.9*s,2,.16,'#7d776f','#b9b1a4',1,.62,.85);q.rotateY(Math.random()*6);q.translate(x,.16*s,z);L.push(q);
   const mo=blobGeo(.5*s,1,.2,'#6f8a55','#93a86a',1,.25,.8);mo.translate(x-.1*s,.62*s,z-.15*s);L.push(mo);solids.push([x,z,.8*s]);AOL.push([x,z,1.3*s,.4]);}
  for(let k=0;k<26;k++){const x=(Math.random()<.5?-1:1)*(14+Math.random()*9),z=16.5+Math.random()*3.6,q=blobGeo(.08+Math.random()*.1,1,.2,'#8d867c','#c7beb0',1,.6,1);q.translate(x,.03,z);L.push(q);}
@@ -2176,7 +2176,7 @@ function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=
  const cnt={};for(const s of shells)if(s!==self&&s.userData.t)cnt[s.userData.t.n]=(cnt[s.userData.t.n]||0)+1;
  const ws=SHELLS.map(t=>(t.max&&(cnt[t.n]||0)>=t.max)?0:t.pearl?(nt?6:1.5):t.w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
  for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SHELLS[i];}return SHELLS[0];}
-function placeShell(s){let x,z;do{x=(Math.random()-.5)*40;z=15.5+Math.random()*5.5;}while(Math.abs(x-PX)<PW+.6);s.position.set(x,0,z);s.rotation.y=Math.random()*6;
+function placeShell(s){let x,z;do{x=(Math.random()-.5)*40;z=15.5+Math.random()*11.5;}while(Math.abs(x-PX)<PW+.6);s.position.set(x,0,z);s.rotation.y=Math.random()*6;
  const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.3;s.userData.sp.material.color.set(0xffffff);s.visible=true;s.userData.away=0;}
 for(let k=0;k<14;k++){const s=makeShell();placeShell(s);shells.push(s);}
 // 발자국 (모래)
@@ -2658,7 +2658,7 @@ S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh||!o.frustumCulled
  for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m);bx.expandByPoint(v);sc.setFromMatrixScale(m);ms=Math.max(ms,sc.x,sc.y,sc.z);}
  const s=new THREE.Sphere();bx.getBoundingSphere(s);s.radius+=gr*ms;gq.boundingSphere=s;o.geometry=gq;});
 /* 빠른 이동: 📍 버튼 → 가고 싶은 곳을 고르면 살짝 어두워졌다가 그곳에 도착해요 */
-const WARP={door:[0,2.4,0,0],garden:[-9.6,3.0,0,0],beach:[2,18.2,0,0],pier:[PX,30.4,PY,0]};
+const WARP={door:[0,2.4,0,0],garden:[-9.6,3.0,0,0],beach:[2,18.2,0,0],pier:[PX,PZ1-2.6,PY,0]};
 function warp(k){if(k=='home'){if(OUT.on)exit();return;}const w=WARP[k];if(!w)return;if(!OUT.on){enter();setTimeout(()=>warp(k),1100);return;}if(F.on)stopFish();trans(()=>{goal=null;p.sit=false;p.act=null;p.speed=0;p.vy=0;p.ground=true;p.x=w[0];p.z=w[1];p.y=w[2];p.yaw=w[3];cam.yaw=w[3]+PI;oc.cd=3;});SFX.play('pick');}
 {const gs=document.getElementById('goSheet');document.getElementById('goBtn').addEventListener('click',e=>{e.stopPropagation();gs.hidden=!gs.hidden;});
  document.getElementById('goBtn').addEventListener('click',()=>{gs.querySelector('[data-go=home]').style.display=OUT.on?'':'none';gs.querySelector('[data-go=door]').textContent=OUT.on?'🏡 집 앞':'🚪 밖으로 나가기 (집 앞)';},true);
