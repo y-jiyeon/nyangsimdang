@@ -2185,7 +2185,7 @@ function makeShell(){const g=new THREE.Group();
  g.userData.vars=SHELLS.map(t=>{const v=buildShell(t);v.visible=false;g.add(v);return v;});
  if(!window.sparkM){const T=tex(128,128,(g2,w,h)=>{const gr=g2.createRadialGradient(64,64,0,64,64,60);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.12,'rgba(255,255,255,.95)');gr.addColorStop(.35,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');g2.fillStyle=gr;g2.fillRect(0,0,w,h);
   for(const[a,l,t]of[[0,62,2.4],[PI/2,62,2.4],[PI/4,30,1.5],[-PI/4,30,1.5]]){g2.save();g2.translate(64,64);g2.rotate(a);g2.fillStyle='rgba(255,255,255,.95)';g2.beginPath();g2.moveTo(-l,0);g2.quadraticCurveTo(0,t,l,0);g2.quadraticCurveTo(0,-t,-l,0);g2.fill();g2.restore();}});window.sparkM=T;}
- const sp=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:window.sparkM,transparent:true,depthWrite:false,depthTest:false,opacity:.9}));sp.position.y=.3;sp.userData.mini=[];
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(.27,.27),new THREE.MeshBasicMaterial({map:window.sparkM,transparent:true,depthWrite:false,depthTest:false,opacity:.9}));sp.position.y=.3;sp.userData.mini=[];
  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.16,.16),new THREE.MeshBasicMaterial({map:window.sparkM,transparent:true,depthWrite:false,depthTest:false,opacity:.8}));c.userData.ph=i*2.1+Math.random()*2;sp.add(c);sp.userData.mini.push(c);}
  g.add(sp);g.userData.sp=sp;S.add(g);return g;}
 function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=19||h<5;}catch(e){}
