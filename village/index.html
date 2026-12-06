@@ -313,6 +313,15 @@ function fit(){card.style.removeProperty('--fs');const L=[...card.querySelectorA
 fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,1500);})();
 </script>
 <script>
+/* 폰 가로(낮은 화면): 시작 카드가 잘리거나 밀려 올라가지 않게 */
+(function(){const it=document.getElementById('intro'),card=it&&it.querySelector('.card');if(!it||!card)return;
+function guard(){it.scrollTop=0;card.scrollTop=0;card.style.zoom='';
+ if(innerHeight<=330&&innerWidth>innerHeight){const avail=innerHeight-34,h=card.offsetHeight;if(h>avail&&avail>80)card.style.zoom=Math.max(.5,avail/h).toFixed(3);}}
+it.addEventListener('scroll',()=>{if(it.scrollTop)it.scrollTop=0;});
+addEventListener('resize',()=>setTimeout(guard,50));addEventListener('orientationchange',()=>setTimeout(guard,300));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(guard);setTimeout(guard,300);setTimeout(guard,1800);})();
+</script>
+<script>
 /* 폰을 세로로 들고 있을 때만 "가로로 돌려주세요" 안내. 돌리면 바로 사라져요 */
 (function(){let skip=false;const b=document.body;
 function chk(){const phone=Math.min(screen.width,screen.height)<500;const portrait=innerHeight>innerWidth;b.classList.toggle('needRot',phone&&portrait&&!skip);}
@@ -2364,7 +2373,7 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
  for(const w of weeds)if(weedReady(w)){const d=Math.hypot(p.x-w.x,p.z-w.z);if(d<1.1)chk(d-.3,{k:'weed',w,l:'뽑기',q:'🌿 잡초예요! 뽑아볼까요?'});}
  {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
  return bd<1.2?best:null;}
-const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐌','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐌','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
+const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐚','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐚','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
 const SH_DESC={'성게 껍데기':'동글동글 새까만 가시가 뾰족뾰족해요','무지개 조개':'파스텔 무지개가 부채처럼 펼쳐졌어요','무지개 소라':'알록달록 파스텔 소라예요, 소원을 들어줄 것 같아요','오팔 진주':'조개 속에서 은은하게 빛나는 진주예요','흑진주':'깊은 밤바다를 닮은 검은 진주예요','오로라 펄진주':'오로라처럼 일곱 빛깔이 번지는 전설의 진주예요','분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
 const SH_RAR=['','흔함','보통','드묾','귀함','전설'];
 const SH_TITLES=[[1,'조개 새싹냥'],[3,'해변 수집냥'],[5,'모래 탐정냥'],[8,'보물사냥꾼'],[12,'조개박사']];
@@ -2920,5 +2929,8 @@ body #panel{zoom:.74 !important;bottom:calc(max(6px,env(safe-area-inset-bottom))
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:700px){#toast{top:max(92px,calc(env(safe-area-inset-top) + 88px)) !important}#fHint{top:max(128px,calc(env(safe-area-inset-top) + 122px)) !important}}
 #baitUI .bt{min-width:0 !important;gap:5px !important;padding:4px 12px !important}#baitUI .bt b{margin-left:6px !important}
+</style>
+<style id="introFit">
+@media (orientation:landscape) and (max-height:330px){#intro{overflow:hidden !important;align-items:start !important;align-content:start}#intro .card{overflow:hidden !important;max-height:none !important}}
 </style>
 </body></html>
