@@ -2183,17 +2183,19 @@ function buildShell(t){const g=new THREE.Group(),m=TM(t.c);
  g.scale.setScalar(t.sz);return g;}
 function makeShell(){const g=new THREE.Group();
  g.userData.vars=SHELLS.map(t=>{const v=buildShell(t);v.visible=false;g.add(v);return v;});
- if(!window.sparkM){const T=tex(128,128,(g2,w,h)=>{const gr=g2.createRadialGradient(64,64,0,64,64,60);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.12,'rgba(255,255,255,.95)');gr.addColorStop(.35,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');g2.fillStyle=gr;g2.fillRect(0,0,w,h);
-  for(const[a,l,t]of[[0,62,2.4],[PI/2,62,2.4],[PI/4,30,1.5],[-PI/4,30,1.5]]){g2.save();g2.translate(64,64);g2.rotate(a);g2.fillStyle='rgba(255,255,255,.95)';g2.beginPath();g2.moveTo(-l,0);g2.quadraticCurveTo(0,t,l,0);g2.quadraticCurveTo(0,-t,-l,0);g2.fill();g2.restore();}});window.sparkM=T;}
- const sp=new THREE.Mesh(new THREE.PlaneGeometry(.27,.27),new THREE.MeshBasicMaterial({map:window.sparkM,transparent:true,depthWrite:false,depthTest:false,opacity:.9}));sp.position.y=.3;sp.userData.mini=[];
- for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.16,.16),new THREE.MeshBasicMaterial({map:window.sparkM,transparent:true,depthWrite:false,depthTest:false,opacity:.8}));c.userData.ph=i*2.1+Math.random()*2;sp.add(c);sp.userData.mini.push(c);}
+ if(!window.sparkTs){const mk=(halo,hr,c1,c2,armc)=>tex(128,128,(g2,w,h)=>{let gr=g2.createRadialGradient(64,64,0,64,64,62);gr.addColorStop(0,`rgba(${hr},${halo})`);gr.addColorStop(.5,`rgba(${hr},${halo*.45})`);gr.addColorStop(1,`rgba(${hr},0)`);g2.fillStyle=gr;g2.fillRect(0,0,w,h);
+  gr=g2.createRadialGradient(64,64,0,64,64,11);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,`rgba(${c1},.85)`);gr.addColorStop(1,`rgba(${c2},0)`);g2.fillStyle=gr;g2.fillRect(0,0,w,h);
+  for(const[a,l,t]of[[0,34,1.8],[PI/2,34,1.8],[PI/4,15,1.1],[-PI/4,15,1.1]]){g2.save();g2.translate(64,64);g2.rotate(a);g2.fillStyle=`rgba(${armc},.95)`;g2.beginPath();g2.moveTo(-l,0);g2.quadraticCurveTo(0,t,l,0);g2.quadraticCurveTo(0,-t,-l,0);g2.fill();g2.restore();}});
+  window.sparkTs=[mk(.22,'255,226,120','255,236,246','240,228,255','255,252,255'),mk(.22,'255,230,130','225,248,252','200,240,248','245,255,255'),mk(.40,'255,205,90','255,246,222','255,225,160','255,250,235'),mk(.20,'255,228,130','238,228,255','215,200,250','250,246,255'),mk(.24,'255,225,120','255,225,240','215,240,255','255,252,252')];}
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(.27,.27),new THREE.MeshBasicMaterial({map:window.sparkTs[2],transparent:true,depthWrite:false,depthTest:false,opacity:.9}));sp.position.y=.3;sp.userData.mini=[];
+ for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.PlaneGeometry(.1,.1),new THREE.MeshBasicMaterial({map:window.sparkTs[2],transparent:true,depthWrite:false,depthTest:false,opacity:.8}));c.userData.ph=i*2.1+Math.random()*2;sp.add(c);sp.userData.mini.push(c);}
  g.add(sp);g.userData.sp=sp;S.add(g);return g;}
 function pickShellType(self){let nt=false;try{const h=gameHour();nt=rain.on||h>=19||h<5;}catch(e){}
  const cnt={};for(const s of shells)if(s!==self&&s.userData.t)cnt[s.userData.t.n]=(cnt[s.userData.t.n]||0)+1;
  const ws=SHELLS.map(t=>(t.max&&(cnt[t.n]||0)>=t.max)?0:t.pearl?(nt?6:1.5):t.w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
  for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return SHELLS[i];}return SHELLS[0];}
 function placeShell(s){let x,z;do{x=(Math.random()-.5)*40;z=15.5+Math.random()*11.5;}while(Math.abs(x-PX)<PW+.6);s.position.set(x,0,z);s.rotation.y=Math.random()*6;
- const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.3;s.userData.sp.userData.ph=Math.random();;s.visible=true;s.userData.away=0;}
+ const t=pickShellType(s);s.userData.t=t;s.userData.vars.forEach(v=>v.visible=false);s.userData.real=Math.random()<.3;{const sp=s.userData.sp,q=Math.random(),ci=q<.5?2:[0,1,3,4][Math.min(3,((q-.5)/.125)|0)];sp.userData.ph=Math.random();sp.userData.f=(Math.random()<.7?.136:.2)/.27;sp.material.map=window.sparkTs[ci];sp.userData.mini.forEach(c=>c.material.map=window.sparkTs[ci]);};s.visible=true;s.userData.away=0;}
 for(let k=0;k<14;k++){const s=makeShell();placeShell(s);shells.push(s);}
 // 발자국 (모래)
 const fpGeo=new THREE.CircleGeometry(.07,10),fps=[];for(let k=0;k<50;k++){const m=new THREE.Mesh(fpGeo,new THREE.MeshBasicMaterial({color:'#c9ae86',transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-PI/2;m.scale.y=1.4;S.add(m);fps.push({m,t:0});}let fpI=0;
@@ -2581,7 +2583,7 @@ function update(dt){clock+=dt;
  for(const pl of plots)if(pl.wet&&pl.s>0&&pl.s<pl.c.R&&Date.now()-pl.t>pl.c.gap*60000){pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);persist();if(Math.hypot(p.x-pl.x,p.z-pl.z)<6)toast(isRipe(pl)?pl.c.e+' '+J(pl.c.n,'이','가')+' 다 자랐어요!':'🌿 '+J(pl.c.n,'이','가')+' 조금 자랐어요. 물을 또 주세요');else if(isRipe(pl))toast('🧺 텃밭의 '+J(pl.c.n,'이','가')+' 다 자랐어요! 수확하러 가볼까요?');}
  plotIcons();
  // 조개 다시 나타나기
- for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;{const cc=sp.material.color;cc.set(0xfffafc).lerp(PRL.setHSL((clock*.04+sp.userData.ph)%1,.7,.82),.13);sp.userData.mini.forEach(c=>c.material.color.copy(cc));}sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*2.4+s.position.x*1.7),k2=.5+.5*Math.sin(clock*5.3+s.position.z);sp.scale.setScalar(.9+k*.7+k2*.2);sp.material.opacity=.55+.45*k;
+ for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*2.4+s.position.x*1.7),k2=.5+.5*Math.sin(clock*5.3+s.position.z);sp.scale.setScalar((.9+k*.7+k2*.2)*(sp.userData.f||1));sp.material.opacity=.55+.45*k;
  sp.userData.mini.forEach(c=>{const a=clock*1.4+c.userData.ph,rr=.28+.1*Math.sin(clock*2+c.userData.ph);c.position.set(Math.cos(a)*rr,Math.sin(a*1.3)*rr*.8,0);const t=.5+.5*Math.sin(clock*4+c.userData.ph*3);c.scale.setScalar(.5+t*.7);c.material.opacity=.25+.75*t;});}}
  // 발소리 · 발자국
  const st2=p.ground&&p.speed>.3&&!p.act;const prevPh=p.ph;p.ph+=p.speed*dt*(run?4.2:5.2);
