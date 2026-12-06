@@ -2484,8 +2484,8 @@ function fset(s){F.st=s;F.t=0;fBtn.classList.remove('hot');fPow.classList.toggle
  if(s=='bite'){fBtn.textContent='지금!\n챔기기';fBtn.classList.add('hot');hint('앗! 입질이다! 지금 눌러요!','go');}
  if(s=='reel'){fBtn.textContent='꾹 눌러\n감기';hint('꾹 눌러 감고, 줄이 빨개지면 살짝 놓아주세요');}
  if(s=='show'){fBtn.textContent='…';}}
-/* ===== 미끼: 일반(4시간마다 +30) / 고급(보물상자 → +3) ===== */
-const BAIT_MS=4*3600*1000,BAIT_N=30,BAIT_CH=3,BAIT_MAX=90;let GP=0;
+/* ===== 미끼: 일반(1시간마다 +30, 최대300) / 고급(보물상자 → +3) ===== */
+const BAIT_MS=1*3600*1000,BAIT_N=30,BAIT_CH=3,BAIT_MAX=300;let GP=0;
 function persistQ(){const t=save.ts;persist();if(t!==undefined){save.ts=t;try{localStorage.nyangOut=JSON.stringify(save);}catch(e){}}}/* 미끼만 바뀐 저장은 시각(ts)을 올리지 않음 → 기기 간 충돌창 방지 */
 if(!save.bait||typeof save.bait!='object'){save.bait={n:BAIT_N,p:0,last:NOW()};persistQ();}
 {const b=save.bait;b.n=Number.isFinite(b.n)?Math.max(0,Math.floor(b.n)):BAIT_N;b.p=Number.isFinite(b.p)?Math.max(0,Math.floor(b.p)):0;b.pend=Number.isFinite(b.pend)?Math.max(0,Math.floor(b.pend)):0;if(!Number.isFinite(b.last))b.last=NOW();}
