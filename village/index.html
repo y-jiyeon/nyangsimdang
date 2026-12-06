@@ -1924,7 +1924,7 @@ function petalTick(dt,t){for(const pt of petals){if(pt.y>.03){pt.y-=pt.v*dt;pt.x
  const m=new THREE.Mesh(mergeVC(L),VCM);m.castShadow=true;m.receiveShadow=true;S.add(m);}
 const flowerSpots=[];
 {const FC=['#f3b8c4','#f6d58e','#fffaf3','#c7b8ea','#f39ab4','#ffd0a8','#a8d8f0','#ffffff'].map(c=>new THREE.Color(c));
- const bad=(x,z)=>(Math.abs(x)<5.4&&z<.4)||(x>-14.6&&x<-3.9&&z>1.4&&z<11.6)||(Math.abs(x-Math.sin((z-1.6)/1.45*.6)*.6)<1.1&&z<14)||Math.hypot(x+1.5,z-3.4)<.6||(z>12.9)||(x>-6.2&&x<-.2&&z>.6&&z<3.6&&Math.abs((z-3.0)-(x+.6)*(1.8/5.25))<.8)||(x>.2&&x<7&&z>12&&Math.abs((z-12.8)-(x-.5)*(4.6/6))<.9);
+ const bad=(x,z)=>(Math.abs(x)<5.4&&z<.4)||(x>-15.3&&x<-3.9&&z>1.4&&z<11.6)||(Math.abs(x-Math.sin((z-1.6)/1.45*.6)*.6)<1.1&&z<14)||Math.hypot(x+1.5,z-3.4)<.6||(z>12.9)||(x>-6.2&&x<-.2&&z>.6&&z<3.6&&Math.abs((z-3.0)-(x+.6)*(1.8/5.25))<.8)||(x>.2&&x<7&&z>12&&Math.abs((z-12.8)-(x-.5)*(4.6/6))<.9);
  const pts=[];for(let c=0;c<30;c++){let cx,cz,n=0;do{cx=(Math.random()-.5)*46;cz=-.5+Math.random()*13;n++;}while(bad(cx,cz)&&n<40);if(bad(cx,cz))continue;flowerSpots.push([cx,cz]);
   const m=14+Math.floor(Math.random()*16),col=Math.floor(Math.random()*FC.length),tu=Math.random()<.3;for(let i=0;i<m;i++){const r=(Math.random()+Math.random()+Math.random())/3*1.9,a=Math.random()*7,x=cx+Math.cos(a)*r*1.3,z=cz+Math.sin(a)*r*.8;if(!bad(x,z))pts.push([x,z,Math.random()<.88?col:Math.floor(Math.random()*FC.length),tu]);}}
  for(let i=0;i<60;i++){const x=(Math.random()-.5)*46,z=12.2+Math.random()*.9;if(!bad(x,z-1))pts.push([x,z,Math.floor(Math.random()*FC.length)]);}
@@ -1934,7 +1934,7 @@ const flowerSpots=[];
   else addFlower(x,h,z,FC[c],s,0,tl,Math.random()*6,1);});}
 
 /* ---------- 텃밭 ---------- */
-const GX0=-14,GX1=-4.5,GZ0=2,GZ1=13.9;
+const GX0=-14.7,GX1=-4.5,GZ0=2,GZ1=13.9;
 {const woodF=tex(64,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let k=0;k<26;k++){c.fillStyle=`rgba(110,70,40,${.06+Math.random()*.12})`;c.fillRect(Math.random()*w,0,1+Math.random()*2,h);}});
  const segs=[[GX0,GZ1,GX1,GZ1],[GX0,GZ0,GX0,GZ1],[GX0,GZ0,-6.5,GZ0],[-5.2,GZ0,GX1,GZ0],[GX1,GZ0,GX1,5],[GX1,7.2,GX1,GZ1]];const pk=[];
  for(const[x0,z0,x1,z1]of segs){const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.22));
@@ -1968,7 +1968,7 @@ const bedT=tex(128,64,(g,w,h)=>{g.fillStyle='#b39878';g.fillRect(0,0,w,h);for(co
  for(let k=0;k<7;k++){g.fillStyle=`rgba(90,64,42,${.1+Math.random()*.15})`;g.fillRect(0,y0+3+Math.random()*26,w,1);}g.fillStyle='rgba(60,42,30,.55)';g.fillRect(0,y0+30,w,2);g.fillStyle='rgba(255,240,220,.18)';g.fillRect(0,y0+1,w,1);
  g.fillStyle='rgba(50,38,30,.6)';for(const x of[5,w-7])for(const d of[10,20])g.fillRect(x,y0+d,2,2);}});
 const plots=[];
-{let i=0;for(const z of[4.5,8.3,12.0])for(const x of[-13,-11.25,-9.5,-7.75,-6]){const g=new THREE.Group();g.position.set(x,0,z);g.scale.set(.75,.75,.75);S.add(g);
+{let i=0;for(const z of[4.5,8.3,12.0])for(const x of[-13.9,-11.775,-9.65,-7.525,-5.4]){const g=new THREE.Group();g.position.set(x,0,z);g.scale.set(.75,.75,.75);S.add(g);
   box(1.7,.22,1.1,'#ffffff',0,.11,0,g,bedT);for(const cx of[-.82,.82])for(const cz of[-.52,.52])box(.08,.27,.08,'#8a7058',cx,.135,cz,g);const soil=box(1.55,.06,.95,'#ffffff',0,.24,0,g,soilT);
   const crop=new THREE.Group();crop.position.y=.27;g.add(crop);plots.push({i,x,z,g,soil,crop,c:CROPS[i%CROPS.length],s:0,wet:0,t:0});rects.push({x0:x-.65,x1:x+.65,z0:z-.42,z1:z+.42});i++;}}
 // 물뿌리개 받침 · 수도
@@ -2065,7 +2065,7 @@ const grassU={value:0};
  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));
  const gm=new THREE.MeshLambertMaterial({vertexColors:true});// 양면을 삼각형 두 장으로 → 뒷면도 위를 향한 빛을 받아 까맣게 안 보여요
  gm.onBeforeCompile=s=>{s.uniforms.uT=grassU;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat gx=instanceMatrix[3][0],gz=instanceMatrix[3][2];float wv=sin(uT*1.7+gx*.45+gz*.3)*.6+sin(uT*2.9+gx*1.1-gz*.7)*.25;transformed.x+=wv*.16*position.y*position.y;transformed.z+=wv*.07*position.y*position.y;');};
- const ok=(x,z)=>{if(Math.abs(x)<5.3&&z<HZ+.7)return false;if(x>-13.6&&x<-5.8&&z>3.6&&z<9.2)return false;if(z>12.9)return false;
+ const ok=(x,z)=>{if(Math.abs(x)<5.3&&z<HZ+.7)return false;if(x>-14.6&&x<-5.0&&z>3.6&&z<9.2)return false;if(z>12.9)return false;
   for(const[sx,sz]of STONES)if(Math.hypot(x-sx,z-sz)<.62)return false;for(const[sx,sz,r]of solids)if(Math.hypot(x-sx,z-sz)<r+.12)return false;
   for(const b of rects)if(x>b.x0-.15&&x<b.x1+.15&&z>b.z0-.15&&z<b.z1+.15)return false;
   const n=Math.sin(x*.55+Math.cos(z*.4)*1.7)*Math.sin(z*.6+x*.23);return n>-.35||Math.random()<.25;};
