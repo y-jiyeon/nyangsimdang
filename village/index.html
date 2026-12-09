@@ -2903,16 +2903,20 @@ function skyTick(dt){const zzE=document.getElementById('zz');if(zzE&&zzE.style.d
  try{SFX.loop('rain',rain.k>.2);}catch(e){}
  if(rain.acc>.4){rain.acc=0;applyNow();}}
 applyNow();/* 일반 유저는 자동 하늘(저장값은 건드리지 않음), 관리자만 직접 고르기 */
-const OUT={warmStep,plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
+let GRS=null;function grassTier(on){if(!GRS){GRS=[];S.traverse(o=>{if(o.isInstancedMesh&&o!==petalIM&&o.count>=1000&&((o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3)<=8)GRS.push(o);});}GRS.forEach(o=>o.visible=!on);}
+const OUT={grassTier,warmStep,plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
 setOutfit('path');return OUT;})();
 
-const GOV={ema:16,hi:0,lo:0,lv:0,steps:[1.25,1,.85].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
+const GOV={ema:16,hi:0,lo:0,lv:0,tier:0,steps:[1.25,1,.85].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
 function govern(ms){if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>20){GOV.hi+=ms;GOV.lo=0;}else if(GOV.ema<14){GOV.lo+=ms;GOV.hi=0;}else{GOV.hi=GOV.lo=0;}
  if(GOV.hi>1000&&GOV.lv<GOV.steps.length-1){GOV.lv++;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.hi=0;GOV.ema=18;}
- else if(GOV.lo>5000&&GOV.lv>0){GOV.lv--;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.lo=0;GOV.ema=18;}}
+ else if(GOV.hi>1500&&GOV.tier<2){GOV.tier++;applyTier();GOV.hi=0;GOV.ema=18;}/* 해상도를 더 못 낮추는데도 느리면: 그림자 갱신↓, 촘촘한 잔풀 숨김 */
+ else if(GOV.lo>6000&&GOV.tier>0){GOV.tier--;applyTier();GOV.lo=0;GOV.ema=18;}
+ else if(GOV.lo>5000&&GOV.lv>0&&GOV.tier==0){GOV.lv--;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.lo=0;GOV.ema=18;}}
+let SHN=2;function applyTier(){SHN=GOV.tier>=1?4:2;try{OUT.grassTier(GOV.tier>=2);}catch(e){}}
 renderer.shadowMap.autoUpdate=false;let shF=0;
 let loopErr=0;function loop(now){requestAnimationFrame(loop);try{loopBody(now);}catch(e){if(loopErr++<3)console.error(e);}}
-function loopBody(now){renderer.shadowMap.needsUpdate=((shF++)&1)==0;govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();try{OUT.warmStep&&OUT.warmStep(now);}catch(e){}renderer.render(scene,camera);}}
+function loopBody(now){renderer.shadowMap.needsUpdate=(shF++%SHN)==0;govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();try{OUT.warmStep&&OUT.warmStep(now);}catch(e){}renderer.render(scene,camera);}}
 requestAnimationFrame(loop);
 /* 성능: 아주 작은 소품(컵·과일·장식 등)은 그림자를 만들지 않아요 — 눈에 거의 안 보이고, 그림자 계산이 크게 줄어요 */
 {let n=0;room.updateMatrixWorld(true);const sc=new THREE.Vector3();room.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isSkinnedMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(sc);
