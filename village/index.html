@@ -715,7 +715,7 @@ var NGL=[];
 const $=s=>document.querySelector(s),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),BG='#efe2d6';
@@ -940,7 +940,7 @@ for(let i=0;i<3;i++){const a=i/3*PI*2+.4,l=Cy(.035,.025,.44,'#c69c74',-3.7+Math.
 Cy(.05,.07,.16,'#c7d9ec',-3.45,.56,SZ-.25,null,16);for(let k=0;k<3;k++){Cy(.006,.006,.2,'#6fae6c',-3.45+(k-1)*.03,.7,SZ-.25,null,4);Sp(.04,.035,.04,['#f3b8c4','#f6d58e','#fff'][k],-3.45+(k-1)*.04,.8+(k%2)*.03,SZ-.25);}plat(-3.7,SZ,1.0,1.0,.48);
 Cy(.12,.07,.09,'#fff',-3.55,.52,SZ+.15);B(.32,.05,.22,'#f4a6a0',-3.85,.5,SZ-.15);B(.3,.04,.2,'#9fc4e0',-3.84,.545,SZ-.14);
 Cy(.02,.02,1.6,'#b89b80',-LX+.45,.8,4.35);Cy(.04,.18,.06,'#b89b80',-LX+.45,.03,4.35);const shade=Cy(.18,.3,.34,'#fff3df',-LX+.45,1.72,4.35);
-const lamp=new THREE.PointLight('#ffd9a8',.35,4,2);lamp.position.set(-LX+.45,1.6,4.35);scene.add(lamp);
+/* 성능: 약한 점 불빛 제거 */
 const fr=tex(256,192,(g,w,h)=>{g.fillStyle='#fff8ee';g.fillRect(0,0,w,h);g.fillStyle='#9ccbe9';g.beginPath();g.ellipse(120,96,70,36,0,0,7);g.fill();g.beginPath();g.moveTo(186,96);g.lineTo(228,64);g.lineTo(228,128);g.fill();g.fillStyle='#5d4740';g.beginPath();g.arc(84,90,6,0,7);g.fill();});
 const art=(w,h,z,y,draw)=>{B(.05,h+.08,w+.08,'#c9a57f',-LX+.03,y,z);const t=tex(256,Math.round(256*h/w),(g,W,H)=>{g.fillStyle='#fbf6ec';g.fillRect(0,0,W,H);g.save();g.beginPath();g.rect(22,22,W-44,H-44);g.clip();draw(g,W,H);g.restore();g.strokeStyle='rgba(120,90,70,.18)';g.strokeRect(21,21,W-42,H-42);});
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),RM('#ffffff',t));m.rotation.y=PI/2;m.position.set(-LX+.058,y,z);m.receiveShadow=true;room.add(m);};
@@ -1019,7 +1019,7 @@ const pleatT=tex(256,64,(g,w,h)=>{for(let x=0;x<w;x+=16){const gr=g.createLinear
 for(const x of[-4.9,-2.8]){const z=-RZ+.95,y=hy(2.2);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.22,.26,48,1,true),new THREE.MeshToonMaterial({color:'#ffffff',map:pleatT,gradientMap:grad2,side:THREE.DoubleSide,emissive:'#5a4a3a',emissiveIntensity:.25}));sh.position.set(x,y,z);room.add(sh);
  const t=new THREE.Mesh(new THREE.TorusGeometry(.22,.008,6,30),RM(brass));t.rotation.x=PI/2;t.position.set(x,y-.13,z);room.add(t);
  const b=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),glow('#fff1d6'));b.position.set(x,y-.08,z);room.add(b);Cy(.035,.035,.05,brass,x,y+.15,z,null,12);cord(x,y+.17,RH-.24,z);}
-{const l=new THREE.PointLight('#ffe3bd',.3,4,1.8);l.position.set(-3.85,1.95,-RZ+.95);scene.add(l);}
+
 // 4) 넓은 거실 가운데: 구름 + 파스텔 별 조명
 {const X=4.5,Z=4.2,Y=hy(4.0),cm=new THREE.MeshBasicMaterial({color:'#fffaf4'});
  for(const[dx,dy,dz,r]of[[0,0,0,.55],[.55,-.08,.1,.42],[-.55,-.06,-.05,.45],[.25,.22,-.2,.4],[-.25,.2,.2,.38],[.9,-.15,0,.28],[-.95,-.12,.05,.26]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),cm);m.position.set(X+dx,Y+dy,Z+dz);room.add(m);}
@@ -2900,16 +2900,20 @@ applyNow();/* 일반 유저는 자동 하늘(저장값은 건드리지 않음), 
 const OUT={plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
 setOutfit('path');return OUT;})();
 
-const GOV={ema:16,hi:0,lo:0,lv:0,steps:[1.5,1.25,1].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
-function govern(ms){if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>22){GOV.hi+=ms;GOV.lo=0;}else if(GOV.ema<14){GOV.lo+=ms;GOV.hi=0;}else{GOV.hi=GOV.lo=0;}
- if(GOV.hi>2000&&GOV.lv<GOV.steps.length-1){GOV.lv++;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.hi=0;GOV.ema=18;}
+const GOV={ema:16,hi:0,lo:0,lv:0,steps:[1.25,1,.85].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
+function govern(ms){if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>20){GOV.hi+=ms;GOV.lo=0;}else if(GOV.ema<14){GOV.lo+=ms;GOV.hi=0;}else{GOV.hi=GOV.lo=0;}
+ if(GOV.hi>1000&&GOV.lv<GOV.steps.length-1){GOV.lv++;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.hi=0;GOV.ema=18;}
  else if(GOV.lo>5000&&GOV.lv>0){GOV.lv--;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.lo=0;GOV.ema=18;}}
+renderer.shadowMap.autoUpdate=false;let shF=0;
 let loopErr=0;function loop(now){requestAnimationFrame(loop);try{loopBody(now);}catch(e){if(loopErr++<3)console.error(e);}}
-function loopBody(now){govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();renderer.render(scene,camera);}}
+function loopBody(now){renderer.shadowMap.needsUpdate=((shF++)&1)==0;govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();renderer.render(scene,camera);}}
 requestAnimationFrame(loop);
 /* 성능: 아주 작은 소품(컵·과일·장식 등)은 그림자를 만들지 않아요 — 눈에 거의 안 보이고, 그림자 계산이 크게 줄어요 */
 {let n=0;room.updateMatrixWorld(true);const sc=new THREE.Vector3();room.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isSkinnedMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(sc);
  if(o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z)<.14){o.castShadow=false;n++;}});window.__smallNoShadow=n;}
+/* 성능: 밖(마을)도 작은 풀·꽃·소품은 그림자를 만들지 않아요 */
+{let n=0;const sc=new THREE.Vector3();OUT.scene.updateMatrixWorld(true);OUT.scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isSkinnedMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(sc);
+ const r=o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z);if(r<(o.isInstancedMesh?.5:.22)){o.castShadow=false;n++;}});window.__outNoShadow=n;}
 window.__game={onTap,get walkGo(){return walkGo},inMk,GOV,OUT,scene,camera,renderer,plats,HM,P2,TP,H1,jump,HIDES,enterHide,exitHide,get hide(){return hide},setWall,WALLS,st,startAct,cam,stop:stopAct,get act(){return act},routine:pickRoutine,beginQ,QQ,get AQ(){return AQ},get AR(){return AR},sunQ};
 }
 </script>
