@@ -715,7 +715,7 @@ var NGL=[];
 const $=s=>document.querySelector(s),PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const stage=$('#stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=matchMedia('(pointer:coarse)').matches?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),BG='#efe2d6';
@@ -2907,8 +2907,8 @@ let GRS=null;function grassTier(on){if(!GRS){GRS=[];S.traverse(o=>{if(o.isInstan
 const OUT={grassTier,warmStep,plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
 setOutfit('path');return OUT;})();
 
-const GOV={ema:16,hi:0,lo:0,lv:0,tier:0,steps:[1.25,1,.85].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
-function govern(ms){if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>20){GOV.hi+=ms;GOV.lo=0;}else if(GOV.ema<14){GOV.lo+=ms;GOV.hi=0;}else{GOV.hi=GOV.lo=0;}
+const GOV={ema:16,hi:0,lo:0,lv:0,tier:0,steps:[1.5].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
+function govern(ms){return;/* 해상도·자동 절전은 끔(해상도 낮추기 금지) */if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>20){GOV.hi+=ms;GOV.lo=0;}else if(GOV.ema<14){GOV.lo+=ms;GOV.hi=0;}else{GOV.hi=GOV.lo=0;}
  if(GOV.hi>1000&&GOV.lv<GOV.steps.length-1){GOV.lv++;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.hi=0;GOV.ema=18;}
  else if(GOV.hi>1500&&GOV.tier<2){GOV.tier++;applyTier();GOV.hi=0;GOV.ema=18;}/* 해상도를 더 못 낮추는데도 느리면: 그림자 갱신↓, 촘촘한 잔풀 숨김 */
  else if(GOV.lo>6000&&GOV.tier>0){GOV.tier--;applyTier();GOV.lo=0;GOV.ema=18;}
