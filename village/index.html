@@ -1412,7 +1412,8 @@ const cam={yaw:.5,pitch:.28,dist:6,tx:-1.6,ty:.5,tz:1.4};
 const keys={},joy={x:0,y:0};
 let clock=0;
 function toast(msg){const q=toast.q||(toast.q=[]);if(toast.cur===msg||q.includes(msg))return;const now=performance.now();if(toast.cur&&now-toast.t0<1300){if(q.length<3)q.push(msg);clearTimeout(toast.h);toast.h=setTimeout(toastNext,1300-(now-toast.t0));return;}toastShow(msg);}
-function toastShow(msg){const t=$('#toast');t.textContent=msg;t.classList.toggle('fishA',msg.indexOf('고등어 아저씨가 물고기를 낚았어요')>=0);t.classList.add('on');toast.cur=msg;toast.t0=performance.now();clearTimeout(toast.h);toast.h=setTimeout(toastNext,Math.max(2200,msg.length*110));}
+function fitLine(el){try{el.style.fontSize='';const ph=matchMedia('(orientation:landscape) and (max-height:520px)').matches;const max=innerWidth-(ph?300:24);const w=el.scrollWidth;if(w>max){const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(10,fs*max/w)+'px';}}catch(e){}}
+function toastShow(msg){const t=$('#toast');t.textContent=msg;fitLine(t);t.classList.toggle('fishA',msg.indexOf('고등어 아저씨가 물고기를 낚았어요')>=0);t.classList.add('on');toast.cur=msg;toast.t0=performance.now();clearTimeout(toast.h);toast.h=setTimeout(toastNext,Math.max(2200,msg.length*110));}
 function toastNext(){const q=toast.q||[];if(q.length){toastShow(q.shift());return;}$('#toast').classList.remove('on');toast.cur=null;}
 /* ---- 랙돌이 알아서 하는 행동: 여러 동작을 이어서(AQ), 어딘가로 걸어가서(AR) 해요 ---- */
 let AQ=null,AR=null,napCool=0;const said={};
@@ -2522,7 +2523,7 @@ function warmStep(now){if(warmed||!window.__warmOn||OUT.on||hide)return;if(now-w
  vis.forEach(o=>o.visible=true);}
 let warmed=false;function warmOut(){if(warmed)return;warmed=true;try{const fl=[];S.traverse(o=>{if(o.frustumCulled){fl.push(o);o.frustumCulled=false;}});renderer.render(S,ocam);fl.forEach(o=>o.frustumCulled=true);}catch(e){}}
 function enter(){trans(()=>{Object.assign(trip,{harvest:0,fish:0,best:0,shells:0});while(pailFish.length)myPail.remove(pailFish.pop());myPail.visible=false;OUT.saved={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist};cam.yaw=PI;cam.pitch=.2;OUT.on=true;p.x=0;p.z=2.4;p.y=0;p.yaw=0;p.speed=0;p.act=null;p.sit=false;oc.yaw=PI;oc.cd=2.6;outfit='';setOutfit('path');zone='path';
- document.body.classList.add('outside');$('#hideBtn').textContent='하기';$('#panel').hidden=true;ambSync(true);hud();toast('밖으로 나왔어요! 텃밭은 오른쪽, 바닷가는 앞쪽이에요 🌿');if(!save.tipOut){save.tipOut=1;persist();setTimeout(()=>OUT.on&&toast('👆 가고 싶은 땅을 톡 누르면 그곳까지 걸어가요'),4200);setTimeout(()=>{if(!OUT.on)return;toast('📍 오른쪽 위 버튼으로 텃밭·바닷가·부두에 바로 갈 수 있어요');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},9000);}warmOut();});}
+ document.body.classList.add('outside');$('#hideBtn').textContent='';$('#panel').hidden=true;ambSync(true);hud();toast('밖으로 나왔어요! 텃밭은 오른쪽, 바닷가는 앞쪽이에요 🌿');if(!save.tipOut){save.tipOut=1;persist();setTimeout(()=>OUT.on&&toast('👆 가고 싶은 땅을 톡 누르면 그곳까지 걸어가요'),4200);setTimeout(()=>{if(!OUT.on)return;toast('📍 오른쪽 위 버튼으로 텃밭·바닷가·부두에 바로 갈 수 있어요');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},9000);}warmOut();});}
 function exit(){try{SFX.loop('rain',false);}catch(e){}try{prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');$('#titleChip b').textContent='냥심당 마을';}catch(e){}if(F.on)stopFish();trans(()=>{OUT.on=false;$('#info').hidden=true;try{$('#titleChip b').textContent='냥심당 마을';prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');}catch(e){}if(OUT.saved)Object.assign(cam,OUT.saved);document.body.classList.remove('outside');window.__backInside&&__backInside();if(trip.harvest+trip.fish+trip.shells){const c=fCard;c.querySelector('.em').textContent='🏡';c.querySelector('h3').textContent='오늘의 나들이';c.querySelector('.sz').textContent=[trip.harvest?'🧺 수확 '+trip.harvest+'개':'',trip.fish?'🐟 물고기 '+trip.fish+'마리'+(trip.best?' (최고 '+trip.best+'cm)':''):'',trip.shells?'🐚 조개 '+trip.shells+'개':''].filter(Boolean).join(' · ');c.querySelector('.nw').textContent='';c.querySelector('.say').textContent='랙돌이 뿌듯한 얼굴로 집에 돌아왔어요';c.querySelector('.go').textContent='좋아요';c.querySelector('.sub').hidden=true;c.hidden=false;}SFX.amb(['bgm','birds','wind']);});}
 const prompt=$('#prompt'),pText=$('#prompt span'),pBtn=$('#prompt button');let curN=null;
 pBtn.addEventListener('click',()=>{if(OUT.on)doAct(curN);});
@@ -2593,7 +2594,7 @@ const myPail=new THREE.Group();myPail.position.set(SPOT.x-.62,PY,SPOT.z+.25);myP
 outline(cyl(.22,.17,.34,'#f6d58e',0,.17,0,myPail),1.04);cyl(.2,.2,.02,'#7cc6df',0,.3,0,myPail);add(new THREE.TorusGeometry(.2,.012,6,24,PI),TM('#c9a46a'),myPail,[0,.34,0]);
 const pailFish=[],flyFish=[];
 function pailAdd(c){const m=add(new THREE.ConeGeometry(.035,.1,4),TM(c),myPail,[(Math.random()-.5)*.22,.36,(Math.random()-.5)*.22],null,[Math.random()*.6-.3,Math.random()*6,0]);pailFish.push(m);if(pailFish.length>8)myPail.remove(pailFish.shift());}
-function hint(t,cls=''){fHint.textContent=t;fHint.className=cls;}
+function hint(t,cls=''){fHint.textContent=t;fHint.className=cls;fitLine(fHint);}
 function fset(s){F.st=s;F.t=0;fBtn.classList.remove('hot');fPow.classList.toggle('on',s=='charge');fTen.classList.toggle('on',s=='reel');bang.visible=false;
  if(s=='ready'){fBtn.textContent='꾹 눌러\n던지기';hint('버튼을 꾹 눌렀다가 떼면 던져요 🎣');fbob.visible=false;myLine.visible=true;shadowF.material.opacity=0;}
  if(s=='charge'){fBtn.textContent='떼면\n던지기!';hint('힘을 모으는 중… 멀리 던질수록 대물이 와요');}
@@ -2784,7 +2785,7 @@ function update(dt){clock+=dt;
  animCat(dt,run);
  hudT-=dt;if(hudT<0){hudT=.4;hud();}
  // 프롬프트
- curN=OUT.on&&!p.act&&!F.on?nearest():null;{const hb=$('#hideBtn'),L={plant:'🌱\n심기',water:'💧\n물주기',harvest:'🧺\n수확',shell:'🐚\n줍기',fish:'🎣\n낚시',home:'🏠\n집으로',wait:'🌱\n기다려요',weed:'🌿\n뽑기'},t=curN?L[curN.k]||'하기':'하기';if(hb.textContent!==t){hb.textContent=t;hb.style.whiteSpace='pre-line';}hb.classList.toggle('ready',!!curN&&curN.k!='wait');hb.classList.toggle('idle',OUT.on&&!curN);}b2.hidden=!(curN&&curN.l2);if(curN&&curN.l2)b2.textContent=curN.l2;if(curN&&(curN.k=='water'||curN.k=='harvest'||curN.k=='wait'||curN.k=='plant'||curN.k=='weed'))prompt.hidden=true;else if(curN){prompt.hidden=false;pText.textContent=curN.q;pBtn.textContent=curN.l;pBtn.hidden=curN.k=='shell';prompt.classList.toggle('mini',curN.k=='shell');}else prompt.hidden=true;{const hb2=$('#hideBtn');hb2.classList.toggle('glowY',!!curN&&curN.k=='shell');}
+ curN=OUT.on&&!p.act&&!F.on?nearest():null;{const hb=$('#hideBtn'),L={plant:'🌱\n심기',water:'💧\n물주기',harvest:'🧺\n수확',shell:'🐚\n줍기',fish:'🎣\n낚시',home:'🏠\n집으로',wait:'🌱\n기다려요',weed:'🌿\n뽑기'},t=curN?L[curN.k]||'하기':'';if(hb.textContent!==t){hb.textContent=t;hb.style.whiteSpace='pre-line';}hb.classList.toggle('ready',!!curN&&curN.k!='wait');hb.classList.toggle('idle',OUT.on&&!curN);}b2.hidden=!(curN&&curN.l2);if(curN&&curN.l2)b2.textContent=curN.l2;if(curN&&(curN.k=='water'||curN.k=='harvest'||curN.k=='wait'||curN.k=='plant'||curN.k=='weed'))prompt.hidden=true;else if(curN){prompt.hidden=false;if(pText.textContent!==curN.q){pText.textContent=curN.q;fitLine(prompt);}pBtn.textContent=curN.l;pBtn.hidden=curN.k=='shell';prompt.classList.toggle('mini',curN.k=='shell');}else prompt.hidden=true;{const hb2=$('#hideBtn');hb2.classList.toggle('glowY',!!curN&&curN.k=='shell');}
  // 카메라: 어깨 너머 — 낮고 멀리 바라보기
  if(ptrs.size)oc.dragT=clock;const back=!F.on&&Math.abs(angDiff(p.yaw+PI,cam.yaw))>2.1;
  if(!ptrs.size&&clock-(oc.dragT||-9)>1.5&&!back&&(p.speed>.3||F.on)){cam.yaw=angLerp(cam.yaw,(F.on?0:p.yaw)+PI,1-Math.exp(-dt*(F.on?3:1.2)));}
@@ -2953,6 +2954,8 @@ body #panel{zoom:.74 !important;bottom:calc(max(6px,env(safe-area-inset-bottom))
 html body #toast, html body #toast.fishA, html body #fHint, html body #fHint.warn, html body #fHint.go, html body #prompt, html body #prompt.mini{background:none !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;color:#35201a !important;-webkit-text-stroke:.25px #35201a;text-shadow:0 0 2px rgba(255,248,240,.55) !important}
 html body #prompt span{color:#35201a !important}
 html body #toast::before{filter:none}
+html body #toast, html body #fHint{white-space:nowrap !important;max-width:none !important}
+html body #prompt{flex-wrap:nowrap !important;max-width:none !important}html body #prompt span{white-space:nowrap !important}
 html body.outside.nightUI #toast, html body.outside.nightUI #fHint, html body.outside.nightUI #fHint.warn, html body.outside.nightUI #fHint.go, html body.outside.nightUI #prompt, html body.outside.nightUI #prompt span{color:#fffaf0 !important;-webkit-text-stroke:0;text-shadow:0 0 2px #2b1f3a,0 0 4px #2b1f3a,0 1px 3px rgba(20,10,40,.95) !important}
 html body.outside.nightUI #toast::before{filter:drop-shadow(0 0 3px #2b1f3a)}
 html body.outside.nightUI #prompt button{color:#fffaf0 !important;-webkit-text-stroke:0;text-shadow:0 0 2px #2b1f3a,0 0 4px #2b1f3a,0 1px 3px rgba(20,10,40,.95) !important}
