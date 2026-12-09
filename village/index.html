@@ -1623,7 +1623,7 @@ $('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('#jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 {const mb=$('#musBtn'),fb=$('#fxBtn');const ui=()=>{mb.classList.toggle('off',!SFX.pref.music);fb.classList.toggle('off',!SFX.pref.fx);mb.setAttribute('aria-pressed',SFX.pref.music);fb.setAttribute('aria-pressed',SFX.pref.fx);};ui();
  mb.onclick=()=>{SFX.set('music',!SFX.pref.music);ui();toast(SFX.pref.music?'배경음악 켜짐':'배경음악 꺼짐');};fb.onclick=()=>{SFX.set('fx',!SFX.pref.fx);ui();toast(SFX.pref.fx?'효과음 켜짐':'효과음 꺼짐');};}
-$('#startBtn').addEventListener('click',()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}SFX.start();$('#intro').hidden=true;toast('랙돌이 기지개를 켜요');startAct('stretch');let tipSeen=0;try{tipSeen=localStorage.nyangTipIn;localStorage.nyangTipIn=1;}catch(e){}if(!tipSeen){setTimeout(()=>{if(!OUT.on)toast('👆 바닥을 톡 누르면 그곳까지 걸어가요 · 고양이를 문지르면 좋아해요 💕');},6500);setTimeout(()=>{if(OUT.on)return;toast('📍 오른쪽 위 버튼을 누르면 바깥 마을로 나가요 🌿');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},16000);}});
+$('#startBtn').addEventListener('click',()=>{setTimeout(()=>{window.__warmOn=true;},3500);try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}SFX.start();$('#intro').hidden=true;toast('랙돌이 기지개를 켜요');startAct('stretch');let tipSeen=0;try{tipSeen=localStorage.nyangTipIn;localStorage.nyangTipIn=1;}catch(e){}if(!tipSeen){setTimeout(()=>{if(!OUT.on)toast('👆 바닥을 톡 누르면 그곳까지 걸어가요 · 고양이를 문지르면 좋아해요 💕');},6500);setTimeout(()=>{if(OUT.on)return;toast('📍 오른쪽 위 버튼을 누르면 바깥 마을로 나가요 🌿');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},16000);}});
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code=='Space'){e.preventDefault();jump();}
   if(e.code=='KeyE'&&OUT.on)OUT.act();const n=parseInt(e.key);if(!OUT.on&&n>=1&&n<=ACTS.length&&$('#intro').hidden)startAct(ACTS[n-1]);});
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -2514,6 +2514,12 @@ function tapGo(sx,sy){if(F.on||p.act)return;
 goalRC.setFromCamera(new THREE.Vector2(sx/innerWidth*2-1,-(sy/innerHeight)*2+1),ocam);if(goalRC.intersectObject(P,true).length){goal=null;SFX.play('meow');toast('냐앙~ 🐾');return;}if(!goalRC.ray.intersectPlane(goalPl,goalV))return;
  let gx=goalV.x,gz=goalV.z;if(Math.hypot(gx-p.x,gz-p.z)>32)return;const onP=Math.abs(gx-PX)<PW&&gz>PZ0-1.2;if(!onP)gz=Math.min(gz,shoreZ-.3);gx=clamp(gx,-24,24);
  goal={x:gx,z:gz,d0:9e9};goalStuck=0;p.chain=null;goalMk.position.set(gx,.03,gz);goalMk.material.opacity=.9;goalMk.scale.setScalar(1.4);}
+/* 성능: 밖 장면을 집 안에 있는 동안 조금씩 미리 준비해요(화면에 안 보임) — 처음 나갈 때 멈춤 방지 */
+let warmQ=null,warmT=0;function warmPlan(){const seen=new Set(),q=[];S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isMesh&&!o.isPoints&&!o.isLine)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m)return;const k=[m.type,!!m.map,!!m.alphaMap,!!m.vertexColors,!!o.isInstancedMesh,!!o.isSkinnedMesh,!!m.gradientMap,!!m.transparent,m.side,!!m.flatShading,!!o.castShadow,!!o.receiveShadow,!!m.fog].join('|');if(seen.has(k))return;seen.add(k);q.push(o);});warmQ=q;}
+function warmStep(now){if(warmed||!window.__warmOn||OUT.on||hide)return;if(now-warmT<260)return;warmT=now;if(!warmQ)warmPlan();if(!warmQ.length){warmOut();return;}
+ const chunk=warmQ.splice(0,4),vis=[];try{const keep=new Set();chunk.forEach(o=>{let q=o;while(q){keep.add(q);q=q.parent;}});S.traverse(o=>{if(!keep.has(o)&&o.visible&&(o.isMesh||o.isPoints||o.isLine||o.isGroup||o.isObject3D)&&!o.isScene){if(o.isLight)return;vis.push(o);o.visible=false;}});
+  const fc=chunk.map(o=>o.frustumCulled);chunk.forEach(o=>o.frustumCulled=false);const ps=renderer.shadowMap.needsUpdate;renderer.shadowMap.needsUpdate=true;renderer.render(S,ocam);chunk.forEach((o,i)=>o.frustumCulled=fc[i]);}catch(e){}
+ vis.forEach(o=>o.visible=true);}
 let warmed=false;function warmOut(){if(warmed)return;warmed=true;try{const fl=[];S.traverse(o=>{if(o.frustumCulled){fl.push(o);o.frustumCulled=false;}});renderer.render(S,ocam);fl.forEach(o=>o.frustumCulled=true);}catch(e){}}
 function enter(){trans(()=>{Object.assign(trip,{harvest:0,fish:0,best:0,shells:0});while(pailFish.length)myPail.remove(pailFish.pop());myPail.visible=false;OUT.saved={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist};cam.yaw=PI;cam.pitch=.2;OUT.on=true;p.x=0;p.z=2.4;p.y=0;p.yaw=0;p.speed=0;p.act=null;p.sit=false;oc.yaw=PI;oc.cd=2.6;outfit='';setOutfit('path');zone='path';
  document.body.classList.add('outside');$('#hideBtn').textContent='하기';$('#panel').hidden=true;ambSync(true);hud();toast('밖으로 나왔어요! 텃밭은 오른쪽, 바닷가는 앞쪽이에요 🌿');if(!save.tipOut){save.tipOut=1;persist();setTimeout(()=>OUT.on&&toast('👆 가고 싶은 땅을 톡 누르면 그곳까지 걸어가요'),4200);setTimeout(()=>{if(!OUT.on)return;toast('📍 오른쪽 위 버튼으로 텃밭·바닷가·부두에 바로 갈 수 있어요');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},9000);}warmOut();});}
@@ -2897,7 +2903,7 @@ function skyTick(dt){const zzE=document.getElementById('zz');if(zzE&&zzE.style.d
  try{SFX.loop('rain',rain.k>.2);}catch(e){}
  if(rain.acc>.4){rain.acc=0;applyNow();}}
 applyNow();/* 일반 유저는 자동 하늘(저장값은 건드리지 않음), 관리자만 직접 고르기 */
-const OUT={plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
+const OUT={warmStep,plots,get chain(){return p.chain},get pact(){return p.act},on:false,scene:S,cam:ocam,update,enter,exit,tapGo,warp,setSky,setHour:h=>{HOUR_OV=h;applyNow();},rainNow:()=>{rain.on=true;rain.id++;rain.until=clock+300;},jumpReq:false,F,startFish,stopFish,landFish,fishModel,FISH,act(){if(curN)doAct(curN);else toast('🐾 텃밭 상자·조개·부두 가까이 가면 누를 수 있어요');},get zone(){return zone},p};
 setOutfit('path');return OUT;})();
 
 const GOV={ema:16,hi:0,lo:0,lv:0,steps:[1.25,1,.85].map(v=>Math.min(devicePixelRatio,v)).filter((v,i,a)=>a.indexOf(v)==i)};
@@ -2906,7 +2912,7 @@ function govern(ms){if(ms>1000)return;GOV.ema=GOV.ema*.95+ms*.05;if(GOV.ema>20){
  else if(GOV.lo>5000&&GOV.lv>0){GOV.lv--;renderer.setPixelRatio(GOV.steps[GOV.lv]);GOV.lo=0;GOV.ema=18;}}
 renderer.shadowMap.autoUpdate=false;let shF=0;
 let loopErr=0;function loop(now){requestAnimationFrame(loop);try{loopBody(now);}catch(e){if(loopErr++<3)console.error(e);}}
-function loopBody(now){renderer.shadowMap.needsUpdate=((shF++)&1)==0;govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();renderer.render(scene,camera);}}
+function loopBody(now){renderer.shadowMap.needsUpdate=((shF++)&1)==0;govern(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(OUT.on){OUT.update(dt);renderer.render(OUT.scene,OUT.cam);}else{update(dt);doorCheck();try{OUT.warmStep&&OUT.warmStep(now);}catch(e){}renderer.render(scene,camera);}}
 requestAnimationFrame(loop);
 /* 성능: 아주 작은 소품(컵·과일·장식 등)은 그림자를 만들지 않아요 — 눈에 거의 안 보이고, 그림자 계산이 크게 줄어요 */
 {let n=0;room.updateMatrixWorld(true);const sc=new THREE.Vector3();room.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isSkinnedMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(sc);
