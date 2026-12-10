@@ -2393,21 +2393,27 @@ function finishAct(){const n=p.target,k=p.act;p.act=null;p.target=null;
   if(nx){const sz=p.z<nx.z?-1:1;goal={x:clamp(p.x,nx.x-.6,nx.x+.6),z:nx.z+sz*.95,d0:9e9};goalStuck=0;p.chain={k,pl:nx};goalMk.position.set(goal.x,.03,goal.z);goalMk.material.opacity=.9;setTimeout(()=>toast(k=='water'?'💧 다음 밭에도 물 주러 가요 (조이스틱을 움직이면 멈춰요)':'🧺 다음 밭도 수확하러 가요'),900);}
   else if(n.pl&&plots.some(q=>q.s>0)&&k=='water')setTimeout(()=>toast('🌱 텃밭 물주기 끝! 냥~'),900);}
  persist();hud();}
-const PRL=new THREE.Color();let SH_FAIL=0;let infoMin=true,infoKey='';$('#info').addEventListener('click',e=>{if(e.target.closest('h4')){infoMin=!infoMin;infoKey='';hud();}});
-function infoHTML(){const nearPier=zone=='beach'&&Math.abs(p.x-PX)<PW+.3&&p.z>PZ0-1.5;
- if(zone=='garden'){const tot=CROPS.reduce((a,c)=>a+(save.inv[c.id]||0),0);
-  return '<h4>🌱 냥냥 텃밭 <small>수확 '+tot+'개 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+plots.map(pl=>{const c=pl.c,s=pl.s;
+const PRL=new THREE.Color();let SH_FAIL=0;let infoMin=true,infoKey='';$('#info').addEventListener('click',e=>{const v=e.target.closest('[data-iv]'),k=e.target.closest('[data-ik]');if(k){infoKind=k.dataset.ik;infoView=2;infoKey='';hud();}else if(v){infoView=+v.dataset.iv;infoKey='';hud();}});
+function listCrop(){{const tot=CROPS.reduce((a,c)=>a+(save.inv[c.id]||0),0);
+  return '<h4>🌱 냥냥 텃밭 <small>수확 '+tot+'개 '+''+'</small></h4><div class="rows">'+plots.map(pl=>{const c=pl.c,s=pl.s;
    const st=s==0?['빈 밭',''] : s>=c.R?['수확 가능!','ok'] : pl.wet?[s==1?'싹 트는 중':'자라는 중','']:['💧 물 필요','need'];
    if(!s)return '<div class="r"><span>🟫</span><span class="q">'+(pl.i+1)+'번 밭</span><span><span class="dots">○○○</span> <span class="st">빈 밭</span></span><span class="c"></span></div>';
    return '<div class="r"><span>'+c.e+'</span><span>'+c.n+'</span><span><span class="dots">'+'●'.repeat(s)+'○'.repeat(c.R-s)+'</span> <span class="st '+st[1]+'">'+st[0]+'</span></span><span class="c">'+(save.inv[c.id]?'×'+save.inv[c.id]:'<span class="q">×0</span>')+'</span></div>';}).join('')
    +'<div style="font-size:14px;margin-top:5px;line-height:1.5;border-top:2px dashed rgba(122,90,85,.25);padding-top:4px">🧺 '+CROPS.map(c=>c.e+(save.inv[c.id]||0)+(save.gold&&save.gold[c.id]?'✨'+save.gold[c.id]:'')).join(' · ')+'</div></div>';}
- if(F.on||nearPier){const got=FISH.filter(f=>save.book[f.id]);
-  return '<h4>🎣 낚시 도감 <small>'+got.length+'/'+FISH.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+FISH.map(f=>{const b=save.book[f.id];
+}
+function listFish(){{const got=FISH.filter(f=>save.book[f.id]);
+  return '<h4>🎣 낚시 도감 <small>'+got.length+'/'+FISH.length+'종 '+''+'</small></h4><div class="rows">'+FISH.map(f=>{const b=save.book[f.id];
    return b?'<div class="r"><span>'+FE(f)+'</span><span>'+f.n+'</span><span class="st">'+(b.best?'최고 '+b.best+'cm':'')+'</span><span class="c">×'+b.n+'</span></div>':'';}).join('')+(got.length<FISH.length?'<div class="q" style="font-size:13px">❔ 아직 못 만난 친구 '+(FISH.length-got.length)+'종</div>':'')+'</div>';}
- if(zone=='beach'){const got=SHELLS.filter(t=>(save.shellBook||{})[t.n]);
-  return '<h4>🐚 조개 수집 <small>'+got.length+'/'+SHELLS.length+'종 '+(infoMin?'▸':'▾')+'</small></h4><div class="rows">'+SHELLS.map(t=>{const n=(save.shellBook||{})[t.n];return n?'<div class="r sh" data-sh="'+t.n+'"><span>'+(shellPic(t)?'<img class="sp" src="'+shellPic(t)+'" alt="">':(SH_EM[t.n]||'🐚'))+'</span><span>'+t.n+'</span><span class="st"></span><span class="c">×'+n+'</span></div>':'<div class="r"><span>❔</span><span class="q">???</span><span class="st"></span><span class="c"></span></div>';}).join('')+'<div class="ft" style="font-size:13px">'+(shTitle(got.length)?'🏅 <b class="ttl">'+shTitle(got.length)+'</b><span class="nx">'+(shNext(got.length)?' (다음까지 '+shNext(got.length)[0]+'종)':' (모두 모았어요!)')+'</span>':'<span class="q">첫 조개를 찾으면 칭호를 얻어요</span>')+'<br><span class="q">찾은 조개를 누르면 사진이 보여요</span></div></div>';}
- return '';}
-function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoMin!==infoKey){infoKey=h+infoMin;el.innerHTML=h;el.classList.toggle('min',infoMin);el.classList.toggle('sea',h.indexOf('낚시 도감')>=0||h.indexOf('조개 수집')>=0);el.classList.toggle('shl',h.indexOf('조개 수집')>=0);}
+}
+function listShell(){{const got=SHELLS.filter(t=>(save.shellBook||{})[t.n]);
+  return '<h4>🐚 조개 수집 <small>'+got.length+'/'+SHELLS.length+'종 '+''+'</small></h4><div class="rows">'+SHELLS.map(t=>{const n=(save.shellBook||{})[t.n];return n?'<div class="r sh" data-sh="'+t.n+'"><span>'+(shellPic(t)?'<img class="sp" src="'+shellPic(t)+'" alt="">':(SH_EM[t.n]||'🐚'))+'</span><span>'+t.n+'</span><span class="st"></span><span class="c">×'+n+'</span></div>':'<div class="r"><span>❔</span><span class="q">???</span><span class="st"></span><span class="c"></span></div>';}).join('')+'<div class="ft" style="font-size:13px">'+(shTitle(got.length)?'🏅 <b class="ttl">'+shTitle(got.length)+'</b><span class="nx">'+(shNext(got.length)?' (다음까지 '+shNext(got.length)[0]+'종)':' (모두 모았어요!)')+'</span>':'<span class="q">첫 조개를 찾으면 칭호를 얻어요</span>')+'<br><span class="q">찾은 조개를 누르면 사진이 보여요</span></div></div>';}
+}
+let infoView=0,infoKind='';
+function infoHTML(){if(F.on)infoView=0;
+ if(infoView==0)return '<div class="itab" data-iv="1">📖 도감</div>';
+ if(infoView==1)return '<div class="imenu"><span data-ik="fish">🐟</span><span data-ik="shell">🐚</span><span data-ik="crop">🥕</span></div><div class="iback" data-iv="0">←</div>';
+ return (infoKind=='fish'?listFish():infoKind=='shell'?listShell():listCrop())+'<div class="iback" data-iv="1">←</div>';}
+function hud(){const h=OUT.on?infoHTML():'',el=$('#info');if(h+infoView+infoKind!==infoKey){infoKey=h+infoView+infoKind;el.innerHTML=h;el.className='iv'+infoView;}
  {const tb=$('#titleChip b'),want='냥심당 마을'+(OUT.on?' ('+(F.on?'부두':{path:'산책길',garden:'텃밭',beach:'바닷가'}[zone])+')':'');if(tb.textContent!==want)tb.textContent=want;}el.hidden=!h;
  const inv=CROPS.filter(c=>save.inv[c.id]).map(c=>c.e+save.inv[c.id]).join(' ');$('#stateChip').textContent=(F.on?'낚시 중 · 🐟 '+(save.fishMe||0)+'마리':{path:'산책 중',garden:'냥냥 텃밭',beach:'바닷가'}[zone])+' · 🐚 조개 '+(save.shells||0)+'개'+(inv?' · '+inv:'');}
 
@@ -2902,6 +2908,17 @@ html body #prompt{flex-wrap:nowrap !important;max-width:none !important}html bod
 html body.outside.nightUI #toast, html body.outside.nightUI #fHint, html body.outside.nightUI #fHint.warn, html body.outside.nightUI #fHint.go, html body.outside.nightUI #prompt, html body.outside.nightUI #prompt span{color:#fffaf0 !important;-webkit-text-stroke:0;text-shadow:0 0 2px #2b1f3a,0 0 4px #2b1f3a,0 1px 3px rgba(20,10,40,.95) !important}
 html body.outside.nightUI #toast::before{filter:drop-shadow(0 0 3px #2b1f3a)}
 html body.outside.nightUI #prompt button{color:#fffaf0 !important;-webkit-text-stroke:0;text-shadow:0 0 2px #2b1f3a,0 0 4px #2b1f3a,0 1px 3px rgba(20,10,40,.95) !important}
+</style>
+<style id="infoClean">
+/* 도감: 배경·테두리 없이 글자만. 평소 '📖 도감' → 이모지 3개 → 목록. 화살표(←)만 더 진하게 */
+html body #info{background:none !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:0 !important;min-width:0 !important;max-width:300px;color:#35201a !important;-webkit-text-stroke:.25px #35201a;text-shadow:0 0 4px rgba(255,248,230,.9),0 0 8px rgba(255,248,230,.7) !important}
+html body #info *{color:#35201a !important}
+html body #info .itab{font-size:17px;padding:6px 10px 6px 0;cursor:pointer}
+html body #info .imenu{display:flex;gap:6px;font-size:28px;line-height:1.1}html body #info .imenu span{cursor:pointer;padding:2px 6px 2px 0}
+html body #info .iback{font-size:28px;line-height:1;font-weight:900;opacity:1;cursor:pointer;padding:4px 14px 4px 0;-webkit-text-stroke:.8px #35201a;text-shadow:0 0 3px #fff8e6,0 0 6px #fff8e6,0 0 10px rgba(255,248,230,.9) !important}
+html body #info.iv2 .rows{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html body.outside.nightUI #info, html body.outside.nightUI #info *{color:#fffaf0 !important;-webkit-text-stroke:0;text-shadow:0 0 2px #2b1f3a,0 0 4px #2b1f3a,0 1px 3px rgba(20,10,40,.95) !important}
+html body.outside.nightUI #info .iback{-webkit-text-stroke:.8px #fffaf0;font-weight:900}
 </style>
 <style id="uiScale">
 html{--us:1}
