@@ -2721,17 +2721,18 @@ function potChipUpdate(){const c=$('#potChip');if(!c)return;const on=OUT.on&&!F.
 const potEl=$('#potCard'),potIn=potEl.querySelector('.in');let potRing=null;
 function plotSave(pl){if(pl.wet)return Math.max(0,pl.c.gap*60000-(NOW()-pl.t));return pl.c.gap*60000;}
 function fmtMin(ms){const m=Math.round(ms/6000)/10;return m>=1?(Math.round(m*10)/10)+'분':Math.max(1,Math.round(ms/1000))+'초';}
+const potCost=q=>orch.includes(q)?(q.s==q.c.R-1?3:2):1;
 const needTxt=q=>(orch.includes(q)&&q.s==q.c.R-1)?'🐝 꽃가루가 필요해요':'💧 물이 필요해요';
 function openPot(){const grow=plots.filter(q=>q.s>0&&q.s<q.c.R).concat(orch.filter(o=>o.c&&o.s>0&&o.s<o.c.R));let best=null,bv=-1;for(const q of grow){const v=plotSave(q);if(v>bv){bv=v;best=q;}}
  potIn.innerHTML='<h3>🧪 빨리자라는 약물포션</h3><div class="cnt">🧪 포션 '+save.pt+'개 · 🌿 잡초 '+save.wc+'개</div><button class="ex"'+(save.wc<10?' disabled':'')+'>🌿 10개 → 🧪 1개 바꾸기</button>'
   +'<div class="rows">'
-  +(grow.length?grow.map(q=>'<button data-'+(orch.includes(q)?'o':'i')+'="'+q.i+'"'+(save.pt<1?' disabled':'')+(q===best?' class="best"':'')+'><b>'+q.c.e+'</b><span>'+q.c.n+' <small>'+(q.s)+'/'+q.c.R+'단계 · '+(q.wet?'다음 단계까지 약 '+fmtMin(plotSave(q)):needTxt(q))+'</small></span>'+(q===best?'<span style="flex:none">✨추천</span>':'')+'</button>').join(''):'<div class="sub2">지금 키우는 작물이 없어요 🌱</div>')
+  +(grow.length?grow.map(q=>'<button data-'+(orch.includes(q)?'o':'i')+'="'+q.i+'"'+(save.pt<potCost(q)?' disabled':'')+(q===best?' class="best"':'')+'><b>'+q.c.e+'</b><span>'+q.c.n+' <small>'+(q.s)+'/'+q.c.R+'단계 · '+(q.wet?'다음 단계까지 약 '+fmtMin(plotSave(q)):needTxt(q))+'</small></span>'+(q===best?'<span style="flex:none">✨추천</span>':'')+(orch.includes(q)?'<span style="flex:none;font-size:15px;opacity:.85">🧪'+potCost(q)+'</span>':'')+'</button>').join(''):'<div class="sub2">지금 키우는 작물이 없어요 🌱</div>')
   +'</div><button class="sub">닫기</button>';
  if(potRing){potRing.visible=false;}
  if(best&&save.pt>0){if(!potRing){potRing=new THREE.Mesh(new THREE.RingGeometry(.55,.75,40),new THREE.MeshBasicMaterial({color:'#ffe86b',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));potRing.rotation.x=-PI/2;S.add(potRing);}potRing.position.set(best.x,.34,best.z);potRing.scale.set(1.45,1,.9);potRing.visible=true;}
  potEl.hidden=false;}
 function closePot(){potEl.hidden=true;if(potRing)potRing.visible=false;}
-function usePotionO(o){if(save.pt<1||!o.c||!(o.s>0&&o.s<o.c.R))return;save.pt--;o.s++;o.wet=0;o.t=NOW();orchBuild(o);orchIcons();persist();SFX.play('pick');toast(o.s>=o.c.R?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 단숨에 열매가 열렸어요!':o.s==o.c.R-1?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 꽃을 활짝 피웠어요!':'🧪 '+o.c.e+' '+o.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
+function usePotionO(o){if(!o.c||!(o.s>0&&o.s<o.c.R)||save.pt<potCost(o))return;save.pt-=potCost(o);o.s++;o.wet=0;o.t=NOW();orchBuild(o);orchIcons();persist();SFX.play('pick');toast(o.s>=o.c.R?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 단숨에 열매가 열렸어요!':o.s==o.c.R-1?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 꽃을 활짝 피웠어요!':'🧪 '+o.c.e+' '+o.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
 function usePotion(pl){if(save.pt<1||!(pl.s>0&&pl.s<pl.c.R))return;save.pt--;pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);plotIcons();persist();SFX.play('pick');
  toast(isRipe(pl)?'🧪 '+pl.c.e+' '+J(pl.c.n,'이','가')+' 단숨에 다 자랐어요!':'🧪 '+pl.c.e+' '+pl.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
 potIn.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('sub')){closePot();return;}
