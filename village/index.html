@@ -2678,11 +2678,11 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
   else chk(d+.5,{k:'wait',pl,l:'기다리기',q:J(pl.c.n,'이','가')+' 쑥쑥 자라는 중… 🌱'});}}
  for(const s of shells)if(s.visible){const d=Math.hypot(p.x-s.position.x,p.z-s.position.z);if(d<.7)chk(d-.2,{k:'shell',s,l:'찾기',q:'✨ 반짝이는 모래'});}
  for(const w of weeds)if(weedReady(w)){const d=Math.hypot(p.x-w.x,p.z-w.z);if(d<1.1)chk(d-.3,{k:'weed',w,l:'뽑기',q:'🌿 잡초예요! 뽑아볼까요?'});}
- {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
+ {const d=Math.hypot(p.x-(PX-.2),p.z-(PZ1-.6));if(d<1.8&&((save.cjuice||0)+(save.cchip||0))>0)chk(d-.6,{k:'cgift',l:'선물하기 🎁',q:'고등어 아저씨: "오~ 그거 나 줄 건가?"',k2:'fish',l2:'낚시하기 🎣'});if(d<1.8)chk(d,{k:'fish',l:'낚시하기 🎣',q:p.sit?'아저씨 옆에서 구경 중… 나도 해볼까?':'고등어 아저씨: "같이 낚시할래?"',k2:'watch',l2:p.sit?'일어나기':'앉아서 구경'});}
  for(const m of MATS){const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<1.3){const on=p.sit&&p.mat===m;
   chk(on?-1:d-.3,on?(p.lie?{k:'matsit',m,l:'일어나 앉기',q:'🏖️ 돗자리에 누워 쉬는 중… 스르르',k2:'matup',l2:'일어나기'}:{k:'matlie',m,l:'눕기',q:'🏖️ 돗자리에 앉아 바다 구경 중',k2:'matup',l2:'일어나기'}):{k:'matsit',m,l:'앉기',q:'🏖️ 돗자리에서 쉬어갈까요?',k2:'matlie',l2:'눕기'});}}
  orchNear(chk);
- {const d=Math.hypot(p.x-HUT.x,p.z-(HUT.z+2.3));if(d<1.7){const op=shopOpen();chk(d,{k:'cshop',l:op?'가게 구경하기':'가게 앞',q:op?'🥥 코코 사장님: "어서 오세요~ 코코넛 있어요?"':'🌙 코코넛 가게는 쉬고 있어요… 아침에 다시 와요'});}}
+ {const d=Math.hypot(p.x-HUT.x,p.z-(HUT.z+2.3));if(d<1.7){const op=shopOpen();chk(d,{k:'cshop',l:op?'가게 구경하기':'가게 앞',q:op?'🥥 코코 사장님: "'+['어서 오세요~ 코코넛 있어요?','오늘도 와 줬네요~ 반가워요!','코코넛 가게 구경하고 가요~','시원한 주스 있어요~ 🥤'][Math.floor(NOW()/30000)%4]+'"':'🌙 코코넛 가게는 쉬고 있어요… 아침에 다시 와요'});}}
  return bd<1.2?best:null;}
 const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐚','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐚','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
 const SH_DESC={'성게 껍데기':'동글동글 새까만 가시가 뾰족뾰족해요','무지개 조개':'파스텔 무지개가 부채처럼 펼쳐졌어요','무지개 소라':'알록달록 파스텔 소라예요, 소원을 들어줄 것 같아요','오팔 진주':'조개 속에서 은은하게 빛나는 진주예요','흑진주':'깊은 밤바다를 닮은 검은 진주예요','오로라 펄진주':'오로라처럼 일곱 빛깔이 번지는 전설의 진주예요','분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
@@ -2753,7 +2753,7 @@ function doAct(n){if(!n||p.act||!$('#seedCard').hidden)return;const k=n.k;
  if(k=='oplant'&&!n.seed){openOSeed(n);return;}
  if(k=='plant'&&!n.seed){openSeed(n);return;}
  if(k=='home'){exit();return;}
- if(k=='cshop'){openCoco();return;}
+ if(k=='cshop'){openCoco();return;}if(k=='cgift'){openGift();return;}
  if(k=='wait'){toast(n.q);return;}
  if(k=='fish'){startFish();return;}
  if(k=='matsit'||k=='matlie'){const m=n.m,lie=k=='matlie';p.sit=true;p.lie=lie;p.mat=m;p.speed=0;p.act=null;const c=Math.cos(m.yaw),sn=Math.sin(m.yaw),o=lie?.3:.05;p.x=m.x+o*sn;p.z=m.z+o*c;p.y=.04;p.yaw=m.yaw;if(lie)cam.yaw=m.yaw+m.sd*(PI/2+.35);SFX.play('pick');toast(lie?'돗자리에 벌러덩 누웠어요 ☀️':'돗자리에 앉았어요 🏖️');return;}
@@ -2859,27 +2859,40 @@ function openPot(){const grow=plots.filter(q=>q.s>0&&q.s<q.c.R).concat(orch.filt
  potEl.hidden=false;}
 function closePot(){potEl.hidden=true;if(potRing)potRing.visible=false;}
 /* ---------- 코코넛 가게: 주스·칩 만들기 · 코코 사장님께 드리기 ---------- */
-const COJ=2,COC=3,COS=5;
-function openCoco(){const c=save.coco||0,j=save.cjuice||0,ch=save.cchip||0,st=save.cst||0;
- if(!shopOpen()){potIn.innerHTML='<h3>🌙 코코넛 가게</h3><div class="cnt">지금은 영업이 끝났어요</div><div class="sub2" style="margin:0 0 8px">코코 사장님은 쉬고 있어요 💤<br>영업시간: 아침 '+SHOP_OPEN+'시 ~ 저녁 '+(Math.floor(SHOP_CLOSE)-12)+'시 반 (게임 시간)</div><div class="cnt">🥥 코코넛 '+c+'개 · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div><button class="sub">닫기</button>';potEl.hidden=false;return;}
+
+const CSAY={hi:['코코넛으로 맛있는 걸 만들어 드릴게요!','어서 오세요~ 오늘 코코넛 잘 주웠어요?','오늘은 뭘 만들어 볼까요? 😋','야자수 아래 코코넛이 통통해졌대요!','주스든 칩이든 맡겨 주세요~ 🥥','바삭한 칩도 시원한 주스도 맡겨요~'],vip:['우리 단골님 오셨네요~!','단골님~ 오늘도 반가워요! 💛','역시 우리 단골님! 기다렸어요~','오늘도 맛있게 만들어 볼게요! ✨'],dj:['주스 맡아 둘게요~ 금방 만들게요! 🥤','쓱쓱 갈아 놓을게요, 잠시만요~','시원~하게 만들어 둘게요! 기다려요~'],dc:['칩은 바삭하게 구워야 해서 시간이 걸려요 🍘','맡겨 주세요~ 노릇노릇 구울게요!','고소한 칩 곧 만들어 놓을게요~'],get:['다 됐어요~ 따끈따끈해요! 🎁','짠~ 완성이에요! 고등어 아저씨께 갖다줘요','맛있게 나왔어요! 아저씨가 좋아하실 거예요~'],full:['지금은 손이 모자라요~ 조금만 기다려 줘요! 😅'],ex:['도장 다 모았네요! 미끼로 바꿔 드릴게요 🎁','단골님 덕분에 장사 잘돼요~ 🎉'],wait:['아직 만드는 중이에요~ 조금만요!']};
+const FSAY={fj:['캬~ 시원하다! 고맙네 😄','이거 마시면 고기가 잘 잡히겠어!','코코넛 주스라니, 센스 있구먼!'],fc:['바삭바삭~ 낚시 간식으로 딱이네!','이거 맛있구먼! 미끼 챙겨 가게~','허허, 고맙네! 많이 먹겠네~']};
+const COJ=2,COC=3,CQN=3,CDUR={j:10*60000,c:20*60000},CST_EX=5;
+let cocoLine=null;const cPick=a=>a[Math.floor(Math.random()*a.length)];
+const stampBal=()=>save.cstb==null?(save.cst||0):save.cstb;
+const cqList=()=>{save.cq=save.cq||[];return save.cq;};
+const cqReady=()=>cqList().filter(q=>q.t<=NOW());
+function openCoco(){const c=save.coco||0,j=save.cjuice||0,ch=save.cchip||0,st=stampBal();
+ if(!shopOpen()){potIn.innerHTML='<h3>🌙 코코넛 가게</h3><div class="cnt">지금은 영업이 끝났어요</div><div class="sub2" style="margin:0 0 8px">코코 사장님은 쉬고 있어요 💤<br>영업시간: 아침 '+SHOP_OPEN+'시 ~ 저녁 '+(Math.floor(SHOP_CLOSE)-12)+'시 반 (게임 시간)<br>맡겨 둔 건 아침에 받을 수 있어요</div><div class="cnt">🥥 코코넛 '+c+'개 · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div><button class="sub">닫기</button>';potEl.hidden=false;return;}
+ const q=cqList(),rd=cqReady(),now=NOW(),full=q.length>=CQN;
+ const prog=q.filter(x=>x.t>now).map(x=>'<div class="sub2" style="margin:2px 0">'+(x.k=='j'?'🥤 주스':'🍘 칩')+' 만드는 중… '+Math.max(1,Math.ceil((x.t-now)/60000))+'분 남음</div>').join('');
  potIn.innerHTML='<h3>🥥 코코넛 가게</h3><div class="cnt">🥥 코코넛 '+c+'개 · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div>'
-  +'<div class="sub2" style="margin:0 0 6px">코코 사장님: "'+(st>=COS?'우리 단골님 오셨네요~!':'코코넛으로 맛있는 걸 만들어 주세요!')+'"</div>'
+  +'<div class="sub2" style="margin:0 0 6px">코코 사장님: "'+(cocoLine||cPick(st>=CST_EX?CSAY.vip:CSAY.hi))+'"</div>'+prog
   +'<div class="rows">'
-  +'<button data-c="mj"'+(c<COJ?' disabled':'')+'><b>🥤</b><span>코코넛 주스 만들기 <small>🥥 '+COJ+'개로 만들어요</small></span></button>'
-  +'<button data-c="mc"'+(c<COC?' disabled':'')+'><b>🍘</b><span>코코넛칩 만들기 <small>🥥 '+COC+'개로 만들어요</small></span></button>'
-  +'<button data-c="gj"'+(j<1?' disabled':'')+'><b>🎁</b><span>주스 드리기 <small>고급 미끼 +2 · 도장 +1</small></span></button>'
-  +'<button data-c="gc"'+(ch<1?' disabled':'')+'><b>🎁</b><span>칩 드리기 <small>고급 미끼 +3 · 도장 +1</small></span></button>'
-  +'</div><div class="cnt" style="margin-top:8px">🐾 단골 도장 '+(st%COS)+'/'+COS+' <small style="opacity:.7">(5개마다 보너스 미끼 · 총 '+st+'개)</small></div><button class="sub">닫기</button>';
- potEl.hidden=false;}
-function cocoAct(a){const b=save.bait;if(!shopOpen()){openCoco();return;}
- if(a=='mj'&&(save.coco||0)>=COJ){save.coco-=COJ;save.cjuice=(save.cjuice||0)+1;SFX.play('pick');toast('🥤 코코넛 주스를 만들었어요!');}
- else if(a=='mc'&&(save.coco||0)>=COC){save.coco-=COC;save.cchip=(save.cchip||0)+1;SFX.play('pick');toast('🍘 코코넛칩을 만들었어요!');}
- else if((a=='gj'&&(save.cjuice||0)>0)||(a=='gc'&&(save.cchip||0)>0)){const j=a=='gj',n=j?2:3;if(j)save.cjuice--;else save.cchip--;b.p+=n;save.cst=(save.cst||0)+1;SFX.play('catch');
-  let m=(j?'🥤 주스':'🍘 칩')+'를 드렸어요! 고급 미끼 +'+n+' · 도장 +1';
-  if(save.cst%COS==0){b.p+=5;m+=' · 🎉 도장 '+COS+'개! 보너스 미끼 +5';}
-  toast(m);try{baitRender();}catch(e){}}
+  +(rd.length?'<button class="best" data-c="get"><b>🎁</b><span>완성된 것 받기 <small>'+rd.map(x=>x.k=='j'?'🥤 주스':'🍘 칩').join(' · ')+' 준비됐어요</small></span></button>':'')
+  +'<button data-c="dj"'+(c<COJ||full?' disabled':'')+'><b>🥤</b><span>주스 맡기기 <small>🥥 '+COJ+'개 · 10분 · 도장 +1</small></span></button>'
+  +'<button data-c="dc"'+(c<COC||full?' disabled':'')+'><b>🍘</b><span>칩 맡기기 <small>🥥 '+COC+'개 · 20분 · 도장 +1</small></span></button>'
+  +'<button data-c="ex"'+(st<CST_EX?' disabled':'')+'><b>🐾</b><span>도장 '+CST_EX+'개 → 고급 미끼 +5 <small>지금 도장 '+st+'개</small></span></button>'
+  +'</div><div class="cnt" style="margin-top:8px;font-size:15px">맡긴 칸 '+q.length+'/'+CQN+' · 받은 주스·칩은 <b>부두의 고등어 아저씨</b>께 선물해요 🎁</div><button class="sub">닫기</button>';
+ cocoLine=null;potEl.hidden=false;}
+function openGift(){const j=save.cjuice||0,ch=save.cchip||0;potIn.innerHTML='<h3>🎁 고등어 아저씨께 선물</h3><div class="cnt">🥤 주스 '+j+' · 🍘 칩 '+ch+'</div><div class="sub2" style="margin:0 0 6px">고등어 아저씨: "'+(cocoLine||'오~ 코코넛 가게 거 아닌가? 나 줄 건가?')+'"</div><div class="rows">'
+  +'<button data-c="fj"'+(j<1?' disabled':'')+'><b>🥤</b><span>주스 드리기 <small>고급 미끼 +2</small></span></button>'
+  +'<button data-c="fc"'+(ch<1?' disabled':'')+'><b>🍘</b><span>칩 드리기 <small>고급 미끼 +3</small></span></button></div><button class="sub">닫기</button>';cocoLine=null;potEl.hidden=false;}
+function cocoAct(a){const b=save.bait;
+ if(a=='fj'||a=='fc'){const jj=a=='fj';if((jj?save.cjuice:save.cchip)>0){if(jj)save.cjuice--;else save.cchip--;const n=jj?2:3;b.p+=n;SFX.play('catch');toast((jj?'🥤 주스':'🍘 칩')+'를 드렸어요! 고급 미끼 +'+n);cocoLine=cPick(FSAY[a]);try{baitRender();}catch(e){}persist();hud();}openGift();return;}
+ if(!shopOpen()){openCoco();return;}
+ const q=cqList();
+ if((a=='dj'||a=='dc')){const j=a=='dj',cost=j?COJ:COC;if((save.coco||0)>=cost&&q.length<CQN){save.coco-=cost;q.push({k:j?'j':'c',t:NOW()+CDUR[j?'j':'c']});save.cst=(save.cst||0)+1;save.cstb=stampBal()+1;SFX.play('pick');toast((j?'🥤 주스':'🍘 칩')+'를 맡겼어요! 도장 +1');cocoLine=cPick(j?CSAY.dj:CSAY.dc);}else if(q.length>=CQN){cocoLine=cPick(CSAY.full);}else return;}
+ else if(a=='get'){const rd=cqReady();if(!rd.length){cocoLine=cPick(CSAY.wait);}else{let jn=0,cn=0;for(const x of rd){if(x.k=='j')jn++;else cn++;}save.cq=q.filter(x=>x.t>NOW());save.cjuice=(save.cjuice||0)+jn;save.cchip=(save.cchip||0)+cn;SFX.play('catch');toast('🎁 '+(jn?'🥤 주스 '+jn+'개 ':'')+(cn?'🍘 칩 '+cn+'개 ':'')+'받았어요!');cocoLine=cPick(CSAY.get);}}
+ else if(a=='ex'){if(stampBal()>=CST_EX){save.cstb=stampBal()-CST_EX;b.p+=5;SFX.play('catch');toast('🐾 도장 '+CST_EX+'개를 고급 미끼 +5로 바꿨어요!');cocoLine=cPick(CSAY.ex);try{baitRender();}catch(e){}}else return;}
  else return;
  persist();hud();openCoco();}
+setInterval(()=>{if(!potEl.hidden&&potIn.querySelector('[data-c="dj"]')&&shopOpen()){const sc=potIn.scrollTop;openCoco();potIn.scrollTop=sc;}},20000);
 
 function usePotionO(o){if(!o.c||!(o.s>0&&o.s<o.c.R)||save.pt<potCost(o))return;save.pt-=potCost(o);o.s++;o.wet=0;o.t=NOW();orchBuild(o);orchIcons();persist();SFX.play('pick');toast(o.s>=o.c.R?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 단숨에 열매가 열렸어요!':o.s==o.c.R-1?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 꽃을 활짝 피웠어요!':'🧪 '+o.c.e+' '+o.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
 function usePotion(pl){if(save.pt<1||!(pl.s>0&&pl.s<pl.c.R))return;save.pt--;pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);plotIcons();persist();SFX.play('pick');
