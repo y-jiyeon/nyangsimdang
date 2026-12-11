@@ -2440,7 +2440,7 @@ const bucket=new THREE.Group();bucket.position.set(PX+1.35,PY,PZ1-.95);S.add(buc
 const fishM=new THREE.Group();S.add(fishM);fishM.visible=false;outline(sph(.12,.06,.04,'#f6a35b',0,0,0,fishM),1.08);add(new THREE.ConeGeometry(.06,.1,3),TM('#f6a35b'),fishM,[-.15,0,0],[1,1,.4],[0,0,PI/2]);
 let fishT=30+Math.random()*30,fishA=-1,fishN=save.fish||0;
 // 코코넛 가게: 커다란 코코넛 껍질 자체가 가게 벽 (주인 고양이 포함)
-const HUT={x:21,z:22};
+const HUT={x:21,z:22};let shopTick=null;const SHOP_OPEN=6,SHOP_CLOSE=20.5;const shopOpen=()=>{const h=gameHour();return h>=SHOP_OPEN&&h<SHOP_CLOSE;};
 {const H=new THREE.Group();H.position.set(HUT.x,0,HUT.z);S.add(H);const B=(w,h,d,c,x,y,z,p=H,map)=>add(new THREE.BoxGeometry(w,h,d),TM(c,map),p,[x,y,z]);
  const R=2.2,CY=1.55;
  const hair=tex(256,256,(g,w,h)=>{g.fillStyle='#8f5f3c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.strokeStyle=i%3?'#7a4f30':'#a2704a';g.lineWidth=2;const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*10,y+8+Math.random()*10);g.stroke();}});hair.wrapS=hair.wrapT=THREE.RepeatWrapping;hair.repeat.set(3,2);
@@ -2463,7 +2463,8 @@ const HUT={x:21,z:22};
  
  // 간판 (창 위 둥근 면)
  const sg=tex(256,96,(g,w,h)=>{g.fillStyle='#fffaf0';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#a8744a';g.font='bold 34px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 코코넛 가게',w/2,h/2+2);});
- add(new THREE.PlaneGeometry(1.9,.7),TM('#ffffff',sg,{side:THREE.DoubleSide,transparent:true,alphaTest:.4}),H,[0,3.15,1.9],null,[-.35,0,0]);
+ const sg2=tex(256,96,(g,w,h)=>{g.fillStyle='#e9e3d6';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#7a6a58';g.font='bold 31px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 영업 종료 🌙',w/2,h/2+2);});
+ const signM=add(new THREE.PlaneGeometry(1.9,.7),TM('#ffffff',sg,{side:THREE.DoubleSide,transparent:true,alphaTest:.4}),H,[0,3.15,1.9],null,[-.35,0,0]);
  // 카운터 + 줄무늬 차양(+주렁주렁 방울)
  const cz=1.7;B(2.9,.5,.5,'#d9b98a',0,.25,cz);B(3.0,.07,.62,'#c99a62',0,.53,cz);
  const aw=tex(256,32,(g,w,h)=>{for(let x=0;x<w;x+=32){g.fillStyle=(x/32)%2?'#f3e3c0':'#8a5a3a';g.fillRect(x,0,32,h);}});
@@ -2488,6 +2489,27 @@ const HUT={x:21,z:22};
  sph(.1,.07,.06,'#fffaf3',0,.72,.22,N);sph(.025,.018,.015,'#f0a3ac',0,.75,.27,N);
  add(new THREE.CylinderGeometry(.42,.46,.05,24),TM('#f6d58e'),N,[0,1.0,0]);add(new THREE.CylinderGeometry(.2,.25,.18,20),TM('#f6d58e'),N,[0,1.1,0]);add(new THREE.CylinderGeometry(.205,.255,.04,20),TM('#8a5a3a'),N,[0,1.04,0]);
  for(const s of[-1,1])sph(.08,.16,.08,'#ffe3bc',s*.3,.5,.3,N);
+ /* 퇴근 · 출근: 닫을 때 말풍선 → 카운터를 넘어 걸어서 퇴근, 열 때 걸어서 출근 (가게 근처에서만 움직임) */
+ const bub=txt=>{const t=tex(512,96,(g,w,h)=>{g.fillStyle='rgba(255,252,246,.94)';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-26,26):g.rect(6,6,w-12,h-26);g.fill();g.beginPath();g.moveTo(w/2-14,h-20);g.lineTo(w/2,h-4);g.lineTo(w/2+14,h-20);g.fill();g.fillStyle='#8a5a3a';g.font='bold 27px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-26)/2+6);});return t;};
+ const bT={bye:bub('오늘은 여기까지~ 내일 만나요! 🌙'),hi:bub('좋은 아침이에요~ 영업 시작! ☀️')};
+ const bubS=new THREE.Sprite(new THREE.SpriteMaterial({map:bT.bye,transparent:true,depthWrite:false}));bubS.scale.set(1.7,.32,1);bubS.position.set(0,1.85,0);bubS.visible=false;N.add(bubS);
+ const HOME=[0,.15],PA=[.95,.15],PB=[1.55,2.5],PC=[7,2.6];
+ const LEAVE=[{to:PA,k:'w'},{to:PB,k:'h'},{to:PC,k:'w'}],BACK=[{to:PB,k:'w'},{to:PA,k:'h'},{to:HOME,k:'w'}];
+ let mode='home',seq=null,si=0,st=0,gx=0,gz=0,bt=0,chkT=0;
+ const setPos=(x,z)=>{N.position.x=x;N.position.z=z;};
+ const startSeq=(q,from,bye)=>{seq=q;si=0;st=0;gx=from[0];gz=from[1];N.visible=true;bubS.material.map=bye?bT.bye:bT.hi;bubS.material.needsUpdate=true;if(bye){bubS.visible=true;bt=3;}};
+ shopTick=function(dt){
+  chkT-=dt;if(chkT<=0){chkT=.5;const open=shopOpen(),near=Math.hypot(p.x-HUT.x,p.z-HUT.z)<22;
+   signM.material.map=open?sg:sg2;
+   if(!near){if(open&&mode!='home'){mode='home';seq=null;N.visible=true;setPos(HOME[0],HOME[1]);N.rotation.y=0;bubS.visible=false;}else if(!open&&mode!='away'){mode='away';seq=null;N.visible=false;bubS.visible=false;}}
+   else if(!open&&(mode=='home'||mode=='returning')){mode='leaving';startSeq(LEAVE,[N.position.x,N.position.z],true);}
+   else if(open&&(mode=='away'||mode=='leaving')){if(mode=='leaving'){mode='away';seq=null;N.visible=false;bubS.visible=false;}mode='returning';startSeq(BACK,PC,false);setPos(PC[0],PC[1]);}}
+  if(bt>0){bt-=dt;if(bt<=0)bubS.visible=false;}
+  if(!seq)return;
+  const w=seq[si],dx=w.to[0]-gx,dz=w.to[1]-gz,L=Math.hypot(dx,dz)||.001,dur=w.k=='h'?.8:L/1.7;st+=dt;let u=Math.min(1,st/dur);
+  const x=gx+dx*u,z=gz+dz*u;setPos(x,z);N.rotation.y=Math.atan2(dx,dz);
+  N.position.y=.14+(w.k=='h'?Math.sin(u*PI)*.62:Math.abs(Math.sin(st*11))*.05);
+  if(u>=1){gx=w.to[0];gz=w.to[1];st=0;si++;if(si>=seq.length){seq=null;N.position.y=.14;if(mode=='leaving'){mode='away';N.visible=false;bubS.visible=false;}else{mode='home';N.rotation.y=0;bubS.material.map=bT.hi;bubS.visible=true;bt=2.5;}}}};
  solids.push([HUT.x,HUT.z,2.1]);}
 // 조개 · 보물
 const SHELLS=[
@@ -2659,7 +2681,7 @@ function nearest(){let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}
  for(const m of MATS){const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<1.3){const on=p.sit&&p.mat===m;
   chk(on?-1:d-.3,on?(p.lie?{k:'matsit',m,l:'일어나 앉기',q:'🏖️ 돗자리에 누워 쉬는 중… 스르르',k2:'matup',l2:'일어나기'}:{k:'matlie',m,l:'눕기',q:'🏖️ 돗자리에 앉아 바다 구경 중',k2:'matup',l2:'일어나기'}):{k:'matsit',m,l:'앉기',q:'🏖️ 돗자리에서 쉬어갈까요?',k2:'matlie',l2:'눕기'});}}
  orchNear(chk);
- {const d=Math.hypot(p.x-HUT.x,p.z-(HUT.z+2.3));if(d<1.7)chk(d,{k:'cshop',l:'가게 구경하기',q:'🥥 코코 사장님: "어서 오세요~ 코코넛 있어요?"'});}
+ {const d=Math.hypot(p.x-HUT.x,p.z-(HUT.z+2.3));if(d<1.7){const op=shopOpen();chk(d,{k:'cshop',l:op?'가게 구경하기':'가게 앞',q:op?'🥥 코코 사장님: "어서 오세요~ 코코넛 있어요?"':'🌙 코코넛 가게는 쉬고 있어요… 아침에 다시 와요'});}}
  return bd<1.2?best:null;}
 const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐚','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐚','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
 const SH_DESC={'성게 껍데기':'동글동글 새까만 가시가 뾰족뾰족해요','무지개 조개':'파스텔 무지개가 부채처럼 펼쳐졌어요','무지개 소라':'알록달록 파스텔 소라예요, 소원을 들어줄 것 같아요','오팔 진주':'조개 속에서 은은하게 빛나는 진주예요','흑진주':'깊은 밤바다를 닮은 검은 진주예요','오로라 펄진주':'오로라처럼 일곱 빛깔이 번지는 전설의 진주예요','분홍 조개':'노을빛을 머금은 작은 조개예요','하얀 조개':'파도가 곱게 닦아 준 하얀 조개예요','노란 소라':'귀에 대면 바다 소리가 들려요','바다 유리':'오래 굴러 둥글어진 바다의 선물이에요','불가사리':'바다에서 떨어진 작은 별 같아요','가리비':'부채처럼 쫙 펼쳐진 줄무늬가 멋져요'};
@@ -2838,6 +2860,7 @@ function closePot(){potEl.hidden=true;if(potRing)potRing.visible=false;}
 /* ---------- 코코넛 가게: 주스·칩 만들기 · 코코 사장님께 드리기 ---------- */
 const COJ=2,COC=3,COS=5;
 function openCoco(){const c=save.coco||0,j=save.cjuice||0,ch=save.cchip||0,st=save.cst||0;
+ if(!shopOpen()){potIn.innerHTML='<h3>🌙 코코넛 가게</h3><div class="cnt">지금은 영업이 끝났어요</div><div class="sub2" style="margin:0 0 8px">코코 사장님은 쉬고 있어요 💤<br>영업시간: 아침 '+SHOP_OPEN+'시 ~ 저녁 '+(Math.floor(SHOP_CLOSE)-12)+'시 반 (게임 시간)</div><div class="cnt">🥥 코코넛 '+c+'개 · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div><button class="sub">닫기</button>';potEl.hidden=false;return;}
  potIn.innerHTML='<h3>🥥 코코넛 가게</h3><div class="cnt">🥥 코코넛 '+c+'개 · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div>'
   +'<div class="sub2" style="margin:0 0 6px">코코 사장님: "'+(st>=COS?'우리 단골님 오셨네요~!':'코코넛으로 맛있는 걸 만들어 주세요!')+'"</div>'
   +'<div class="rows">'
@@ -2847,7 +2870,7 @@ function openCoco(){const c=save.coco||0,j=save.cjuice||0,ch=save.cchip||0,st=sa
   +'<button data-c="gc"'+(ch<1?' disabled':'')+'><b>🎁</b><span>칩 드리기 <small>고급 미끼 +3 · 도장 +1</small></span></button>'
   +'</div><div class="cnt" style="margin-top:8px">🐾 단골 도장 '+(st%COS)+'/'+COS+' <small style="opacity:.7">(5개마다 보너스 미끼 · 총 '+st+'개)</small></div><button class="sub">닫기</button>';
  potEl.hidden=false;}
-function cocoAct(a){const b=save.bait;
+function cocoAct(a){const b=save.bait;if(!shopOpen()){openCoco();return;}
  if(a=='mj'&&(save.coco||0)>=COJ){save.coco-=COJ;save.cjuice=(save.cjuice||0)+1;SFX.play('pick');toast('🥤 코코넛 주스를 만들었어요!');}
  else if(a=='mc'&&(save.coco||0)>=COC){save.coco-=COC;save.cchip=(save.cchip||0)+1;SFX.play('pick');toast('🍘 코코넛칩을 만들었어요!');}
  else if((a=='gj'&&(save.cjuice||0)>0)||(a=='gc'&&(save.cchip||0)>0)){const j=a=='gj',n=j?2:3;if(j)save.cjuice--;else save.cchip--;b.p+=n;save.cst=(save.cst||0)+1;SFX.play('catch');
@@ -3161,7 +3184,7 @@ function update(dt){clock+=dt;
  for(const s of shells){if(!s.visible){s.userData.away-=dt;if(s.userData.away<0)placeShell(s);}else{const sp=s.userData.sp;sp.lookAt(ocam.position);sp.rotateZ(clock*.5+s.position.x);const k=.5+.5*Math.sin(clock*1.9+(sp.userData.ph||0)*6.3),k2=.5+.5*Math.sin(clock*4.1+s.position.z);sp.scale.setScalar((.95+k*.5+k2*.1)*(sp.userData.f||1));const ft=(clock+(sp.userData.ph||0)*9)%4.6,fl=ft<.9?Math.sin(ft/.9*PI):0;sp.scale.multiplyScalar(1+fl*.9);sp.material.opacity=Math.max(.06+.94*k*k,fl);
  {const rg=s.userData.ring;if(fl>0){const u=ft/.9;rg.scale.setScalar(.25+u*1.0);rg.material.opacity=fl*.5;}else rg.material.opacity=0;}
  sp.userData.mini.forEach(c=>{const a=clock*1.4+c.userData.ph,rr=.28+.1*Math.sin(clock*2+c.userData.ph);c.position.set(Math.cos(a)*rr,Math.sin(a*1.3)*rr*.8,0);const t=.5+.5*Math.sin(clock*4+c.userData.ph*3);c.scale.setScalar(.5+t*.7);c.material.opacity=.25+.75*t;});}}
- if(cocoTick)cocoTick(dt);
+ if(cocoTick)cocoTick(dt);if(shopTick)shopTick(dt);
  // 발소리 · 발자국
  const st2=p.ground&&p.speed>.3&&!p.act;const prevPh=p.ph;p.ph+=p.speed*dt*(run?4.2:5.2);
  if(st2&&Math.floor(p.ph/PI)!=Math.floor(prevPh/PI)){SFX.play(p.speed>2.4?'run':'walk');if(zone=='beach'&&!inPier){const f=fps[fpI++%fps.length];const side=(Math.floor(p.ph/PI)%2?1:-1)*.1;f.m.position.set(p.x+Math.cos(p.yaw)*side,.012,p.z-Math.sin(p.yaw)*side);f.m.rotation.z=-p.yaw;f.t=8;}}
