@@ -2493,7 +2493,7 @@ const HUT={x:21,z:22};let shopTick=null;const SHOP_OPEN=6,SHOP_CLOSE=20.5;const 
  /* 퇴근 · 출근: 닫을 때 말풍선 → 카운터를 넘어 걸어서 퇴근, 열 때 걸어서 출근 (가게 근처에서만 움직임) */
  const bub=txt=>{const t=ftex(512,96,(g,w,h)=>{g.fillStyle='rgba(30,26,22,.5)';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-26,26):g.rect(6,6,w-12,h-26);g.fill();g.beginPath();g.moveTo(w/2-14,h-20);g.lineTo(w/2,h-4);g.lineTo(w/2+14,h-20);g.fill();g.fillStyle='#fff';g.font='bold 30px "Gamja Flower",Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-26)/2+6);});return t;};
  const BYES=['오늘은 여기까지~ 내일 만나요! 🌙','오늘도 수고했어요~ 잘 자요! 🌙','가게 문 닫아요~ 푹 쉬어요! 😴','코코넛 향기 가득한 하루였어요 🥥','별이 떴네요~ 먼저 들어갈게요! ⭐','내일은 더 맛있게 만들게요! 🥤'].map(bub);const HIS=['좋은 아침이에요~ 영업 시작! ☀️','일어났어요~ 오늘도 힘내요! 🌞','코코넛 가게 문 열었어요! 🥥','오늘은 뭘 만들어 볼까요? 🥤','맛있는 하루 시작해요~ 어서 와요! ✨','상쾌한 아침이네요~ 환영해요! 🌴'].map(bub);const bT={bye:BYES[0],hi:HIS[0]};const rHi=()=>HIS[Math.floor(Math.random()*HIS.length)];
- const bubS=new THREE.Sprite(new THREE.SpriteMaterial({map:bT.bye,transparent:true,depthWrite:false}));bubS.scale.set(1.7,.32,1);bubS.position.set(0,1.95,0);bubS.visible=false;N.add(bubS);
+ const bubS=new THREE.Sprite(new THREE.SpriteMaterial({map:bT.bye,transparent:true,depthWrite:false}));bubS.material.depthTest=false;bubS.renderOrder=7;bubS.scale.set(1.7,.32,1);bubS.position.set(0,1.95,0);bubS.visible=false;N.add(bubS);
  const HOME=[0,.15],PA=[.95,.15],PB=[1.55,2.5],PC=[7,2.6];
  const LEAVE=[{to:PA,k:'w'},{to:PB,k:'h'},{to:PC,k:'w'}],BACK=[{to:PB,k:'w'},{to:PA,k:'h'},{to:HOME,k:'w'}];
  let mode='home',seq=null,si=0,st=0,gx=0,gz=0,bt=0,chkT=0;
