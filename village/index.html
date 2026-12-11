@@ -2106,7 +2106,7 @@ function buildCrop(p){const g=p.crop;while(g.children.length)g.remove(g.children
 plots.forEach(buildCrop);
 // 물 준 흙은 짙게
 /* 밭 위 알림 아이콘: 멀리서도 보여요 (🧺 수확 · 💧 물 필요) */
-const iconT={};function iconTex(e){if(!iconT[e])iconT[e]=tex(96,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(255,250,243,.92)';c.beginPath();c.arc(48,44,34,0,7);c.fill();c.strokeStyle='#7a5a55';c.lineWidth=4;c.stroke();c.beginPath();c.moveTo(40,76);c.lineTo(48,90);c.lineTo(56,76);c.fill();c.font='40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,48,46);});return iconT[e];}
+const iconT={};function iconTex(e){if(!iconT[e])iconT[e]=tex(96,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(255,250,243,.55)';c.beginPath();c.arc(48,44,34,0,7);c.fill();c.strokeStyle='rgba(122,90,85,.45)';c.lineWidth=4;c.stroke();c.beginPath();c.moveTo(40,76);c.lineTo(48,90);c.lineTo(56,76);c.fill();c.font='40px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,48,46);});return iconT[e];}
 function plotIcons(){for(const pl of plots){const e=isRipe(pl)?'🧺':isThirsty(pl)?'💧':(pl.s==0&&curN&&curN.k=='plant'&&curN.pl===pl)?'🌱':null;if(!pl.ic){pl.ic=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));pl.ic.scale.setScalar(.6);pl.ic.position.set(pl.x,1.35,pl.z);pl.ic.renderOrder=5;S.add(pl.ic);}
   pl.ic.visible=!!e;if(e&&pl.ic.material.map!==iconTex(e)){pl.ic.material.map=iconTex(e);pl.ic.material.needsUpdate=true;}}}
 function soilLook(p){p.soil.material.color.set(p.wet?'#b39a86':'#ffffff');}
@@ -2440,6 +2440,7 @@ const bucket=new THREE.Group();bucket.position.set(PX+1.35,PY,PZ1-.95);S.add(buc
 const fishM=new THREE.Group();S.add(fishM);fishM.visible=false;outline(sph(.12,.06,.04,'#f6a35b',0,0,0,fishM),1.08);add(new THREE.ConeGeometry(.06,.1,3),TM('#f6a35b'),fishM,[-.15,0,0],[1,1,.4],[0,0,PI/2]);
 let fishT=30+Math.random()*30,fishA=-1,fishN=save.fish||0;
 // 코코넛 가게: 커다란 코코넛 껍질 자체가 가게 벽 (주인 고양이 포함)
+const ftex=(w,h,draw)=>{const t=tex(w,h,draw);if(document.fonts&&document.fonts.load)document.fonts.load('bold 30px "Gamja Flower"','코코넛가게영업종료오늘은여기까지내일만나요좋은아침이에요시작').then(()=>{const c=t.image.getContext('2d');c.clearRect(0,0,w,h);draw(c,w,h);t.needsUpdate=true;}).catch(()=>{});return t;};
 const HUT={x:21,z:22};let shopTick=null;const SHOP_OPEN=6,SHOP_CLOSE=20.5;const shopOpen=()=>{const h=gameHour();return h>=SHOP_OPEN&&h<SHOP_CLOSE;};
 {const H=new THREE.Group();H.position.set(HUT.x,0,HUT.z);S.add(H);const B=(w,h,d,c,x,y,z,p=H,map)=>add(new THREE.BoxGeometry(w,h,d),TM(c,map),p,[x,y,z]);
  const R=2.2,CY=1.55;
@@ -2462,8 +2463,8 @@ const HUT={x:21,z:22};let shopTick=null;const SHOP_OPEN=6,SHOP_CLOSE=20.5;const 
  B(1.8,.07,.4,'#c99a62',0,1.45,-1.45);for(const x of[-.6,-.2,.25,.65])sph(.13,.13,.13,x%.2?'#8a5a3a':'#b8e0a0',x,1.6,-1.45,H);
  
  // 간판 (창 위 둥근 면)
- const sg=tex(256,96,(g,w,h)=>{g.fillStyle='#fffaf0';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#a8744a';g.font='bold 34px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 코코넛 가게',w/2,h/2+2);});
- const sg2=tex(256,96,(g,w,h)=>{g.fillStyle='#e9e3d6';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#7a6a58';g.font='bold 31px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 영업 종료 🌙',w/2,h/2+2);});
+ const sg=ftex(256,96,(g,w,h)=>{g.fillStyle='#fffaf0';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#a8744a';g.font='bold 36px "Gamja Flower",Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 코코넛 가게',w/2,h/2+2);});
+ const sg2=ftex(256,96,(g,w,h)=>{g.fillStyle='#e9e3d6';g.beginPath();g.roundRect?g.roundRect(4,4,w-8,h-8,24):g.rect(4,4,w-8,h-8);g.fill();g.fillStyle='#7a6a58';g.font='bold 33px "Gamja Flower",Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🥥 영업 종료 🌙',w/2,h/2+2);});
  const signM=add(new THREE.PlaneGeometry(1.9,.7),TM('#ffffff',sg,{side:THREE.DoubleSide,transparent:true,alphaTest:.4}),H,[0,3.15,1.9],null,[-.35,0,0]);
  // 카운터 + 줄무늬 차양(+주렁주렁 방울)
  const cz=1.7;B(2.9,.5,.5,'#d9b98a',0,.25,cz);B(3.0,.07,.62,'#c99a62',0,.53,cz);
@@ -2490,14 +2491,14 @@ const HUT={x:21,z:22};let shopTick=null;const SHOP_OPEN=6,SHOP_CLOSE=20.5;const 
  add(new THREE.CylinderGeometry(.42,.46,.05,24),TM('#f6d58e'),N,[0,1.0,0]);add(new THREE.CylinderGeometry(.2,.25,.18,20),TM('#f6d58e'),N,[0,1.1,0]);add(new THREE.CylinderGeometry(.205,.255,.04,20),TM('#8a5a3a'),N,[0,1.04,0]);
  for(const s of[-1,1])sph(.08,.16,.08,'#ffe3bc',s*.3,.5,.3,N);
  /* 퇴근 · 출근: 닫을 때 말풍선 → 카운터를 넘어 걸어서 퇴근, 열 때 걸어서 출근 (가게 근처에서만 움직임) */
- const bub=txt=>{const t=tex(512,96,(g,w,h)=>{g.fillStyle='rgba(255,252,246,.94)';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-26,26):g.rect(6,6,w-12,h-26);g.fill();g.beginPath();g.moveTo(w/2-14,h-20);g.lineTo(w/2,h-4);g.lineTo(w/2+14,h-20);g.fill();g.fillStyle='#8a5a3a';g.font='bold 27px Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-26)/2+6);});return t;};
- const bT={bye:bub('오늘은 여기까지~ 내일 만나요! 🌙'),hi:bub('좋은 아침이에요~ 영업 시작! ☀️')};
- const bubS=new THREE.Sprite(new THREE.SpriteMaterial({map:bT.bye,transparent:true,depthWrite:false}));bubS.scale.set(1.7,.32,1);bubS.position.set(0,1.85,0);bubS.visible=false;N.add(bubS);
+ const bub=txt=>{const t=ftex(512,96,(g,w,h)=>{g.fillStyle='rgba(30,26,22,.5)';g.beginPath();g.roundRect?g.roundRect(6,6,w-12,h-26,26):g.rect(6,6,w-12,h-26);g.fill();g.beginPath();g.moveTo(w/2-14,h-20);g.lineTo(w/2,h-4);g.lineTo(w/2+14,h-20);g.fill();g.fillStyle='#fff';g.font='bold 30px "Gamja Flower",Gaegu,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-26)/2+6);});return t;};
+ const BYES=['오늘은 여기까지~ 내일 만나요! 🌙','오늘도 수고했어요~ 잘 자요! 🌙','가게 문 닫아요~ 푹 쉬어요! 😴','코코넛 향기 가득한 하루였어요 🥥','별이 떴네요~ 먼저 들어갈게요! ⭐','내일은 더 맛있게 만들게요! 🥤'].map(bub);const bT={bye:BYES[0],hi:bub('좋은 아침이에요~ 영업 시작! ☀️')};
+ const bubS=new THREE.Sprite(new THREE.SpriteMaterial({map:bT.bye,transparent:true,depthWrite:false}));bubS.scale.set(1.7,.32,1);bubS.position.set(0,1.95,0);bubS.visible=false;N.add(bubS);
  const HOME=[0,.15],PA=[.95,.15],PB=[1.55,2.5],PC=[7,2.6];
  const LEAVE=[{to:PA,k:'w'},{to:PB,k:'h'},{to:PC,k:'w'}],BACK=[{to:PB,k:'w'},{to:PA,k:'h'},{to:HOME,k:'w'}];
  let mode='home',seq=null,si=0,st=0,gx=0,gz=0,bt=0,chkT=0;
  const setPos=(x,z)=>{N.position.x=x;N.position.z=z;};
- const startSeq=(q,from,bye)=>{seq=q;si=0;st=0;gx=from[0];gz=from[1];N.visible=true;bubS.material.map=bye?bT.bye:bT.hi;bubS.material.needsUpdate=true;if(bye){bubS.visible=true;bt=3;}};
+ const startSeq=(q,from,bye)=>{seq=q;si=0;st=0;gx=from[0];gz=from[1];N.visible=true;bubS.material.map=bye?BYES[Math.floor(Math.random()*BYES.length)]:bT.hi;bubS.material.needsUpdate=true;if(bye){bubS.visible=true;bt=3;}};
  shopTick=function(dt){
   chkT-=dt;if(chkT<=0){chkT=.5;const open=shopOpen(),near=Math.hypot(p.x-HUT.x,p.z-HUT.z)<22;
    signM.material.map=open?sg:sg2;
@@ -2962,7 +2963,7 @@ const fbob=new THREE.Group();S.add(fbob);fbob.visible=false;add(new THREE.Sphere
 const NL=18,lineGeo=new THREE.BufferGeometry();lineGeo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(NL*3),3));const myLine=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:'#ffffff'}));myLine.frustumCulled=false;myLine.visible=false;S.add(myLine);
 const rips=[];for(let k=0;k<7;k++){const m=new THREE.Mesh(new THREE.RingGeometry(.85,1,36),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-PI/2;S.add(m);rips.push({m,t:9});}let ripI=0;
 function ripple(x,z,s=1){const r=rips[ripI++%rips.length];r.m.position.set(x,.06,z);r.t=0;r.s=s;}
-const bang=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,(c,w,h)=>{c.fillStyle='#fffaf3';c.strokeStyle='#7a5a55';c.lineWidth=8;c.beginPath();c.arc(64,58,46,0,7);c.fill();c.stroke();c.fillStyle='#e0705a';c.font='bold 80px sans-serif';c.textAlign='center';c.fillText('!',64,86);}),depthTest:false}));bang.scale.setScalar(.55);bang.visible=false;S.add(bang);
+const bang=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(128,128,(c,w,h)=>{c.fillStyle='rgba(255,250,243,.55)';c.strokeStyle='rgba(122,90,85,.5)';c.lineWidth=8;c.beginPath();c.arc(64,58,46,0,7);c.fill();c.stroke();c.fillStyle='#e0705a';c.font='bold 80px sans-serif';c.textAlign='center';c.fillText('!',64,86);}),depthTest:false}));bang.scale.setScalar(.55);bang.visible=false;S.add(bang);
 const shadowF=new THREE.Mesh(new THREE.CircleGeometry(.25,20),new THREE.MeshBasicMaterial({color:'#24506a',transparent:true,opacity:0,depthWrite:false}));shadowF.rotation.x=-PI/2;shadowF.scale.set(1.6,.7,1);S.add(shadowF);
 let catchM=null;
 function fishModel(f,cm){const g=new THREE.Group(),k=f.junk||f.boot||f.chest?1:clamp(cm/30,.6,2.2);
