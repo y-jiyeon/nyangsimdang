@@ -2636,7 +2636,7 @@ const PN=(()=>{const p=new Uint8Array(512),q=[...Array(256).keys()];let s=7;for(
 const smt=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
 const torso=out1(add(SP,fm(CC.white),body,[0,.62,0],[.36,.42,.32]));
 // 뱃살 색 (모양은 Blender 시안 그대로, 게임 햇빛에서 바래지 않게 채도만 올렸어요. Blender 원본 색은 #fcccd9)
-const BELLY={color:'#f6aabd'},BC=new THREE.Color(BELLY.color);
+const BELLY={color:'#f9bccb'},BC=new THREE.Color(BELLY.color);
 // 분홍 뱃살: 몸통 앞면에 얇은 껍질을 씌워서, 가로로 넓고 가장자리가 번지는 연분홍 타원을 그려요
 {const bt=tex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),D=id.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=(i+.5)/w*2-1,Y=1-(j+.5)/h*2,a=smt(1,.8,Math.hypot(X/.66,Y/.55)),o=(j*w+i)*4;D[o]=BC.r*255;D[o+1]=BC.g*255;D[o+2]=BC.b*255;D[o+3]=Math.round(a*255);}g.putImageData(id,0,0);});
  const bg=new THREE.SphereGeometry(1,48,36,0,PI);{const p=bg.attributes.position,uv=bg.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.5+.5,p.getY(i)*.5+.5);}
