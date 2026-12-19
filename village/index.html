@@ -2695,12 +2695,13 @@ function earGeo(R,H,c,seg){const h=H+c*(Math.hypot(H,R)/R-1),L=Math.hypot(h,R),y
  for(let i=1;i<=8;i++){const a=a0+(PI/2-a0)*i/8;pts.push(new THREE.Vector2(i<8?c*Math.cos(a):0,yc+c*Math.sin(a)-H/2));}
  return new THREE.LatheGeometry(pts,seg);}
 // 한 덩어리 귀: 옆에서 봐도 갈색 위에 분홍이 얹힌 게 아니라 하나예요. 끝으로 갈수록 더 진한 초콜릿색, 앞면은 살짝 오목하고 안쪽만 분홍
+const EAR_PINK=.7;// 귀 안쪽 분홍 폭 (1 = 처음 시안, 작을수록 좁아요)
 function earOne(){const R=.17,H=.34,c=.04,h=H+c*(Math.hypot(H,R)/R-1),L=Math.hypot(h,R),yc=h-c*L/R,tx=c*h/L,ty=yc+c*R/L,a0=Math.atan2(ty-yc,tx);
  const pts=[new THREE.Vector2(0,-H/2)];for(let i=0;i<=24;i++)pts.push(new THREE.Vector2(R+(tx-R)*i/24,-H/2+(ty-H/2+H/2)*i/24));
  for(let i=1;i<=8;i++){const a=a0+(PI/2-a0)*i/8;pts.push(new THREE.Vector2(i<8?c*Math.cos(a):0,yc+c*Math.sin(a)-H/2));}
  const g=new THREE.LatheGeometry(pts,48),p=g.attributes.position,col=[],cA=new THREE.Color('#3c2d24'),cT=new THREE.Color('#291d19'),cP=new THREE.Color(CC.pink),t=new THREE.Color(),D=PI/180;
- for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=Math.abs(Math.atan2(x,z)),hh=(y+H/2)/H,ph=(65-32*smt(.2,1,hh))*D;
-  const pk=smt(ph+6*D,ph-6*D,f)*smt(.03,.1,hh)*smt(.97,.88,hh);
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=Math.abs(Math.atan2(x,z)),hh=(y+H/2)/H,ph=(65-32*smt(.2,1,hh))*EAR_PINK*D;
+  const pk=smt(ph+5*D,ph-5*D,f)*smt(.08,.16,hh)*smt(.9,.8,hh);
   z*=.6;if(z>0)z*=1-.6*smt(80*D,20*D,f)*smt(.0,.08,hh);p.setXYZ(i,x,y,z);
   t.copy(cA).lerp(cT,smt(.3,1,hh)).lerp(cP,pk);col.push(t.r,t.g,t.b);}
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g;}
