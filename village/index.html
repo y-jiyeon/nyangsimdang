@@ -2635,13 +2635,13 @@ const PN=(()=>{const p=new Uint8Array(512),q=[...Array(256).keys()];let s=7;for(
   return L(L(L(G(p[AA]&15,x,y,z),G(p[BA]&15,x-1,y,z),u),L(G(p[AB]&15,x,y-1,z),G(p[BB]&15,x-1,y-1,z),u),v),L(L(G(p[AA+1]&15,x,y,z-1),G(p[BA+1]&15,x-1,y,z-1),u),L(G(p[AB+1]&15,x,y-1,z-1),G(p[BB+1]&15,x-1,y-1,z-1),u),v),w);};})();
 const smt=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
 const torso=out1(add(SP,fm(CC.white),body,[0,.62,0],[.36,.42,.32]));
-// 뱃살 색 (모양은 Blender 시안 그대로, 게임 햇빛에서 바래지 않게 채도만 올렸어요. Blender 원본 색은 #fcccd9)
-const BELLY={color:'#f9bccb'},BC=new THREE.Color(BELLY.color);
+// 뱃살 색 (모양은 Blender 시안 그대로, 색은 Blender 화면에서 흰 몸 대비 보인 만큼의 분홍빛)
+const BELLY={color:'#fde8ea'};
 // 분홍 뱃살: 몸통 앞면에 얇은 껍질을 씌워서, 가로로 넓고 가장자리가 번지는 연분홍 타원을 그려요
-{const bt=tex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),D=id.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=(i+.5)/w*2-1,Y=1-(j+.5)/h*2,a=smt(1,.8,Math.hypot(X/.66,Y/.55)),o=(j*w+i)*4;D[o]=BC.r*255;D[o+1]=BC.g*255;D[o+2]=BC.b*255;D[o+3]=Math.round(a*255);}g.putImageData(id,0,0);});
+{const bt=tex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),D=id.data;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=(i+.5)/w*2-1,Y=1-(j+.5)/h*2,a=smt(1,.8,Math.hypot(X/.66,Y/.55)),o=(j*w+i)*4;D[o]=D[o+1]=D[o+2]=255;D[o+3]=Math.round(a*255);}g.putImageData(id,0,0);});
  const bg=new THREE.SphereGeometry(1,48,36,0,PI);{const p=bg.attributes.position,uv=bg.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)*.5+.5,p.getY(i)*.5+.5);}
- const bm=SM('#ffffff',bt);bm.transparent=true;bm.depthWrite=false;bm.polygonOffset=true;bm.polygonOffsetFactor=-2;
- const belly=new THREE.Mesh(bg,bm);belly.scale.setScalar(1.004);torso.add(belly);}
+ const bm=SM(BELLY.color,bt);bm.transparent=true;bm.depthWrite=false;bm.polygonOffset=true;bm.polygonOffsetFactor=-2;
+ const belly=new THREE.Mesh(bg,bm);belly.receiveShadow=true;belly.scale.setScalar(1.004);torso.add(belly);}
 // 등 무늬: 목 아래 베이지에서 꼬리 뿌리로 갈수록 진해져 꼬리 갈색과 이어져요. 아래·옆 경계는 털처럼 삐죽삐죽
 const back=(()=>{const g=new THREE.SphereGeometry(1,96,72,PI,PI),p=g.attributes.position,col=new Float32Array(p.count*4),cB=new THREE.Color(CC.beige),cD=new THREE.Color(CC.point),t=new THREE.Color(),d=new THREE.Vector3(),TR=new THREE.Vector3(0,.877,-.524).normalize(),SIDE=62*PI/180;
  for(let i=0;i<p.count;i++){d.set(p.getX(i),-p.getZ(i),p.getY(i)).normalize();// d: x 옆, y 뒤, z 위
@@ -2651,7 +2651,7 @@ const back=(()=>{const g=new THREE.SphereGeometry(1,96,72,PI,PI),p=g.attributes.
   const k=Math.max(smt(.6,-.5,d.z)*.85,smt(.62,.08,d.angleTo(TR))*.95);t.copy(cB).lerp(cD,k);col.set([t.r,t.g,t.b,a],i*4);}
  g.setAttribute('color',new THREE.BufferAttribute(col,4));
  const m=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:gradS,map:felt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
- const b=new THREE.Mesh(g,m);b.scale.setScalar(1.006);torso.add(b);return b;})();
+ const b=new THREE.Mesh(g,m);b.receiveShadow=true;b.scale.setScalar(1.006);torso.add(b);return b;})();
 const legs=[],arms=[];
 // 발바닥 패드 그림: 뒤가 세 갈래인 큰 패드 + 콩 모양 발가락 젤리 4개 (발 밑면에만 붙어서, 서 있을 땐 안 보이고 앉거나 누울 때 보여요)
 const padT=tex(256,256,(g,w,h)=>{const a=.14,c=.16,id=g.createImageData(w,h),D=id.data;
