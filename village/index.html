@@ -126,7 +126,7 @@ body.fishing #joy,body.fishing #rbtns,body.fishing #prompt,body.fishing #info .r
 #potChip{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 90px));z-index:6;background:rgba(255,250,243,.92);border:3px solid var(--line);border-radius:16px;padding:6px 12px;font:700 17px "Gaegu",sans-serif;color:var(--ink);box-shadow:3px 3px 0 rgba(122,90,85,.25);zoom:.8;cursor:pointer}
 #potChip[hidden]{display:none}#potChip:active{transform:scale(.95)}
 #potCard[hidden]{display:none}#potCard{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:max(112px,calc(env(safe-area-inset-top) + 106px)) max(14px,env(safe-area-inset-right)) 12px 12px;box-sizing:border-box;background:rgba(90,70,60,.05);z-index:16}
-#potCard .in{zoom:.64;background:rgba(190,226,252,.05);border:0;border-radius:24px;padding:14px 16px 16px;text-align:center;font:700 18px "Gaegu",sans-serif;color:var(--ink);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 5px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9);animation:pop2 .3s;width:min(92vw,520px);box-sizing:border-box;max-height:calc((100vh - 130px)/.64);overflow:auto}
+#potCard .in{zoom:.64;background:rgba(190,226,252,.05);border:0;border-radius:24px;padding:14px 16px 16px;text-align:center;font:700 18px "Gaegu",sans-serif;color:var(--ink);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 5px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9);animation:pop2 .3s;width:min(92vw,520px);box-sizing:border-box;max-height:calc((100vh - 130px)/var(--us,1));overflow:auto}
 #potCard h3{margin:2px 0 8px;font-size:24px}#potCard .cnt{font-size:20px;margin-bottom:8px}
 #potCard .ex{min-height:46px;padding:0 18px;border-radius:14px;background:rgba(190,226,252,.18);border:0;font:700 18px "Gaegu",sans-serif;color:var(--ink)}#potCard .ex:disabled{opacity:.45}
 #potCard .sub2{margin:12px 0 6px;font-size:16px;opacity:.75}
@@ -345,7 +345,13 @@ const devId=()=>{let d='';try{d=localStorage.nyangDev||'';if(!d){d=(crypto.rando
 const sync=()=>{try{return JSON.parse(localStorage.nyangSync||'null');}catch(e){return null;}};
 const setSync=(uid,ts)=>{try{localStorage.nyangSync=JSON.stringify({uid,ts});}catch(e){}};
 function label(){btn.textContent=user?'☁ '+lid():(hasSB?'☁ 로그인·저장':'💾 저장 코드');}
-async function push(){if(!sb||!user||!ready)return false;const d=getLocal();if(!d)return false;
+// 다른 기기에서 먼저 저장한 게 있으면 덮어쓰지 않고 어느 기록을 쓸지 물어봐요. 저장은 한 번에 하나씩 해요
+let pushQ=Promise.resolve(),sentTs=0;
+function push(force){return pushQ=pushQ.then(()=>push1(force===true)).catch(()=>false);}
+async function push1(force){if(!sb||!user||!ready)return false;const d=getLocal();if(!d)return false;
+ if(!force){const s=sync(),st=s&&s.uid===user.id?s.ts:0,q=await sb.from('nyang_saves').select('ts:data->ts').eq('user_id',user.id).maybeSingle();if(q.error)return false;const ct=(q.data&&+q.data.ts)||0;
+  if(ct>st&&ct!==(d.ts||0)&&ct!==sentTs){if(document.hidden)return false;const r=await sb.from('nyang_saves').select('data').eq('user_id',user.id).maybeSingle();if(r.error||!r.data)return false;ready=false;chooseDlg(d,r.data.data);return'dlg';}}
+ sentTs=d.ts||0;
  const {error}=await sb.from('nyang_saves').upsert({user_id:user.id,login_id:lid(),data:d,updated_at:new Date().toISOString()},{onConflict:'user_id'});
  if(error){return false;}lastSave=Date.now();setSync(user.id,d.ts||0);return true;}
 window.__cloudDirty=function(){if(!sb||!user||!ready)return;clearTimeout(timer);timer=setTimeout(push,8000);};
@@ -365,7 +371,7 @@ async function afterLogin(){ // 로그인 직후: 이 폰 기록과 계정 기�
 function done(){msg='';ok=true;closeGate();}
 function chooseDlg(loc,cd){
  dlg.hidden=false;dlg.innerHTML='<div class="box"><h2>어느 기록을 쓸까요?</h2><p class="note">이 폰과 계정 둘 다 기록이 있어요. 고른 쪽으로 맞춰지고, 안 고른 쪽은 사라져요.</p><div class="row"><button class="go" id="ac_loc">이 폰 기록<br><small>'+fmt(loc&&loc.ts)+'</small></button><button class="go" id="ac_cld">계정 기록<br><small>'+fmt(cd&&cd.ts)+'</small></button></div></div>';
- $('#ac_loc').onclick=async()=>{ready=true;await push();msg='';ok=true;closeGate();};
+ $('#ac_loc').onclick=async()=>{ready=true;await push(true);msg='';ok=true;closeGate();};
  $('#ac_cld').onclick=()=>applyCloud(cd,(cd&&cd.ts)||0);}
 async function doAuth(){
  const id=($('#ac_id').value||'').trim(),pw=$('#ac_pw').value||'';if(busy)return;
@@ -396,7 +402,7 @@ function render(keep){
  const on=(i,f)=>{const e=$(i);if(e)e.onclick=f;};
  on('#ac_x',()=>{dlg.hidden=true;msg='';});on('#ac_guest',()=>{msg='';closeGate();});on('#ac_tin',()=>{mode='in';msg='';render(1);});on('#ac_tup',()=>{mode='up';msg='';render(1);});on('#ac_go',doAuth);
  const pw=$('#ac_pw');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')doAuth();};
- on('#ac_now',async()=>{const o=await push();msg=o?'저장했어요 ☁':'저장이 안 됐어요. 잠시 뒤 다시 해봐요';ok=o;render();});
+ on('#ac_now',async()=>{const o=await push();if(o==='dlg')return;msg=o?'저장했어요 ☁':'저장이 안 됐어요. 잠시 뒤 다시 해봐요';ok=o;render();});
  on('#ac_out',async()=>{try{await sb.auth.signOut();}catch(e){}user=null;ready=false;label();msg='로그아웃했어요';ok=true;render();});
  on('#ac_cp',async()=>{const c=code(),ta=$('#ac_ta');ta.value=c;ta.select();let o=false;try{await navigator.clipboard.writeText(c);o=true;}catch(e){}
   $('#ac_msg').className='msg ok';$('#ac_msg').textContent=o?'복사했어요! 메모장 등에 붙여넣어 보관해요':'위 칸의 코드를 길게 눌러 복사해 줘요';});
@@ -2636,7 +2642,6 @@ const PN=(()=>{const p=new Uint8Array(512),q=[...Array(256).keys()];let s=7;for(
 const smt=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
 const torso=out1(add(SP,fm(CC.white),body,[0,.62,0],[.36,.42,.32]));
 let bellyMesh=null;// 윗옷이나 바닷가·텃밭 차림일 땐 배 분홍을 숨겨요 (옷 위로 비치지 않게)
-function bellyVis(){if(!bellyMesh)return;let top=false;try{const q=activeEq();top=!!(q.top||q.set||q.outer);}catch(e){}bellyMesh.visible=!top&&outfit!='beach'&&outfit!='garden';}
 // 뱃살 색 (모양은 Blender 시안 그대로, 색은 Blender 화면에서 흰 몸 대비 보인 만큼의 분홍빛)
 const BELLY={color:'#fcdae1'};
 // 분홍 뱃살: 몸통 앞면에 얇은 껍질을 씌워서, 가로로 넓고 가장자리가 번지는 연분홍 타원을 그려요
@@ -2731,7 +2736,7 @@ scarf(OUTFIT.path,'#9fd0c0');bag(OUTFIT.path);
  scarf(g,'#ef7f7f');const hat=new THREE.Group();hat.position.set(0,.31,0);hat.rotation.x=-.12;hp.add(hat);hat.userData.o='beach';
  out1(add(new THREE.CylinderGeometry(.3,.45,.08,40),TC('#bfe0f0'),hat,[0,0,0]),1.02);out1(add(new THREE.CylinderGeometry(.27,.3,.16,40),TC('#bfe0f0'),hat,[0,.1,0]),1.02);}
 const hats=hp.children.filter(c=>c.userData.o);
-let outfit='';function setOutfit(k){if(k==outfit)return;outfit=k;bellyVis();for(const o in OUTFIT)OUTFIT[o].visible=o==k;for(const h of hats)h.visible=h.userData.o==k;for(const A of arms)A.userData.sl.visible=k=='beach';
+let outfit='';function setOutfit(k){if(k==outfit)return;outfit=k;for(const o in OUTFIT)OUTFIT[o].visible=o==k;for(const h of hats)h.visible=h.userData.o==k;for(const A of arms)A.userData.sl.visible=k=='beach';
  back.visible=k!='beach';if(OUT.on)toast({path:'산책 차림',garden:'텃밭 농부 차림으로 갈아입었어요 👒',beach:'바닷가 마린룩으로 갈아입었어요 🌊'}[k]);}
 // 손에 드는 물뿌리개
 const can=new THREE.Group();arms[1].add(can);can.position.set(.15,-.3,.1);cyl(.09,.1,.18,'#9fd0c0',0,0,0,can);add(new THREE.CylinderGeometry(.012,.02,.2,8),TC('#9fd0c0'),can,[.12,.04,0],null,[0,0,-1]);can.visible=false;
@@ -2755,6 +2760,7 @@ function shopNear(){if(SHI.inFit)return null;const[ex,ez]=SHI.exitAt,[cx,cz]=SHI
  if(Math.hypot(p.x-cx,p.z-cz)<2.2)return{k:'cloth',l:'옷 구경하기 🎀',q:'🎀 시암: "어서 와요~ 마음에 드는 옷을 골라 봐요!"'};
  return null;}
 function enterShop(){trans(()=>{SHI.on=true;SHI.sv={x:p.x,z:p.z,yaw:cam.yaw,pitch:cam.pitch};p.x=SHI.IX;p.z=SHI.D/2-1.5;p.y=0;p.yaw=PI;p.speed=0;p.sit=false;cam.yaw=0;cam.pitch=.2;goal=null;SFX.play('pick');toast('🎀 리본 양장점에 들어왔어요');});}
+function shopReset(){if(SHI.inFit){SHI.inFit=false;eqPrev=null;renderEq();FC.mir();FC.curt(false);FC.ui.hidden=true;}FC.card.hidden=true;SHI.on=false;}// 가게나 탈의실에서 📍로 바로 떠날 때
 function exitShop(){trans(()=>{SHI.on=false;const c=window.__CL;p.x=c.CX;p.z=c.CZ+c.D/2+1.3;p.y=0;p.yaw=0;p.speed=0;cam.yaw=0;cam.pitch=.2;goal=null;SFX.play('pick');});}
 // 가까운 할 일 찾기
 function nearest(){if(SHI.on)return shopNear();let best=null,bd=1e9;const chk=(d,o)=>{if(d<bd){bd=d;best=o;}};
@@ -2947,7 +2953,7 @@ function openPot(){const grow=plots.filter(q=>q.s>0&&q.s<q.c.R).concat(orch.filt
  if(potRing){potRing.visible=false;}
  if(best&&save.pt>0){if(!potRing){potRing=new THREE.Mesh(new THREE.RingGeometry(.55,.75,40),new THREE.MeshBasicMaterial({color:'#ffe86b',transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));potRing.rotation.x=-PI/2;S.add(potRing);}potRing.position.set(best.x,.34,best.z);potRing.scale.set(1.45,1,.9);potRing.visible=true;}
  potEl.hidden=false;}
-function closePot(){potEl.hidden=true;if(potRing)potRing.visible=false;try{if(eqPrev){eqPrev=null;renderEq();}}catch(e){}}
+function closePot(){potEl.hidden=true;if(potRing)potRing.visible=false;try{CLS.slot='all';CLS.sel=null;if(eqPrev){eqPrev=null;renderEq();}}catch(e){}}
 /* ---------- 코코넛 가게: 주스·칩 만들기 · 코코 사장님께 드리기 ---------- */
 
 const CSAY={hi:['코코넛으로 맛있는 걸 만들어 드릴게요!','어서 오세요~ 오늘 코코넛 잘 주웠어요?','오늘은 뭘 만들어 볼까요? 😋','야자수 아래 코코넛이 통통해졌대요!','주스든 칩이든 맡겨 주세요~ 🥥','바삭한 칩도 시원한 주스도 맡겨요~','벚꽃나무 사이에 예쁜 옷가게가 생겼대요~ 🎀'],vip:['우리 단골님 오셨네요~!','단골님~ 오늘도 반가워요! 💛','역시 우리 단골님! 기다렸어요~','오늘도 맛있게 만들어 볼게요! ✨'],dj:['주스 맡아 둘게요~ 금방 만들게요! 🥤','쓱쓱 갈아 놓을게요, 잠시만요~','시원~하게 만들어 둘게요! 기다려요~'],dc:['칩은 바삭하게 구워야 해서 시간이 걸려요 🍘','맡겨 주세요~ 노릇노릇 구울게요!','고소한 칩 곧 만들어 놓을게요~'],get:['다 됐어요~ 따끈따끈해요! 🎁','짠~ 완성이에요! 고등어 아저씨께 갖다줘요','맛있게 나왔어요! 아저씨가 좋아하실 거예요~'],full:['지금은 손이 모자라요~ 조금만 기다려 줘요! 😅'],ex:['도장 다 모았네요! 미끼로 바꿔 드릴게요 🎁','단골님 덕분에 장사 잘돼요~ 🎉'],wait:['아직 만드는 중이에요~ 조금만요!']};
@@ -3010,7 +3016,7 @@ const ITEMS=[
 const SLOTN={set:'세트',top:'상의',outer:'겉옷',bottom:'하의',shoes:'슈즈',hat:'모자',acc:'소품',bag:'가방'},SLOTS=Object.keys(SLOTN),TIERN=['쉬움','중간','레어'],PRICE=[{nn:150,st:15,star:3},{nn:350,st:35,star:8},{nn:700,st:70,star:15}];
 const clv=()=>{save.cl=save.cl||{own:[],eq:{}};save.cl.own=save.cl.own||[];save.cl.eq=save.cl.eq||{};
  // 예전 저장(모두 '옷' 칸)은 새 칸으로 옮겨요
- const eq=save.cl.eq,o=eq.top&&ITEMS.find(x=>x.id==eq.top);if(o&&o.s!='top'){eq.top=null;if(!eq[o.s])wearOn(eq,o);}
+ const eq=save.cl.eq,o=eq.top&&ITEMS.find(x=>x.id==eq.top);if(o&&o.s!='top'){eq.top=null;wearOn(eq,o);}else if(eq.set&&(eq.top||eq.bottom))eq.set=null;// 옛 버전에서 방금 고른 옷을 살려요
  return save.cl;};
 function wearOn(eq,it){if(it.s=='set')eq.top=eq.bottom=null;else if(it.s=='top'||it.s=='bottom')eq.set=null;eq[it.s]=it.id;return eq;}
 const ITN={};let eqPrev=null;
@@ -3058,7 +3064,7 @@ function bldItem(id){if(ITN[id])return ITN[id];const nodes=[];ITN[id]=nodes;cons
  else if(id=='hood'){const g=shirt(FT('#9fd0ee',128,(c,W,H)=>{c.fillStyle='#ffffff';for(let y=6;y<H;y+=22)c.fillRect(0,y,W,7);}),'#ffffff');out1(add(SP,TC('#8bc2e6'),g,[0,.98,-.16],[.28,.18,.16]),1.04);add(new THREE.TorusGeometry(.19,.03,8,22),TC('#8bc2e6'),g,[0,1.0,.08],null,[PI/2,0,0]);out1(add(SP,TC('#8bc2e6'),g,[0,.4,.31],[.26,.1,.05]),1.04);for(const k of[-1,1]){add(new THREE.CylinderGeometry(.012,.012,.3,6),TC('#ffffff'),g,[k*.07,.8,.33]);add(SP,TC('#ffffff'),g,[k*.07,.64,.34],[.025,.025,.025]);}}
  else if(id=='dress'){const g=shirt(FT('#ffc6d6',128,(c,W,H)=>{c.fillStyle='#ffffff';for(let k=0;k<30;k++){c.beginPath();c.arc((k*37)%W,(k*53)%H,5,0,7);c.fill();}}),'#ffffff');out1(add(new THREE.CylinderGeometry(.3,.55,.4,28),TC('#ffc6d6',FT('#ffc6d6',128,(c,W,H)=>{c.fillStyle='#ffffff';for(let k=0;k<30;k++){c.beginPath();c.arc((k*37)%W,(k*53)%H,5,0,7);c.fill();}})),g,[0,.28,0]),1.03);add(new THREE.TorusGeometry(.31,.03,8,26),TC('#ff8fb0'),g,[0,.47,0],[1.08,1.05,1],[PI/2,0,0]);add(SP,TC('#ff8fb0'),g,[-.06,.47,.32],[.08,.05,.03],[0,0,.4]);add(SP,TC('#ff8fb0'),g,[.06,.47,.32],[.08,.05,.03],[0,0,-.4]);add(new THREE.TorusGeometry(.17,.03,8,22),TC('#ffffff'),g,[0,.99,.04],null,[PI/2,0,0]);}
  else if(id=='knit'){const g=shirt(FT('#f6d9d0',128,(c,W,H)=>{c.fillStyle='#e8a8a0';for(let y=0;y<H;y+=10)c.fillRect(0,y,W,3);c.fillStyle='#ff7f9f';for(let x=24;x<W;x+=48){c.beginPath();c.arc(x-5,52,9,0,7);c.arc(x+5,52,9,0,7);c.moveTo(x-14,56);c.lineTo(x,76);c.lineTo(x+14,56);c.fill();}}),'#ffffff');add(new THREE.TorusGeometry(.2,.05,8,22),TC('#f0b8ae'),g,[0,1.0,.04],null,[PI/2,0,0]);add(new THREE.TorusGeometry(.31,.04,8,26),TC('#f0b8ae'),g,[0,.34,0],[1.08,1.05,1],[PI/2,0,0]);for(const A of arms)nodes.push(add(new THREE.TorusGeometry(.1,.035,8,18),TC('#f0b8ae'),A,[A.userData.s*.11,-.15,.02],null,[PI/2,A.userData.s*.64,0]));}
- else if(id=='overall'){const g=shirt(null,'#ffffff');out1(add(SP,TC('#f6d36b'),g,[0,.42,.04],[.385,.3,.35]),1.03);out1(add(SP,TC('#f6d36b'),g,[0,.66,.31],[.2,.16,.05]),1.04);for(const k of[-1,1]){add(new THREE.CylinderGeometry(.03,.03,.46,8),TC('#f6d36b'),g,[k*.14,.86,.26],null,[.35,0,k*-.12]);add(SP,TC('#e2a93c'),g,[k*.14,.7,.35],[.04,.04,.02]);}add(new THREE.BoxGeometry(.18,.12,.03),TC('#e2a93c'),g,[0,.62,.35]);add(new THREE.BoxGeometry(.6,.02,.04),TC('#e2a93c'),g,[0,.2,.33]);}
+ else if(id=='overall'){const g=shirt(null,'#ffffff');out1(add(SP,TC('#f6d36b'),g,[0,.42,.04],[.385,.3,.35]),1.03).userData.pants=true;out1(add(SP,TC('#f6d36b'),g,[0,.66,.31],[.2,.16,.05]),1.04);for(const k of[-1,1]){add(new THREE.CylinderGeometry(.03,.03,.32,8),TC('#f6d36b'),g,[k*.14,.85,.27],null,[-.5,0,k*-.06]);add(SP,TC('#e2a93c'),g,[k*.14,.7,.35],[.04,.04,.02]);}add(new THREE.BoxGeometry(.18,.12,.03),TC('#e2a93c'),g,[0,.62,.35]);}
  else if(id=='rain'){const g=shirt(null,'#ffd84a');out1(add(SP,TC('#ffcc33'),g,[0,.98,-.16],[.3,.2,.18]),1.04);add(new THREE.TorusGeometry(.2,.03,8,22),TC('#ffcc33'),g,[0,1.0,.08],null,[PI/2,0,0]);for(const y of[.8,.62,.44])add(SP,TC('#e57a2a'),g,[0,y,.34],[.04,.04,.015]);add(new THREE.BoxGeometry(.04,.5,.02),TC('#e8b82a'),g,[0,.62,.34]);for(const k of[-1,1])out1(add(new THREE.BoxGeometry(.13,.12,.04),TC('#ffcc33'),g,[k*.16,.45,.31],null,[0,0,k*.05]),1.05);}
  else if(id=='captain'){const h=mkG(hp,[0,.3,0],[-.1,0,0]);out1(add(new THREE.CylinderGeometry(.4,.43,.2,28),TC('#ffffff'),h,[0,.05,0]),1.03);add(new THREE.CylinderGeometry(.43,.43,.07,28),TC('#2f4590'),h,[0,-.02,0]);out1(add(SP,TC('#ffffff'),h,[0,.15,0],[.42,.08,.4]),1.03);add(new THREE.CylinderGeometry(.2,.2,.02,18),TC('#2f4590'),h,[0,.25,.0],[1,1,.7]);out1(add(SP,TC('#2a3a6e'),h,[0,-.02,.44],[.3,.035,.18],[.2,0,0]),1.04);add(SP,TC('#ffd36b'),h,[0,.06,.43],[.07,.07,.02]);add(new THREE.TorusGeometry(.04,.012,6,12),TC('#e2a93c'),h,[0,.06,.445]);}
  else if(id=='wreath'){const h=mkG(hp,[0,.3,0],[-.1,0,0]);add(new THREE.TorusGeometry(.4,.045,8,32),TC('#6fbf78'),h,[0,.02,0],[1,.95,1],[PI/2,0,0]);for(let k=0;k<12;k++){const a=k/12*PI*2,c=['#ff8fb0','#ffd36b','#ffffff','#c9a8ff','#ff9b7a'][k%5];const fl=mkG(h,[Math.cos(a)*.4,.06,Math.sin(a)*.38],[PI/2-.0,-a+PI/2,0]);for(let q=0;q<5;q++){const b=q/5*PI*2;out1(add(SP,TC(c),fl,[Math.cos(b)*.04,Math.sin(b)*.04,0],[.045,.045,.025]),1.08);}add(SP,TC('#fff1a8'),fl,[0,0,.02],[.025,.025,.02]);if(k%2)add(SP,TC('#5fae6a'),h,[Math.cos(a+.26)*.4,.0,Math.sin(a+.26)*.38],[.08,.03,.04],[0,-a,.3]);}}
@@ -3071,46 +3077,55 @@ function bldItem(id){if(ITN[id])return ITN[id];const nodes=[];ITN[id]=nodes;cons
  else if(id=='bell'){const g=mkG(body);add(new THREE.TorusGeometry(.2,.03,10,24),TC('#e8504a'),g,[0,1.0,.04],null,[PI/2,0,0]);out1(add(SP,TC('#ffd36b'),g,[0,.9,.27],[.075,.075,.075]),1.06);add(new THREE.CylinderGeometry(.04,.04,.01,10),TC('#b88a1c'),g,[0,.87,.335],null,[PI/2,0,0]);add(SP,TC('#b88a1c'),g,[0,.86,.35],[.015,.015,.015]);}
  else if(id=='wings'){const g=mkG(body);for(const k of[-1,1]){out1(add(SP,TC('#ffffff'),g,[k*.3,.76,-.3],[.3,.34,.06],[0,k*.4,k*.5]),1.04);out1(add(SP,TC('#fff4f8'),g,[k*.42,.56,-.3],[.22,.24,.05],[0,k*.4,k*.6]),1.04);}add(new THREE.TorusGeometry(.15,.015,6,20),TC('#ffe27a'),mkG(hp,[0,.62,0],[PI/2,0,0]),[0,0,0]);}
  nodes.forEach(n=>n.visible=false);return nodes;}
-function activeEq(){const eq=Object.assign({},clv().eq);if(eqPrev){for(const k in eqPrev){const it=ITEMS.find(x=>x.id==eqPrev[k]);if(it)wearOn(eq,it);}}return eq;}
-// 겉옷을 상의·세트 위에 입으면 조금 키워서 속옷감이 뚫고 나오지 않게 해요 (조끼는 소매를 숨겨 속 소매가 보이게)
-const LAYER={body:1.1,arm:1.17,cy:.62};
-// 몸을 다 덮는 겉옷(조끼·우비) 밑에서는 속옷 앞쪽의 단추·주머니·끈을 숨겨요
-function layerOuter(eq){const id=eq.outer,cover=id=='vest'||id=='rain',inn=eq.top||eq.set;
- if(inn)for(const m of bldItem(inn)[0].children)if(m.position.z>.2&&m.position.y>.3)m.visible=!cover;
- if(!id)return;const over=!!(eq.top||eq.set);for(const n of bldItem(id)){const u=n.userData;if(!u.ly)u.ly={s:n.scale.clone(),y:n.position.y};const arm=arms.includes(n.parent);
-  n.scale.copy(u.ly.s).multiplyScalar(over?(arm?LAYER.arm:LAYER.body):1);if(!arm)n.position.y=u.ly.y-(over?LAYER.cy*(LAYER.body-1):0);if(arm&&id=='vest')n.visible=!over;}}
-function renderEq(){const eq=activeEq(),ids=Object.values(eq).filter(Boolean);bellyVis();for(const it of ITEMS){const on=ids.includes(it.id);if(on||ITN[it.id])bldItem(it.id).forEach(n=>n.visible=on);}
+function activeEq(){const eq=Object.assign({},clv().eq);if(eqPrev){for(const k in eqPrev){const it=ITEMS.find(x=>x.id==eqPrev[k]);if(it)wearOn(eq,it);}if((eqPrev.top||eqPrev.set)&&!eqPrev.outer)eq.outer=null;/* 겉옷에 가리지 않게 */}return eq;}
+// 겉옷을 상의·세트 위에 입으면 조금 키우고, 목 소품과 등 가방도 그만큼 밖으로 빼요 (조끼는 소매를 숨겨 속 소매가 보이게)
+const LAYER={body:1.1,arm:1.17,cy:.62,front:.09,back:-.04};
+function layerNodes(id,over,dz){for(const n of bldItem(id)){const arm=arms.includes(n.parent);if(!arm&&n.parent!==body)continue;const u=n.userData;if(!u.ly)u.ly={s:n.scale.clone(),p:n.position.clone()};
+  const k=over?(arm?LAYER.arm:LAYER.body):1;n.scale.copy(u.ly.s).multiplyScalar(k);n.position.copy(u.ly.p);if(over&&!arm)n.position.set(u.ly.p.x*k,LAYER.cy+(u.ly.p.y-LAYER.cy)*k,u.ly.p.z*k+dz);}}
+// 몸을 다 덮는 겉옷(조끼·우비) 밑에서는 속옷 앞쪽 장식과 허리·밑단 고리를 숨기고, 멜빵바지는 살짝 줄여요
+function layerOuter(eq){const id=eq.outer,inn=eq.top||eq.set,cover=id=='vest'||id=='rain',over=!!(id&&inn);
+ if(inn){const ns=bldItem(inn);if(ns[0])for(const m of ns[0].children){if(m.position.z>.2||(m.geometry&&m.geometry.type=='TorusGeometry'&&m.position.y<.6))m.visible=!cover;
+   if(m.userData.pants)m.scale.set(.385,.3,.35).multiplyScalar(cover?.88:1);}
+  if(id=='rain')ns.forEach(n=>{if(arms.includes(n.parent))n.visible=false;});}
+ if(id){layerNodes(id,over,0);if(id=='vest')bldItem(id).forEach(n=>{if(arms.includes(n.parent))n.visible=!over;});}
+ if(eq.bag)layerNodes(eq.bag,over,LAYER.back);
+ if(eq.acc)for(const n of bldItem(eq.acc))if(n.parent===body)for(const m of n.children){const u=m.userData;if(u.z0==null)u.z0=m.position.z;if(u.z0>.2)m.position.z=u.z0+(over?LAYER.front:0);}}// 목 소품은 앞쪽 방울·리본만 밖으로
+function renderEq(){const eq=activeEq(),ids=Object.values(eq).filter(Boolean);for(const it of ITEMS){const on=ids.includes(it.id);if(on||ITN[it.id])bldItem(it.id).forEach(n=>n.visible=on);}
  layerOuter(eq);
- if(eq.hat)for(const h of hats)h.visible=false;if(SLOTS.some(k=>k!='hat'&&eq[k])){for(const o in OUTFIT)OUTFIT[o].visible=false;for(const A of arms)A.userData.sl.visible=false;}}
+ // 기본 차림(산책·텃밭·바닷가)은 고른 옷이 없을 때만 보이고, 벗으면 바로 돌아와요
+ const base=!SLOTS.some(k=>k!='hat'&&eq[k]);for(const o in OUTFIT)OUTFIT[o].visible=base&&o==outfit;for(const A of arms)A.userData.sl.visible=base&&outfit=='beach';for(const h of hats)h.visible=!eq.hat&&h.userData.o==outfit;
+ back.visible=!OUTFIT.beach.visible;if(bellyMesh)bellyMesh.visible=!(eq.top||eq.set||eq.outer||OUTFIT.beach.visible||OUTFIT.garden.visible);}
 const _so=setOutfit;setOutfit=function(k){_so(k);renderEq();};
+// 입으면서 저절로 벗겨진 옷 이름
+function wearMsg(eq,it){const b=['set','top','bottom'].filter(k=>k!=it.s).map(k=>eq[k]);wearOn(eq,it);const n=b.filter(id=>id&&!Object.values(eq).includes(id)).map(id=>(ITEMS.find(x=>x.id==id)||{}).n).filter(Boolean);return n.length?' ('+J(n.join(', '),'은','는')+' 벗었어요)':'';}
 const owned=id=>clv().own.includes(id);
 let CLS={mode:'shop',sel:null,say:null,slot:'all'};
-{const st=document.createElement('style');st.textContent='.clt{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}#potCard .clt button{flex:none;width:auto;min-height:36px;margin:0;padding:4px 12px;white-space:nowrap;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:inherit;font:inherit}#potCard .clt button.on{background:rgba(255,230,150,.45)}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='.clt{width:0;min-width:100%;box-sizing:border-box;display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}#potCard .clt button{flex:none;width:auto;min-height:calc(36px/var(--us,1));margin:0;padding:4px 14px;white-space:nowrap;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:inherit;font:inherit}#potCard .clt button.on{background:rgba(255,230,150,.45)}';document.head.appendChild(st);}
 function openCloset(mode){CLS.mode=mode||CLS.mode;if(SHI.on&&CLS.mode=='shop'){FC.open();return;}const c=clv(),eq=c.eq;const shop=CLS.mode=='shop';
  if(shop){try{p.yaw=cam.yaw;p.speed=0;}catch(e){}}
  const SAY=['어서 와요~ 리본 양장점이에요 🎀','마음에 드는 옷 입어 보세요~','센스 있으시네요! ✨','이 색은 요즘 마을에서 인기예요~'];
  const it=CLS.sel?ITEMS.find(x=>x.id==CLS.sel):null;let h='<h3>'+(shop?'🎀 리본 양장점':'👗 내 옷장')+'</h3><div class="cnt">🪙 '+NN()+' · 🐾 도장 '+stampBal()+' · ⭐ '+STAR()+'</div>';
  if(shop)h+='<div class="sub2" style="margin:0 0 6px">시암: "'+(CLS.say||cPick(SAY))+'"</div>';
- h+='<div class="rows" style="display:flex;gap:6px"><button data-c="cl:tab:shop" style="'+(shop?'background:rgba(255,230,150,.45)':'')+'"><span>🎀 옷 구경</span></button><button data-c="cl:tab:own" style="'+(!shop?'background:rgba(255,230,150,.45)':'')+'"><span>👗 내 옷장</span></button></div>';
+ h+='<div class="rows" style="display:flex;gap:6px"><button data-c="cl:tab:shop" style="'+(shop?'background:rgba(255,230,150,.45)!important':'')+'"><span>🎀 옷 구경</span></button><button data-c="cl:tab:own" style="'+(!shop?'background:rgba(255,230,150,.45)!important':'')+'"><span>👗 내 옷장</span></button></div>';
  if(it){const pr=PRICE[it.t],has=owned(it.id),on=eq[it.s]==it.id||(eqPrev&&eqPrev[it.s]==it.id);h+='<div class="sub2" style="margin:8px 0 2px"><b>'+it.e+' '+it.n+'</b> · '+SLOTN[it.s]+' · '+TIERN[it.t]+'<br>'+it.d+'</div>';
   if(has||!shop)h+='<div class="rows"><button class="best" data-c="cl:eq:'+it.id+'"><b>'+(eq[it.s]==it.id?'🧥':'✅')+'</b><span>'+(eq[it.s]==it.id?'벗기':'입기')+'</span></button></div>';
   else h+='<div class="rows"><button data-c="cl:buy:'+it.id+':nn"'+(NN()<pr.nn?' disabled':'')+'><b>🪙</b><span>냥냥으로 사기 <small>'+pr.nn+' 냥냥</small></span></button><button data-c="cl:buy:'+it.id+':st"'+(stampBal()<pr.st?' disabled':'')+'><b>🐾</b><span>도장으로 사기 <small>도장 '+pr.st+'개</small></span></button><button data-c="cl:buy:'+it.id+':star"'+(STAR()<pr.star?' disabled':'')+'><b>⭐</b><span>별조각으로 사기 <small>별조각 '+pr.star+'개'+(STAR()<pr.star?' · 별조각 충전은 준비 중이에요':'')+'</small></span></button></div>';}
  const mine=shop?ITEMS:ITEMS.filter(x=>owned(x.id)),list=mine.filter(x=>CLS.slot=='all'||x.s==CLS.slot);
  h+='<div class="clt">'+['all',...SLOTS].map(k=>'<button data-c="cl:slot:'+k+'"'+(CLS.slot==k?' class="on"':'')+'>'+(k=='all'?'전체':SLOTN[k]+(eq[k]?' ✔':''))+'</button>').join('')+'</div>';
- h+='<div class="rows">'+(list.length?list.map(x=>{const st=eq[x.s]==x.id?' ✔ 입는 중':owned(x.id)?' · 보유':' · '+TIERN[x.t];return '<button data-c="cl:sel:'+x.id+'" style="min-height:40px'+(CLS.sel==x.id?';outline:2px solid rgba(255,230,150,.9)':'')+'"><b style="font-size:24px">'+x.e+'</b><span>'+x.n+' <small>'+SLOTN[x.s]+st+'</small></span></button>';}).join(''):'<div class="sub2">'+(CLS.slot!='all'&&!ITEMS.some(x=>x.s==CLS.slot)?SLOTN[CLS.slot]+' 칸은 새 옷을 준비하고 있어요 🎀':'아직 가진 '+(CLS.slot=='all'?'옷이':SLOTN[CLS.slot]+' 옷이')+' 없어요. 리본 양장점에서 골라 봐요!')+'</div>')+'</div>';
+ h+='<div class="rows">'+(list.length?list.map(x=>{const st=eq[x.s]==x.id?' ✔ 입는 중':owned(x.id)?' · 보유':' · '+TIERN[x.t];return '<button data-c="cl:sel:'+x.id+'" style="min-height:40px'+(CLS.sel==x.id?';outline:2px solid rgba(255,230,150,.9)':'')+'"><b style="font-size:24px">'+x.e+'</b><span>'+x.n+' <small>'+SLOTN[x.s]+st+'</small></span></button>';}).join(''):'<div class="sub2">'+(CLS.slot!='all'&&!ITEMS.some(x=>x.s==CLS.slot)?SLOTN[CLS.slot]+' 칸은 새 옷을 준비하고 있어요 🎀':'아직 가진 '+(CLS.slot=='all'?'옷이':J(SLOTN[CLS.slot],'이','가'))+' 없어요. 리본 양장점에서 골라 봐요!')+'</div>')+'</div>';
  h+='<button class="ex" data-c="cl:off">모두 벗기</button><button class="sub" style="margin-left:6px">닫기</button>';
- const ot=potIn.querySelector('.clt'),sl=ot?ot.scrollLeft:0;potIn.innerHTML=h;potEl.hidden=false;potIn.querySelector('.clt').scrollLeft=sl;renderEq();}
+ const ot=potIn.querySelector('.clt'),sl=ot?ot.scrollLeft:0;potIn.innerHTML=h;potEl.hidden=false;potIn.querySelector('.clt').scrollLeft=sl;if(CLS.up){CLS.up=0;potIn.scrollTop=0;}renderEq();}
 function nnAct(a){const P=a.split(':');
  if(P[0]=='s'){sellDo(P[1],P.slice(2).join(':'));P[1]=='farm'?openFarm():openGift();return;}
  if(P[0]=='sa'){sellDo(P[1],null);P[1]=='farm'?openFarm():openGift();return;}
  if(P[0]=='cl'){const c=clv();
   if(P[1]=='tab'){CLS.mode=P[2];CLS.sel=null;eqPrev=null;}
   else if(P[1]=='slot'){CLS.slot=P[2];CLS.sel=null;eqPrev=null;}
-  else if(P[1]=='sel'){CLS.sel=P[2];const it=ITEMS.find(x=>x.id==P[2]);eqPrev={};eqPrev[it.s]=it.id;CLS.say=cPick(['잘 어울려요~! ✨','와~ 그거 정말 예뻐요!','입어 보니 어때요? 🎀']);}
-  else if(P[1]=='eq'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&owned(it.id)){if(c.eq[it.s]==it.id)c.eq[it.s]=null;else wearOn(c.eq,it);eqPrev=null;SFX.play('pick');toast(c.eq[it.s]?it.e+' '+it.n+' 입었어요!':it.n+' 벗었어요');persist();}}
+  else if(P[1]=='sel'){CLS.sel=P[2];CLS.up=1;const it=ITEMS.find(x=>x.id==P[2]);eqPrev={};eqPrev[it.s]=it.id;CLS.say=cPick(['잘 어울려요~! ✨','와~ 그거 정말 예뻐요!','입어 보니 어때요? 🎀']);}
+  else if(P[1]=='eq'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&owned(it.id)){let off='';if(c.eq[it.s]==it.id)c.eq[it.s]=null;else off=wearMsg(c.eq,it);eqPrev=null;SFX.play('pick');toast(c.eq[it.s]?it.e+' '+it.n+' 입었어요!'+off:it.n+' 벗었어요');persist();}}
   else if(P[1]=='off'){c.eq={};eqPrev=null;persist();}
   else if(P[1]=='buy'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&!owned(it.id)){const pr=PRICE[it.t],w=P[3];let ok=false;if(w=='nn'&&NN()>=pr.nn){save.nn=NN()-pr.nn;ok=true;}else if(w=='st'&&stampBal()>=pr.st){save.cstb=stampBal()-pr.st;ok=true;}else if(w=='star'&&STAR()>=pr.star){save.stars=STAR()-pr.star;ok=true;}
-   if(ok){c.own.push(it.id);wearOn(c.eq,it);eqPrev=null;SFX.play('catch');toast('🎀 '+it.e+' '+it.n+' 샀어요! 바로 입었어요');CLS.say=cPick(['고마워요~ 또 오세요! 💕','정말 잘 어울려요!!','센스 최고예요! ✨']);persist();hud();}}}
+   if(ok){c.own.push(it.id);const off=wearMsg(c.eq,it);eqPrev=null;SFX.play('catch');toast('🎀 '+it.e+' '+it.n+' 샀어요! 바로 입었어요'+off);CLS.say=cPick(['고마워요~ 또 오세요! 💕','정말 잘 어울려요!!','센스 최고예요! ✨']);persist();hud();}}}
   openCloset();return;}}
 /* 건물 · NPC */
 function mkCatNpc(par,o){const N=new THREE.Group();par.add(N);const fur=TM(o.fur),pt=TM(o.point||o.fur);
@@ -3322,7 +3337,8 @@ const FC={sel:null,tab:'all',idx:0,say:'',mirror:null,card:null,ui:null};
 #fc .body{flex-direction:row;gap:12px}#fc .ls{flex:1;flex-wrap:wrap;overflow-y:auto;overflow-x:hidden;max-height:60vh;align-content:flex-start;gap:7px}
 #fc .t{width:96px;height:84px;padding:4px 2px;border-radius:16px}#fc .t i{font-size:28px}#fc .t b{font-size:14px}#fc .t small{font-size:12px}
 #fc .det{width:230px;flex:none;justify-content:flex-end}#fc .say{font-size:16px}#fc .ds{font-size:14px}#fc .bt{padding:6px 12px;font-size:16px}#fc .bt.big{font-size:17px}#fc .ac{flex-direction:column;align-items:stretch}
-#ftui .fsay{top:50px;font-size:16px;padding:5px 12px}#ftui .fside{top:90px;font-size:14px;padding:5px 10px;right:8px}#ftui .fnm{bottom:62px;font-size:16px}#ftui .bt{padding:6px 12px;font-size:16px}#ftui .fbar{bottom:10px;gap:6px}}`;
+#ftui .fsay{top:50px;font-size:16px;padding:5px 12px}#ftui .fside{top:90px;font-size:14px;padding:5px 10px;right:8px}#ftui .fnm{bottom:62px;font-size:16px}#ftui .bt{padding:6px 12px;font-size:16px}#ftui .fbar{bottom:10px;gap:6px}#fc .det{overflow-y:auto;justify-content:flex-start}}
+@media (max-width:640px){#ftui .bt{padding:6px 8px;font-size:14px}#ftui .fbar{gap:4px;max-width:98vw}}`;
  document.head.appendChild(st);
  FC.card=document.createElement('div');FC.card.id='fc';FC.card.hidden=true;document.body.appendChild(FC.card);
  FC.ui=document.createElement('div');FC.ui.id='ftui';FC.ui.hidden=true;document.body.appendChild(FC.ui);}
@@ -3344,7 +3360,7 @@ FC.render=function(){const tb=FC.card.querySelector('.tabs'),tl=tb?tb.scrollLeft
  FC.card.innerHTML=h;const n=FC.card.querySelector('.ls');if(n){n.scrollLeft=sl;n.scrollTop=st;}FC.card.querySelector('.tabs').scrollLeft=tl;};
 FC.card.addEventListener('click',e=>{e.stopPropagation();if(e.target===FC.card){FC.close();return;}const b=e.target.closest('button');if(!b||!b.dataset.f)return;const P=b.dataset.f.split(':');
  if(P[0]=='close')FC.close();
- else if(P[0]=='tab'){FC.tab=P[1];FC.render();}
+ else if(P[0]=='tab'){FC.tab=P[1];if(FC.tab!='all'&&!ITEMS.some(x=>x.id==FC.sel&&x.s==FC.tab))FC.sel=null;FC.render();}
  else if(P[0]=='sel'){FC.sel=P[1];FC.say=cPick(['잘 어울릴 것 같아요~! ✨','와~ 그거 정말 예뻐요!','탈의실에서 입어 보면 더 좋아요 🎀']);FC.render();}
  else if(P[0]=='buy'&&FC.sel){CLS.mode='shop';nnAct('cl:buy:'+FC.sel+':'+P[1]);FC.say=CLS.say||'';}
  else if(P[0]=='fit')FC.enterFit();});
@@ -3361,10 +3377,10 @@ FC.rfit=function(){const it=ITEMS[FC.idx],c=clv(),eq=c.eq,has=owned(it.id),pr=PR
  FC.ui.innerHTML='<div class="fsay">시암: "'+FC.siam()+'"</div><div class="fside"><b>입고 있는 옷</b><br>'+(worn.length?worn.join('<br>'):'아직 없어요')+'</div><div class="fnm">'+it.e+' '+it.n+' · '+SLOTN[it.s]+' · '+(has?'보유':'🪙 '+pr.nn)+'</div><div class="fbar"><button class="bt" data-g="prev">◀ 이전 옷</button>'+main+'<button class="bt" data-g="next">다음 옷 ▶</button><button class="bt" data-g="out">🚪 나가기</button></div>';};
 FC.ui.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!b.dataset.g)return;const P=b.dataset.g.split(':'),it=ITEMS[FC.idx];
  if(P[0]=='prev'||P[0]=='next'){FC.idx=(FC.idx+(P[0]=='next'?1:ITEMS.length-1))%ITEMS.length;FC.say=cPick(['잘 어울려요~! ✨','와~ 그거 정말 예뻐요!','다른 것도 입어 볼까요? 🎀','거울 한번 봐요~ 💕']);SFX.play('pick');FC.pv();}
- else if(P[0]=='eq'){nnAct('cl:eq:'+it.id);eqPrev={};eqPrev[it.s]=it.id;renderEq();FC.mir();FC.say=cPick(['정말 잘 어울려요!!','센스 최고예요! ✨']);FC.rfit();}
+ else if(P[0]=='eq'){nnAct('cl:eq:'+it.id);eqPrev=null;if(owned(it.id)&&clv().eq[it.s]==it.id)eqPrev={[it.s]:it.id};renderEq();FC.mir();FC.say=cPick(['정말 잘 어울려요!!','센스 최고예요! ✨']);FC.rfit();}
  else if(P[0]=='buy'){nnAct('cl:buy:'+it.id+':'+P[1]);eqPrev={};eqPrev[it.s]=it.id;renderEq();FC.mir();FC.rfit();}
  else if(P[0]=='out')FC.exitFit();});
-FC.enterFit=function(){FC.card.hidden=true;const i=ITEMS.findIndex(x=>x.id==FC.sel);FC.idx=i<0?0:i;
+FC.enterFit=function(){FC.card.hidden=true;CLS.mode='shop';const i=ITEMS.findIndex(x=>FC.sel?x.id==FC.sel:x.s==FC.tab);FC.idx=i<0?0:i;
  trans(()=>{const g=SHI.fitG;SHI.inFit=true;p.x=SHI.IX+g.position.x;p.z=g.position.z+.45;p.y=0;p.yaw=PI;p.speed=0;p.sit=false;cam.yaw=0;cam.pitch=.2;goal=null;FC.curt(true);FC.say='';FC.ui.hidden=false;SFX.play('pick');FC.pv();});};
 FC.exitFit=function(){trans(()=>{const g=SHI.fitG;SHI.inFit=false;eqPrev=null;renderEq();FC.mir();FC.curt(false);FC.ui.hidden=true;p.x=SHI.IX+g.position.x;p.z=g.position.z+1.8;p.yaw=0;p.speed=0;cam.yaw=PI;cam.pitch=.2;goal=null;FC.say='';SFX.play('pick');});};
 /* 텃밭 장터 */
@@ -3380,7 +3396,7 @@ FC.exitFit=function(){trans(()=>{const g=SHI.fitG;SHI.inFit=false;eqPrev=null;re
  rects.push({x0:FX-.6,x1:FX+.6,z0:FZ-1.1,z1:FZ+1.1});window.__FM={FX,FZ};}
 
 window.__pay=payRewards;window.__daily=dailyCheck;
-{const wb=$('#wardBtn');if(wb)wb.addEventListener('click',()=>{if(!OUT.on){toast('밖에 나가서 갈아입을 수 있어요 👗');return;}openCloset('own');});}
+{const wb=$('#wardBtn');if(wb)wb.addEventListener('click',()=>{if(!OUT.on){toast('밖에 나가서 갈아입을 수 있어요 👗');return;}if(SHI.inFit){toast('지금은 탈의실이에요. 아래 버튼으로 입어 봐요 🪞');return;}openCloset('own');});}
 function usePotionO(o){if(!o.c||!(o.s>0&&o.s<o.c.R)||save.pt<potCost(o))return;save.pt-=potCost(o);o.s++;o.wet=0;o.t=NOW();orchBuild(o);orchIcons();persist();SFX.play('pick');toast(o.s>=o.c.R?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 단숨에 열매가 열렸어요!':o.s==o.c.R-1?'🧪 '+o.c.e+' '+J(o.c.n,'이','가')+' 꽃을 활짝 피웠어요!':'🧪 '+o.c.e+' '+o.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
 function usePotion(pl){if(save.pt<1||!(pl.s>0&&pl.s<pl.c.R))return;save.pt--;pl.s++;pl.wet=0;if(isRipe(pl))pl.gold=Math.random()<.03?1:0;buildCrop(pl);soilLook(pl);plotIcons();persist();SFX.play('pick');
  toast(isRipe(pl)?'🧪 '+pl.c.e+' '+J(pl.c.n,'이','가')+' 단숨에 다 자랐어요!':'🧪 '+pl.c.e+' '+pl.c.n+' 다음 단계로 쑥! 자랐어요');hud();openPot();}
@@ -3415,7 +3431,7 @@ function warmStep(now){if(warmed||!window.__warmOn||OUT.on||hide)return;if(now-w
 let warmed=false;function warmOut(){if(warmed)return;warmed=true;try{const fl=[];S.traverse(o=>{if(o.frustumCulled){fl.push(o);o.frustumCulled=false;}});renderer.render(S,ocam);fl.forEach(o=>o.frustumCulled=true);}catch(e){}}
 function enter(){trans(()=>{Object.assign(trip,{harvest:0,fish:0,best:0,shells:0});while(pailFish.length)myPail.remove(pailFish.pop());myPail.visible=false;OUT.saved={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist};cam.yaw=PI;cam.pitch=.2;OUT.on=true;p.x=0;p.z=2.4;p.y=0;p.yaw=0;p.speed=0;p.act=null;p.sit=false;oc.yaw=PI;oc.cd=2.6;outfit='';setOutfit('path');zone='path';
  document.body.classList.add('outside');$('#hideBtn').textContent='';$('#panel').hidden=true;ambSync(true);hud();toast('밖으로 나왔어요! 텃밭은 오른쪽, 바닷가는 앞쪽이에요 🌿');if(window.__daily)setTimeout(window.__daily,2500);if(!save.tipOut){save.tipOut=1;persist();setTimeout(()=>OUT.on&&toast('👆 가고 싶은 땅을 톡 누르면 그곳까지 걸어가요'),4200);setTimeout(()=>{if(!OUT.on)return;toast('📍 오른쪽 위 버튼으로 텃밭·바닷가·부두에 바로 갈 수 있어요');const b=$('#goBtn');b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),6000);},9000);}warmOut();});}
-function exit(){try{SFX.loop('rain',false);}catch(e){}try{prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');$('#titleChip b').textContent='냥심당 마을';}catch(e){}if(F.on)stopFish();trans(()=>{OUT.on=false;$('#info').hidden=true;try{$('#titleChip b').textContent='냥심당 마을';prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');}catch(e){}if(OUT.saved)Object.assign(cam,OUT.saved);document.body.classList.remove('outside');window.__backInside&&__backInside();if(trip.harvest+trip.fish+trip.shells){const c=fCard;c.querySelector('.em').textContent='🏡';c.querySelector('h3').textContent='오늘의 나들이';c.querySelector('.sz').textContent=[trip.harvest?'🧺 수확 '+trip.harvest+'개':'',trip.fish?'🐟 물고기 '+trip.fish+'마리'+(trip.best?' (최고 '+trip.best+'cm)':''):'',trip.shells?'🐚 조개 '+trip.shells+'개':''].filter(Boolean).join(' · ');c.querySelector('.nw').textContent='';c.querySelector('.say').textContent='랙돌이 뿌듯한 얼굴로 집에 돌아왔어요';c.querySelector('.go').textContent='좋아요';c.querySelector('.sub').hidden=true;c.hidden=false;}SFX.amb(['bgm','birds','wind']);});}
+function exit(){try{SFX.loop('rain',false);}catch(e){}try{prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');$('#titleChip b').textContent='냥심당 마을';}catch(e){}if(F.on)stopFish();trans(()=>{shopReset();OUT.on=false;$('#info').hidden=true;try{$('#titleChip b').textContent='냥심당 마을';prompt.classList.remove('mini');pBtn.hidden=false;$('#hideBtn').classList.remove('glowY');}catch(e){}if(OUT.saved)Object.assign(cam,OUT.saved);document.body.classList.remove('outside');window.__backInside&&__backInside();if(trip.harvest+trip.fish+trip.shells){const c=fCard;c.querySelector('.em').textContent='🏡';c.querySelector('h3').textContent='오늘의 나들이';c.querySelector('.sz').textContent=[trip.harvest?'🧺 수확 '+trip.harvest+'개':'',trip.fish?'🐟 물고기 '+trip.fish+'마리'+(trip.best?' (최고 '+trip.best+'cm)':''):'',trip.shells?'🐚 조개 '+trip.shells+'개':''].filter(Boolean).join(' · ');c.querySelector('.nw').textContent='';c.querySelector('.say').textContent='랙돌이 뿌듯한 얼굴로 집에 돌아왔어요';c.querySelector('.go').textContent='좋아요';c.querySelector('.sub').hidden=true;c.hidden=false;}SFX.amb(['bgm','birds','wind']);});}
 const prompt=$('#prompt'),pText=$('#prompt span'),pBtn=$('#prompt button');let curN=null;
 pBtn.addEventListener('click',()=>{if(OUT.on)doAct(curN);});
 const b2=$('#prompt .b2');b2.addEventListener('click',()=>{if(OUT.on&&curN&&curN.k2)doAct(Object.assign({},curN,{k:curN.k2}));});
@@ -3787,7 +3803,7 @@ S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isInstancedMesh||!o.frustumCulled
  const s=new THREE.Sphere();bx.getBoundingSphere(s);s.radius+=gr*ms;gq.boundingSphere=s;o.geometry=gq;});
 /* 빠른 이동: 📍 버튼 → 가고 싶은 곳을 고르면 살짝 어두워졌다가 그곳에 도착해요 */
 const WARP={door:[0,2.4,0,0],garden:[-9.6,3.0,0,0],orchard:[OX,OZ+6.8,0,PI],beach:[2,18.2,0,0],pier:[PX,PZ1-2.6,PY,0]};
-function warp(k){if(k=='home'){if(OUT.on)exit();return;}const w=WARP[k];if(!w)return;if(!OUT.on){enter();setTimeout(()=>warp(k),1100);return;}if(F.on)stopFish();trans(()=>{goal=null;p.sit=false;p.act=null;p.speed=0;p.vy=0;p.ground=true;p.x=w[0];p.z=w[1];p.y=w[2];p.yaw=w[3];cam.yaw=w[3]+PI;oc.cd=3;});SFX.play('pick');}
+function warp(k){if(k=='home'){if(OUT.on)exit();return;}const w=WARP[k];if(!w)return;if(!OUT.on){enter();setTimeout(()=>warp(k),1100);return;}if(F.on)stopFish();trans(()=>{shopReset();goal=null;p.sit=false;p.act=null;p.speed=0;p.vy=0;p.ground=true;p.x=w[0];p.z=w[1];p.y=w[2];p.yaw=w[3];cam.yaw=w[3]+PI;oc.cd=3;});SFX.play('pick');}
 {const gs=document.getElementById('goSheet');document.getElementById('goBtn').addEventListener('click',e=>{e.stopPropagation();gs.hidden=!gs.hidden;});
  document.getElementById('goBtn').addEventListener('click',()=>{gs.querySelector('[data-go=home]').style.display=OUT.on?'':'none';gs.querySelector('[data-go=door]').textContent=OUT.on?'🏡 집 앞':'🚪 밖으로 나가기 (집 앞)';window.__skyTxt&&window.__skyTxt();},true);
  gs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.sky){setSky(b.dataset.sky);return;}if(b&&b.dataset.book){gs.hidden=true;openBook();return;}gs.hidden=true;if(b&&b.dataset.go)warp(b.dataset.go);});}
