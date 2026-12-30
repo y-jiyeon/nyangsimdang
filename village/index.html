@@ -2822,7 +2822,7 @@ function nearest(){if(SHI.on)return shopNear();let best=null,bd=1e9;const chk=(d
   chk(on?-1:d-.3,on?(p.lie?{k:'matsit',m,l:'일어나 앉기',q:'🏖️ 돗자리에 누워 쉬는 중… 스르르',k2:'matup',l2:'일어나기'}:{k:'matlie',m,l:'눕기',q:'🏖️ 돗자리에 앉아 바다 구경 중',k2:'matup',l2:'일어나기'}):{k:'matsit',m,l:'앉기',q:'🏖️ 돗자리에서 쉬어갈까요?',k2:'matlie',l2:'눕기'});}}
  orchNear(chk);
  if(window.__CL){const d=Math.hypot(p.x-__CL.CX,p.z-(__CL.CZ+__CL.D/2+1.0));if(d<1.5)chk(d,{k:'shopin',l:'들어가기 🚪',q:'🎀 시암: "어서 와요~ 리본 양장점이에요! 들어와 봐요"'});}
- if(window.__FM){const d=Math.hypot(p.x-(__FM.FX-1.3),p.z-__FM.FZ);if(d<1.5)chk(d,{k:'farm',l:'채소 팔기 🥕',q:'🥕 몽실 상인: "싱싱한 채소 사요~"'});}
+ if(window.__FM){const d=Math.hypot(p.x-(__FM.FX-1.3),p.z-__FM.FZ);if(d<1.5)chk(d,{k:'farm',l:'채소·과일 팔기 🥕',q:'🥕 몽실 상인: "싱싱한 채소랑 과일 사요~"'});}
  {const d=Math.hypot(p.x-HUT.x,p.z-(HUT.z+2.3));if(d<1.7){const op=shopOpen();chk(d,{k:'cshop',l:op?'가게 구경하기':'가게 앞',q:op?'🥥 코코 사장님: "'+['어서 오세요~ 코코넛 있어요?','오늘도 와 줬네요~ 반가워요!','코코넛 가게 구경하고 가요~','시원한 주스 있어요~ 🥤'][Math.floor(NOW()/30000)%4]+'"':'🌙 코코넛 가게는 쉬고 있어요… 아침에 다시 와요'});}}
  return bd<1.2?best:null;}
 const SH_EM={'성게 껍데기':'✴️','무지개 조개':'🌈','무지개 소라':'🐚','오팔 진주':'🦪','흑진주':'🖤','오로라 펄진주':'🔮','분홍 조개':'🐚','하얀 조개':'🐚','노란 소라':'🐚','바다 유리':'💎','불가사리':'⭐','가리비':'🦪'};
@@ -3036,19 +3036,20 @@ setInterval(()=>{if(!potEl.hidden&&potIn.querySelector('[data-c="dj"]')&&shopOpe
 
 /* ===== 냥냥(재화) · 판매 · 리본 양장점(옷 상점) · 옷장 ===== */
 function NN(){return save.nn|0;}function STAR(){return save.stars|0;}
-const CPRICE={lettuce:2,carrot:3,strawberry:4,tomato:4,eggplant:5,corn:7,pumpkin:6,watermelon:9,lemon:3,olive:8},FPRICE=[0,2,5,12,30,80],SPRICE=[0,2,6,15,35,90];
+const CPRICE={lettuce:2,carrot:3,strawberry:4,tomato:4,eggplant:5,corn:7,pumpkin:6,watermelon:9,lemon:3,olive:8},RPRICE={mikan:3,apple:5,pear:6,grape:9},FPRICE=[0,2,5,12,30,80],SPRICE=[0,2,6,15,35,90];
 function dailyCheck(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(save.dly==k)return;const y=new Date(d.getTime()-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();save.dst=save.dly==yk?(save.dst|0)+1:1;save.dly=k;const day=((save.dst-1)%7)+1,amt=day==7?30:10;save.nn=NN()+amt;persist();hud();setTimeout(()=>toast('🎁 오늘 첫 접속 선물! 🪙 냥냥 +'+amt+(day==7?' (7일 보너스!)':' · 연속 '+day+'일째')),600);}
 function payRewards(){try{const sb=save.shellBook||{},gd=save.gold||{},cb=save.cropBook||{};const fG=FISH.filter(f=>save.book&&save.book[f.id]).length,sG=SHELLS.filter(t=>sb[t.n]).length,cG=CROPS.filter(c=>cb[c.id]||save.inv[c.id]||gd[c.id]).length;
  const lv=(L,n)=>L.filter(q=>n>=q[0]).length;const dx=fG+sG+cG,tl=lv(FI_TITLES,fG)+lv(CR_TITLES,cG)+lv(SH_TITLES,sG);
  if(save.dxp==null){save.dxp=dx;save.ttp=tl;return;}let g=0,m=[];if(dx>save.dxp){g+=(dx-save.dxp)*5;m.push('도감 새 친구 +'+(dx-save.dxp)*5);save.dxp=dx;}if(tl>save.ttp){g+=(tl-save.ttp)*30;m.push('새 칭호 +'+(tl-save.ttp)*30);save.ttp=tl;}
  if(g>0){save.nn=NN()+g;setTimeout(()=>toast('🪙 '+m.join(' · ')+' 냥냥'),900);}}catch(e){}}
 /* 판매 */
-function sellList(kind){const rows=[];if(kind=='farm'){for(const c of CROPS){const n=save.inv[c.id]|0;if(n>0)rows.push({key:c.id,e:c.e,n:c.n,q:n,p:CPRICE[c.id]||2});const gn=(save.gold&&save.gold[c.id])|0;if(gn>0)rows.push({key:'g_'+c.id,e:'✨'+c.e,n:'황금 '+c.n,q:gn,p:(CPRICE[c.id]||2)*5});}}
- else{for(const f of FISH){const n=(save.fsh&&save.fsh[f.id])|0;if(n>0)rows.push({key:'f_'+f.id,e:f.e,n:f.n,q:n,p:FPRICE[f.r||1]});}for(const t of SHELLS){const n=(save.shs&&save.shs[t.n])|0;if(n>0)rows.push({key:'s_'+t.n,e:SH_EM[t.n]||'🐚',n:t.n,q:n,p:SPRICE[t.r||1]});}}return rows;}
+function sellList(kind){const rows=[];if(kind=='farm'){for(const c of CROPS){const n=save.inv[c.id]|0;if(n>0)rows.push({key:c.id,e:c.e,n:c.n,q:n,p:CPRICE[c.id]||2});const gn=(save.gold&&save.gold[c.id])|0;if(gn>0)rows.push({key:'g_'+c.id,e:'✨'+c.e,n:'황금 '+c.n,q:gn,p:(CPRICE[c.id]||2)*5});}
+  const fr=save.fruit||{};for(const c of FRUITS){const n=fr[c.id]|0,p=RPRICE[c.id]||3;if(n>0)rows.push({key:'r_'+c.id,e:c.e,n:c.n,q:n,p});const m=c.rid?fr[c.rid]|0:0;if(m>0)rows.push({key:'r_'+c.rid,e:c.re,n:c.rn,q:m,p:p*5});}}
+ else{for(const f of FISH){if(f.chest)continue;/* 보물상자는 미끼만 줘요 */const n=(save.fsh&&save.fsh[f.id])|0;if(n>0)rows.push({key:'f_'+f.id,e:f.e,n:f.n,q:n,p:FPRICE[f.r||1]});}for(const t of SHELLS){const n=(save.shs&&save.shs[t.n])|0;if(n>0)rows.push({key:'s_'+t.n,e:SH_EM[t.n]||'🐚',n:t.n,q:n,p:SPRICE[t.r||1]});}}return rows;}
 function sellRowsHtml(kind){const rows=sellList(kind);if(!rows.length)return '<div class="sub2">팔 수 있는 게 아직 없어요</div>';const tot=rows.reduce((a,r)=>a+r.q*r.p,0);return '<div class="rows">'+rows.map(r=>'<button data-c="s:'+kind+':'+r.key+'"><b>'+r.e+'</b><span>'+r.n+' ×'+r.q+' <small>개당 🪙'+r.p+' · 모두 팔면 🪙'+r.q*r.p+'</small></span></button>').join('')+'<button class="best" data-c="sa:'+kind+'"><b>🪙</b><span>전부 팔기 <small>🪙 '+tot+' 냥냥</small></span></button></div>';}
-function sellDo(kind,key){const rows=sellList(kind),all=key==null;let tot=0;for(const r of rows){if(!all&&r.key!=key)continue;tot+=r.q*r.p;if(kind=='farm'){if(r.key.startsWith('g_'))save.gold[r.key.slice(2)]=0;else save.inv[r.key]=0;}else if(r.key.startsWith('f_'))save.fsh[r.key.slice(2)]=0;else save.shs[r.key.slice(2)]=0;}
+function sellDo(kind,key){const rows=sellList(kind),all=key==null;let tot=0;for(const r of rows){if(!all&&r.key!=key)continue;tot+=r.q*r.p;if(kind=='farm'){if(r.key.startsWith('g_'))save.gold[r.key.slice(2)]=0;else if(r.key.startsWith('r_'))save.fruit[r.key.slice(2)]=0;else save.inv[r.key]=0;}else if(r.key.startsWith('f_'))save.fsh[r.key.slice(2)]=0;else save.shs[r.key.slice(2)]=0;}
  if(tot>0){save.nn=NN()+tot;SFX.play('catch');toast('🪙 냥냥 +'+tot+' · 지금 '+NN()+' 냥냥');persist();hud();}}
-function openFarm(){const SAY=['어서 와요~ 싱싱한 채소 사요!','오늘 수확은 어땠어요? 🥕','좋은 건 비싸게 쳐 드릴게요~','황금 작물은 특별히 5배! ✨'];potIn.innerHTML='<h3>🥕 텃밭 장터</h3><div class="cnt">🪙 냥냥 '+NN()+'</div><div class="sub2" style="margin:0 0 6px">몽실 상인: "'+(cocoLine||cPick(SAY))+'"</div>'+sellRowsHtml('farm')+'<button class="sub">닫기</button>';cocoLine=null;potEl.hidden=false;}
+function openFarm(){const SAY=['어서 와요~ 싱싱한 채소랑 과일 사요!','오늘 수확은 어땠어요? 🥕','좋은 건 비싸게 쳐 드릴게요~','황금 작물이랑 특별한 과일은 5배! ✨'];potIn.innerHTML='<h3>🥕 텃밭 장터</h3><div class="cnt">🪙 냥냥 '+NN()+'</div><div class="sub2" style="margin:0 0 6px">몽실 상인: "'+(cocoLine||cPick(SAY))+'"</div>'+sellRowsHtml('farm')+'<button class="sub">닫기</button>';cocoLine=null;potEl.hidden=false;}
 function openGift(){const j=save.cjuice||0,ch=save.cchip||0;potIn.innerHTML='<h3>🎣 고등어 아저씨</h3><div class="cnt">🪙 냥냥 '+NN()+' · 🥤 주스 '+j+' · 🍘 칩 '+ch+'</div><div class="sub2" style="margin:0 0 6px">고등어 아저씨: "'+(cocoLine||cPick(['오~ 어서 오게! 잡은 거 있나?','물고기랑 조개는 내가 사주지~','코코넛 가게 거 있으면 선물로 주게나~','벚꽃 골목에 예쁜 옷가게가 생겼다더구먼~ 🎀']))+'"</div>'
   +((j+ch)>0?'<div class="rows"><button data-c="fj"'+(j<1?' disabled':'')+'><b>🥤</b><span>주스 선물하기 <small>고급 미끼 +2</small></span></button><button data-c="fc"'+(ch<1?' disabled':'')+'><b>🍘</b><span>칩 선물하기 <small>고급 미끼 +3</small></span></button></div>':'')+sellRowsHtml('dock')+'<button class="sub">닫기</button>';cocoLine=null;potEl.hidden=false;}
 /* 옷 */
@@ -3600,8 +3601,8 @@ function fset(s){F.st=s;F.t=0;fBtn.classList.remove('hot');fPow.classList.toggle
  if(s=='ready'){fBtn.textContent='꾹 눌러\n던지기';hint('버튼을 꾹 눌렀다가 떼면 던져요 🎣');fbob.visible=false;myLine.visible=true;shadowF.material.opacity=0;}
  if(s=='charge'){fBtn.textContent='떼면\n던지기!';hint('힘을 모으는 중… 멀리 던질수록 대물이 와요');}
  if(s=='cast'){fBtn.textContent='…';hint('휘익~');}
- if(s=='wait'){fBtn.textContent='챔기기!';hint('찌를 잘 보세요… 쏙 들어가면 챔기기!');}
- if(s=='bite'){fBtn.textContent='지금!\n챔기기';fBtn.classList.add('hot');hint('앗! 입질이다! 지금 눌러요!','go');}
+ if(s=='wait'){fBtn.textContent='채기!';hint('찌를 잘 보세요… 쏙 들어가면 채기!');}
+ if(s=='bite'){fBtn.textContent='지금!\n채기';fBtn.classList.add('hot');hint('앗! 입질이다! 지금 눌러요!','go');}
  if(s=='reel'){fBtn.textContent='꾹 눌러\n감기';hint('꾹 눌러 감고, 줄이 빨개지면 살짝 놓아주세요');}
  if(s=='show'){fBtn.textContent='…';}}
 /* ===== 미끼: 일반(1시간마다 +30, 최대300) / 고급(보물상자 → +3) ===== */
@@ -3642,7 +3643,7 @@ document.addEventListener('keydown',e=>{if(!F.chest)return;if(e.code=='Space'||e
 chestCard.querySelector('.ok').addEventListener('click',()=>{if(!F.chestOpen)return;chestCard.hidden=true;F.chest=0;F.chestOpen=0;F.ask=0;F.prev=true;fBtn.classList.remove('gone');toPail();if(F.on){fset('ready');if(F.bait!='p'&&save.bait.p>0)askBait('chest');}});
 window.__fishT={save:()=>save,F,startFish,stopFish,fset,pickFish,landFish,baitTick,FISH,canCast,openChest,get fuiHidden(){return fUI.hidden}};
 function startFish(){p.sit=false;F.on=true;try{ambSync(true);}catch(e){}myPail.visible=true;Object.assign(p,{x:SPOT.x,z:SPOT.z,y:PY,yaw:0,speed:0,act:null});myRod.visible=true;can.visible=false;
- document.body.classList.add('fishing');fUI.hidden=false;fBtn.classList.remove('gone');cam.yaw=PI;F.bait='n';F.ask=0;F.chest=0;F.chestOpen=0;baitTick(false);fset('ready');baitRender();if(save.bait.p>0)askBait('start');toast('고등어 아저씨: "낚싯대 하나 빌려줄게! 찌가 쏙 들어가면 챔기는 거야"');hud();}
+ document.body.classList.add('fishing');fUI.hidden=false;fBtn.classList.remove('gone');cam.yaw=PI;F.bait='n';F.ask=0;F.chest=0;F.chestOpen=0;baitTick(false);fset('ready');baitRender();if(save.bait.p>0)askBait('start');toast('고등어 아저씨: "낚싯대 하나 빌려줄게! 찌가 쏙 들어가면 채는 거야"');hud();}
 function stopFish(){F.on=false;try{ambSync(true);}catch(e){}myRod.visible=false;myLine.visible=false;fbob.visible=false;bang.visible=false;shadowF.material.opacity=0;if(catchM){S.remove(catchM);freeG(catchM);catchM=null;}
  document.body.classList.remove('fishing');fUI.hidden=true;fBtn.classList.remove('gone');fCard.hidden=true;baitAsk.hidden=true;chestCard.hidden=true;F.ask=0;F.chest=0;F.chestOpen=0;F.btn=false;hud();}
 function pickFish(){const pm=F.baitUsed=='p';const ws=FISH.map(f=>f.w*(f.r>=3?.7+F.pow*.8:1)*(pm&&f.r>=4&&!f.chest?7:1)*(pm&&f.boot?.25:1));let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<FISH.length;i++){r-=ws[i];if(r<=0)return FISH[i];}return FISH[0];}
@@ -3677,7 +3678,7 @@ function fishUpdate(dt){F.t+=dt;const hold=(F.btn||keys.Space||keys.KeyE)&&!F.as
  else if(F.st=='wait'){F.nt-=dt;if(F.nt<0){F.nib=.35;F.nt=.9+Math.random()*1.8;ripple(F.land.x,F.land.z,.5);}F.nib-=dt;
   fbob.position.set(F.land.x,.05+Math.sin(clock*2.2)*.015-(F.nib>0?Math.sin(F.nib/.35*PI)*.05:0),F.land.z);
   shadowF.material.opacity=Math.min(.22,F.t*.05);shadowF.position.set(F.land.x+Math.cos(clock*.8)*.7,.045,F.land.z+Math.sin(clock*.8)*.7);shadowF.rotation.z=-clock*.8;
-  if(press&&F.wait-F.t<.15){F.pre=1;F.t=F.wait+1;}else if(press){if(F.nib>0){hint('앗, 아직이에요! 살짝 건드려 본 거였어요','warn');F.wait+=.8;}else{hint('아직 입질이 없어요… 찌가 쏙 들어갈 때!','warn');F.wait+=.5;}setTimeout(()=>{if(F.st=='wait')hint('찌를 잘 보세요… 쏙 들어가면 챔기기!');},1500);}
+  if(press&&F.wait-F.t<.15){F.pre=1;F.t=F.wait+1;}else if(press){if(F.nib>0){hint('앗, 아직이에요! 살짝 건드려 본 거였어요','warn');F.wait+=.8;}else{hint('아직 입질이 없어요… 찌가 쏙 들어갈 때!','warn');F.wait+=.5;}setTimeout(()=>{if(F.st=='wait')hint('찌를 잘 보세요… 쏙 들어가면 채기!');},1500);}
   if(F.t>F.wait){F.fish=pickFish();const f=F.fish;F.cm=f.min?f.min+(f.max-f.min)*Math.pow(Math.random(),1.6)*(.8+F.pow*.35):0;F.cm=f.min?Math.min(f.max,F.cm):0;
    F.win=F.easy?3.5:Math.max(1.8,2.6-f.str*.6);fset('bite');SFX.play('bite');feel(80);ripple(F.land.x,F.land.z,1.2);}}
  else if(F.st=='bite'){fbob.position.set(F.land.x,-.05-Math.min(.1,F.t*.4),F.land.z);bang.visible=true;bang.position.set(F.land.x,.95+Math.sin(F.t*20)*.05,F.land.z);bang.scale.setScalar(1.3+Math.sin(F.t*20)*.08);
