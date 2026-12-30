@@ -2636,7 +2636,7 @@ const PN=(()=>{const p=new Uint8Array(512),q=[...Array(256).keys()];let s=7;for(
 const smt=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
 const torso=out1(add(SP,fm(CC.white),body,[0,.62,0],[.36,.42,.32]));
 let bellyMesh=null;// 윗옷이나 바닷가·텃밭 차림일 땐 배 분홍을 숨겨요 (옷 위로 비치지 않게)
-function bellyVis(){if(!bellyMesh)return;let top=false;try{top=!!activeEq().top;}catch(e){}bellyMesh.visible=!top&&outfit!='beach'&&outfit!='garden';}
+function bellyVis(){if(!bellyMesh)return;let top=false;try{const q=activeEq();top=!!(q.top||q.set||q.outer);}catch(e){}bellyMesh.visible=!top&&outfit!='beach'&&outfit!='garden';}
 // 뱃살 색 (모양은 Blender 시안 그대로, 색은 Blender 화면에서 흰 몸 대비 보인 만큼의 분홍빛)
 const BELLY={color:'#fcdae1'};
 // 분홍 뱃살: 몸통 앞면에 얇은 껍질을 씌워서, 가로로 넓고 가장자리가 번지는 연분홍 타원을 그려요
@@ -3001,13 +3001,18 @@ function openGift(){const j=save.cjuice||0,ch=save.cchip||0;potIn.innerHTML='<h3
 /* 옷 */
 const ITEMS=[
  {id:'coco',n:'코코넛 모자',s:'hat',t:0,e:'🥥',d:'코코넛 가게에서 영감을 받은 시원한 모자'},{id:'beret',n:'마법사 모자',s:'hat',t:1,e:'🧙',d:'별이 반짝이는 파란 마법사 모자'},{id:'bear',n:'곰 귀 모자',s:'hat',t:0,e:'🐻',d:'동글동글 곰 귀가 달린 노란 모자'},{id:'straw',n:'밀짚모자',s:'hat',t:1,e:'👒',d:'햇살 아래 텃밭 일할 때 쓰는 모자'},
- {id:'stripe',n:'줄무늬 티셔츠',s:'top',t:0,e:'👕',d:'파란 줄무늬가 시원한 티셔츠'},{id:'floral',n:'꽃무늬 셔츠',s:'top',t:1,e:'🌺',d:'꽃이 가득 핀 여름 셔츠'},{id:'apron',n:'요리사 앞치마',s:'top',t:1,e:'🍳',d:'코코넛 음식 만들 때 두르는 앞치마'},{id:'vest',n:'낚시 조끼',s:'top',t:1,e:'🎣',d:'주머니가 달린 낚시꾼 조끼'},
- {id:'hood',n:'하늘색 후드티',s:'top',t:1,e:'🧥',d:'모자가 달린 포근한 하늘색 후드티'},{id:'dress',n:'물방울 원피스',s:'top',t:1,e:'👗',d:'하얀 물방울이 콕콕 박힌 분홍 원피스'},{id:'knit',n:'하트 니트',s:'top',t:1,e:'🧶',d:'하트 무늬가 있는 포근한 니트'},{id:'overall',n:'노랑 멜빵바지',s:'top',t:0,e:'👖',d:'단추 달린 귀여운 노란 멜빵바지'},{id:'rain',n:'노랑 우비',s:'top',t:1,e:'🌧️',d:'비 오는 날 입는 노란 우비'},
+ {id:'stripe',n:'줄무늬 티셔츠',s:'top',t:0,e:'👕',d:'파란 줄무늬가 시원한 티셔츠'},{id:'floral',n:'꽃무늬 셔츠',s:'top',t:1,e:'🌺',d:'꽃이 가득 핀 여름 셔츠'},{id:'apron',n:'요리사 앞치마',s:'outer',t:1,e:'🍳',d:'코코넛 음식 만들 때 두르는 앞치마'},{id:'vest',n:'낚시 조끼',s:'outer',t:1,e:'🎣',d:'주머니가 달린 낚시꾼 조끼'},
+ {id:'hood',n:'하늘색 후드티',s:'top',t:1,e:'🧥',d:'모자가 달린 포근한 하늘색 후드티'},{id:'dress',n:'물방울 원피스',s:'set',t:1,e:'👗',d:'하얀 물방울이 콕콕 박힌 분홍 원피스'},{id:'knit',n:'하트 니트',s:'top',t:1,e:'🧶',d:'하트 무늬가 있는 포근한 니트'},{id:'overall',n:'노랑 멜빵바지',s:'set',t:0,e:'👖',d:'단추 달린 귀여운 노란 멜빵바지'},{id:'rain',n:'노랑 우비',s:'outer',t:1,e:'🌧️',d:'비 오는 날 입는 노란 우비'},
  {id:'captain',n:'선장 모자',s:'hat',t:1,e:'⚓',d:'닻 무늬가 달린 하얀 선장 모자'},{id:'wreath',n:'꽃 화관',s:'hat',t:1,e:'🌸',d:'머리에 두른 알록달록 꽃 화관'},{id:'bunny',n:'토끼 머리띠',s:'hat',t:0,e:'🐰',d:'쫑긋한 토끼 귀 머리띠'},{id:'beanie',n:'방울 털모자',s:'hat',t:0,e:'⛄',d:'빨간 털모자에 하얀 방울'},{id:'chef',n:'요리사 모자',s:'hat',t:1,e:'👨‍🍳',d:'빵빵한 하얀 요리사 모자'},
  {id:'phones',n:'분홍 헤드폰',s:'acc',t:1,e:'🎧',d:'음악을 듣는 분홍 헤드폰'},{id:'scarf',n:'줄무늬 목도리',s:'acc',t:0,e:'🧣',d:'둘둘 감은 따뜻한 목도리'},{id:'bowtie',n:'나비 넥타이',s:'acc',t:0,e:'🎀',d:'신사처럼 멋진 파란 나비 넥타이'},{id:'bell',n:'방울 목걸이',s:'acc',t:0,e:'🔔',d:'딸랑딸랑 금색 방울 목걸이'},{id:'wings',n:'천사 날개',s:'bag',t:2,e:'🪽',d:'등에 달린 하얀 천사 날개'},{id:'ribbon',n:'리본 목걸이',s:'acc',t:0,e:'🎀',d:'목에 폭 맨 분홍 리본'},{id:'glass',n:'둥근 안경',s:'acc',t:1,e:'👓',d:'똑똑해 보이는 둥근 안경'},{id:'pin',n:'별 머리핀',s:'acc',t:1,e:'⭐',d:'반짝이는 노란 별 핀'},
  {id:'bag',n:'작은 가방',s:'bag',t:0,e:'👜',d:'간식을 담는 작은 가방'},{id:'bouq',n:'꽃다발',s:'bag',t:2,e:'💐',d:'알록달록 꽃을 한 아름'},{id:'wand',n:'지팡이와 별 망토',s:'bag',t:2,e:'🪄',d:'밤하늘 색 망토와 별 지팡이'}];
-const SLOTN={hat:'모자',top:'옷',acc:'소품',bag:'가방'},TIERN=['쉬움','중간','레어'],PRICE=[{nn:150,st:15,star:3},{nn:350,st:35,star:8},{nn:700,st:70,star:15}];
-const clv=()=>{save.cl=save.cl||{own:[],eq:{}};save.cl.own=save.cl.own||[];save.cl.eq=save.cl.eq||{};return save.cl;};
+/* 옷장 8칸. 규칙: 세트 ↔ 상의·하의는 같이 못 입어요. 겉옷은 상의나 세트 위에 겹쳐 입어요 */
+const SLOTN={set:'세트',top:'상의',outer:'겉옷',bottom:'하의',shoes:'슈즈',hat:'모자',acc:'소품',bag:'가방'},SLOTS=Object.keys(SLOTN),TIERN=['쉬움','중간','레어'],PRICE=[{nn:150,st:15,star:3},{nn:350,st:35,star:8},{nn:700,st:70,star:15}];
+const clv=()=>{save.cl=save.cl||{own:[],eq:{}};save.cl.own=save.cl.own||[];save.cl.eq=save.cl.eq||{};
+ // 예전 저장(모두 '옷' 칸)은 새 칸으로 옮겨요
+ const eq=save.cl.eq,o=eq.top&&ITEMS.find(x=>x.id==eq.top);if(o&&o.s!='top'){eq.top=null;if(!eq[o.s])wearOn(eq,o);}
+ return save.cl;};
+function wearOn(eq,it){if(it.s=='set')eq.top=eq.bottom=null;else if(it.s=='top'||it.s=='bottom')eq.set=null;eq[it.s]=it.id;return eq;}
 const ITN={};let eqPrev=null;
 function bldItem(id){if(ITN[id])return ITN[id];const nodes=[];ITN[id]=nodes;const mkG=(par,pos,rot)=>{const g=new THREE.Group();if(pos)g.position.set(...pos);if(rot)g.rotation.set(...rot);par.add(g);nodes.push(g);return g;};
  const FT=(c,w,dr)=>tex(w,w,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);dr&&dr(g,W,H);});
@@ -3066,12 +3071,21 @@ function bldItem(id){if(ITN[id])return ITN[id];const nodes=[];ITN[id]=nodes;cons
  else if(id=='bell'){const g=mkG(body);add(new THREE.TorusGeometry(.2,.03,10,24),TC('#e8504a'),g,[0,1.0,.04],null,[PI/2,0,0]);out1(add(SP,TC('#ffd36b'),g,[0,.9,.27],[.075,.075,.075]),1.06);add(new THREE.CylinderGeometry(.04,.04,.01,10),TC('#b88a1c'),g,[0,.87,.335],null,[PI/2,0,0]);add(SP,TC('#b88a1c'),g,[0,.86,.35],[.015,.015,.015]);}
  else if(id=='wings'){const g=mkG(body);for(const k of[-1,1]){out1(add(SP,TC('#ffffff'),g,[k*.3,.76,-.3],[.3,.34,.06],[0,k*.4,k*.5]),1.04);out1(add(SP,TC('#fff4f8'),g,[k*.42,.56,-.3],[.22,.24,.05],[0,k*.4,k*.6]),1.04);}add(new THREE.TorusGeometry(.15,.015,6,20),TC('#ffe27a'),mkG(hp,[0,.62,0],[PI/2,0,0]),[0,0,0]);}
  nodes.forEach(n=>n.visible=false);return nodes;}
-function activeEq(){const eq=Object.assign({},clv().eq);if(eqPrev){for(const k in eqPrev)eq[k]=eqPrev[k];}return eq;}
+function activeEq(){const eq=Object.assign({},clv().eq);if(eqPrev){for(const k in eqPrev){const it=ITEMS.find(x=>x.id==eqPrev[k]);if(it)wearOn(eq,it);}}return eq;}
+// 겉옷을 상의·세트 위에 입으면 조금 키워서 속옷감이 뚫고 나오지 않게 해요 (조끼는 소매를 숨겨 속 소매가 보이게)
+const LAYER={body:1.1,arm:1.17,cy:.62};
+// 몸을 다 덮는 겉옷(조끼·우비) 밑에서는 속옷 앞쪽의 단추·주머니·끈을 숨겨요
+function layerOuter(eq){const id=eq.outer,cover=id=='vest'||id=='rain',inn=eq.top||eq.set;
+ if(inn)for(const m of bldItem(inn)[0].children)if(m.position.z>.2&&m.position.y>.3)m.visible=!cover;
+ if(!id)return;const over=!!(eq.top||eq.set);for(const n of bldItem(id)){const u=n.userData;if(!u.ly)u.ly={s:n.scale.clone(),y:n.position.y};const arm=arms.includes(n.parent);
+  n.scale.copy(u.ly.s).multiplyScalar(over?(arm?LAYER.arm:LAYER.body):1);if(!arm)n.position.y=u.ly.y-(over?LAYER.cy*(LAYER.body-1):0);if(arm&&id=='vest')n.visible=!over;}}
 function renderEq(){const eq=activeEq(),ids=Object.values(eq).filter(Boolean);bellyVis();for(const it of ITEMS){const on=ids.includes(it.id);if(on||ITN[it.id])bldItem(it.id).forEach(n=>n.visible=on);}
- if(eq.hat)for(const h of hats)h.visible=false;if(eq.top||eq.acc||eq.bag){for(const o in OUTFIT)OUTFIT[o].visible=false;for(const A of arms)A.userData.sl.visible=false;}}
+ layerOuter(eq);
+ if(eq.hat)for(const h of hats)h.visible=false;if(SLOTS.some(k=>k!='hat'&&eq[k])){for(const o in OUTFIT)OUTFIT[o].visible=false;for(const A of arms)A.userData.sl.visible=false;}}
 const _so=setOutfit;setOutfit=function(k){_so(k);renderEq();};
 const owned=id=>clv().own.includes(id);
-let CLS={mode:'shop',sel:null,say:null};
+let CLS={mode:'shop',sel:null,say:null,slot:'all'};
+{const st=document.createElement('style');st.textContent='.clt{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}#potCard .clt button{flex:none;width:auto;min-height:36px;margin:0;padding:4px 12px;white-space:nowrap;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:inherit;font:inherit}#potCard .clt button.on{background:rgba(255,230,150,.45)}';document.head.appendChild(st);}
 function openCloset(mode){CLS.mode=mode||CLS.mode;if(SHI.on&&CLS.mode=='shop'){FC.open();return;}const c=clv(),eq=c.eq;const shop=CLS.mode=='shop';
  if(shop){try{p.yaw=cam.yaw;p.speed=0;}catch(e){}}
  const SAY=['어서 와요~ 리본 양장점이에요 🎀','마음에 드는 옷 입어 보세요~','센스 있으시네요! ✨','이 색은 요즘 마을에서 인기예요~'];
@@ -3081,20 +3095,22 @@ function openCloset(mode){CLS.mode=mode||CLS.mode;if(SHI.on&&CLS.mode=='shop'){F
  if(it){const pr=PRICE[it.t],has=owned(it.id),on=eq[it.s]==it.id||(eqPrev&&eqPrev[it.s]==it.id);h+='<div class="sub2" style="margin:8px 0 2px"><b>'+it.e+' '+it.n+'</b> · '+SLOTN[it.s]+' · '+TIERN[it.t]+'<br>'+it.d+'</div>';
   if(has||!shop)h+='<div class="rows"><button class="best" data-c="cl:eq:'+it.id+'"><b>'+(eq[it.s]==it.id?'🧥':'✅')+'</b><span>'+(eq[it.s]==it.id?'벗기':'입기')+'</span></button></div>';
   else h+='<div class="rows"><button data-c="cl:buy:'+it.id+':nn"'+(NN()<pr.nn?' disabled':'')+'><b>🪙</b><span>냥냥으로 사기 <small>'+pr.nn+' 냥냥</small></span></button><button data-c="cl:buy:'+it.id+':st"'+(stampBal()<pr.st?' disabled':'')+'><b>🐾</b><span>도장으로 사기 <small>도장 '+pr.st+'개</small></span></button><button data-c="cl:buy:'+it.id+':star"'+(STAR()<pr.star?' disabled':'')+'><b>⭐</b><span>별조각으로 사기 <small>별조각 '+pr.star+'개'+(STAR()<pr.star?' · 별조각 충전은 준비 중이에요':'')+'</small></span></button></div>';}
- const list=shop?ITEMS:ITEMS.filter(x=>owned(x.id));
- h+='<div class="rows">'+(list.length?list.map(x=>{const st=eq[x.s]==x.id?' ✔ 입는 중':owned(x.id)?' · 보유':' · '+TIERN[x.t];return '<button data-c="cl:sel:'+x.id+'" style="min-height:40px'+(CLS.sel==x.id?';outline:2px solid rgba(255,230,150,.9)':'')+'"><b style="font-size:24px">'+x.e+'</b><span>'+x.n+' <small>'+SLOTN[x.s]+st+'</small></span></button>';}).join(''):'<div class="sub2">아직 가진 옷이 없어요. 리본 양장점에서 골라 봐요!</div>')+'</div>';
+ const mine=shop?ITEMS:ITEMS.filter(x=>owned(x.id)),list=mine.filter(x=>CLS.slot=='all'||x.s==CLS.slot);
+ h+='<div class="clt">'+['all',...SLOTS].map(k=>'<button data-c="cl:slot:'+k+'"'+(CLS.slot==k?' class="on"':'')+'>'+(k=='all'?'전체':SLOTN[k]+(eq[k]?' ✔':''))+'</button>').join('')+'</div>';
+ h+='<div class="rows">'+(list.length?list.map(x=>{const st=eq[x.s]==x.id?' ✔ 입는 중':owned(x.id)?' · 보유':' · '+TIERN[x.t];return '<button data-c="cl:sel:'+x.id+'" style="min-height:40px'+(CLS.sel==x.id?';outline:2px solid rgba(255,230,150,.9)':'')+'"><b style="font-size:24px">'+x.e+'</b><span>'+x.n+' <small>'+SLOTN[x.s]+st+'</small></span></button>';}).join(''):'<div class="sub2">'+(CLS.slot!='all'&&!ITEMS.some(x=>x.s==CLS.slot)?SLOTN[CLS.slot]+' 칸은 새 옷을 준비하고 있어요 🎀':'아직 가진 '+(CLS.slot=='all'?'옷이':SLOTN[CLS.slot]+' 옷이')+' 없어요. 리본 양장점에서 골라 봐요!')+'</div>')+'</div>';
  h+='<button class="ex" data-c="cl:off">모두 벗기</button><button class="sub" style="margin-left:6px">닫기</button>';
- potIn.innerHTML=h;potEl.hidden=false;renderEq();}
+ const ot=potIn.querySelector('.clt'),sl=ot?ot.scrollLeft:0;potIn.innerHTML=h;potEl.hidden=false;potIn.querySelector('.clt').scrollLeft=sl;renderEq();}
 function nnAct(a){const P=a.split(':');
  if(P[0]=='s'){sellDo(P[1],P.slice(2).join(':'));P[1]=='farm'?openFarm():openGift();return;}
  if(P[0]=='sa'){sellDo(P[1],null);P[1]=='farm'?openFarm():openGift();return;}
  if(P[0]=='cl'){const c=clv();
   if(P[1]=='tab'){CLS.mode=P[2];CLS.sel=null;eqPrev=null;}
+  else if(P[1]=='slot'){CLS.slot=P[2];CLS.sel=null;eqPrev=null;}
   else if(P[1]=='sel'){CLS.sel=P[2];const it=ITEMS.find(x=>x.id==P[2]);eqPrev={};eqPrev[it.s]=it.id;CLS.say=cPick(['잘 어울려요~! ✨','와~ 그거 정말 예뻐요!','입어 보니 어때요? 🎀']);}
-  else if(P[1]=='eq'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&owned(it.id)){c.eq[it.s]=c.eq[it.s]==it.id?null:it.id;eqPrev=null;SFX.play('pick');toast(c.eq[it.s]?it.e+' '+it.n+' 입었어요!':it.n+' 벗었어요');persist();}}
+  else if(P[1]=='eq'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&owned(it.id)){if(c.eq[it.s]==it.id)c.eq[it.s]=null;else wearOn(c.eq,it);eqPrev=null;SFX.play('pick');toast(c.eq[it.s]?it.e+' '+it.n+' 입었어요!':it.n+' 벗었어요');persist();}}
   else if(P[1]=='off'){c.eq={};eqPrev=null;persist();}
   else if(P[1]=='buy'){const it=ITEMS.find(x=>x.id==P[2]);if(it&&!owned(it.id)){const pr=PRICE[it.t],w=P[3];let ok=false;if(w=='nn'&&NN()>=pr.nn){save.nn=NN()-pr.nn;ok=true;}else if(w=='st'&&stampBal()>=pr.st){save.cstb=stampBal()-pr.st;ok=true;}else if(w=='star'&&STAR()>=pr.star){save.stars=STAR()-pr.star;ok=true;}
-   if(ok){c.own.push(it.id);c.eq[it.s]=it.id;eqPrev=null;SFX.play('catch');toast('🎀 '+it.e+' '+it.n+' 샀어요! 바로 입었어요');CLS.say=cPick(['고마워요~ 또 오세요! 💕','정말 잘 어울려요!!','센스 최고예요! ✨']);persist();hud();}}}
+   if(ok){c.own.push(it.id);wearOn(c.eq,it);eqPrev=null;SFX.play('catch');toast('🎀 '+it.e+' '+it.n+' 샀어요! 바로 입었어요');CLS.say=cPick(['고마워요~ 또 오세요! 💕','정말 잘 어울려요!!','센스 최고예요! ✨']);persist();hud();}}}
   openCloset();return;}}
 /* 건물 · NPC */
 function mkCatNpc(par,o){const N=new THREE.Group();par.add(N);const fur=TM(o.fur),pt=TM(o.point||o.fur);
@@ -3284,7 +3300,7 @@ const FC={sel:null,tab:'all',idx:0,say:'',mirror:null,card:null,ui:null};
 #fc .cp{background:#fff;border-radius:16px;padding:3px 12px;font-size:18px;box-shadow:0 1px 6px rgba(150,100,90,.12)}
 #fc button{font:inherit;color:inherit;border:0;cursor:pointer}
 #fc .x{width:40px;height:40px;border-radius:50%;background:#f6e9e0;font-size:18px}
-#fc .tabs{display:flex;gap:8px}#fc .tabs button{padding:4px 16px;border-radius:14px;background:#f6e9e0;font-size:18px}#fc .tabs button.on{background:#ffd1dc}
+#fc .tabs{display:flex;gap:8px;flex:none;overflow-x:auto;-webkit-overflow-scrolling:touch}#fc .tabs button{flex:none;white-space:nowrap;padding:4px 16px;border-radius:14px;background:#f6e9e0;font-size:18px}#fc .tabs button.on{background:#ffd1dc}
 #fc .body{display:flex;flex-direction:column;gap:8px;min-height:0}
 #fc .ls{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
 #fc .t{flex:none;width:128px;height:118px;border-radius:20px;background:#fff;box-shadow:0 2px 8px rgba(150,100,90,.14);text-align:center;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
@@ -3310,22 +3326,22 @@ const FC={sel:null,tab:'all',idx:0,say:'',mirror:null,card:null,ui:null};
  document.head.appendChild(st);
  FC.card=document.createElement('div');FC.card.id='fc';FC.card.hidden=true;document.body.appendChild(FC.card);
  FC.ui=document.createElement('div');FC.ui.id='ftui';FC.ui.hidden=true;document.body.appendChild(FC.ui);}
-const FC_TABS=[['all','전체'],['hat','모자'],['top','옷'],['acc','소품'],['bag','가방']];
+const FC_TABS=[['all','전체'],...SLOTS.map(k=>[k,SLOTN[k]])];
 FC.lines=function(){const h=gameHour(),a=[];const mo=new Date().getMonth()+1,sn=mo>=3&&mo<=5?'봄':mo>=6&&mo<=8?'여름':mo>=9&&mo<=11?'가을':'겨울';
  a.push('어서 와요~ 리본 양장점이에요 🎀','마음에 드는 옷을 골라 봐요~','요즘 마을에서는 '+ITEMS[Math.floor(NOW()/86400000)%ITEMS.length].n+' 이(가) 인기예요!','지금은 '+sn+' 장식으로 꾸며 놨어요 ✨');
  if(typeof rain!='undefined'&&rain.k>.02)a.push('비 오는 날엔 포근한 옷이 최고예요 ☔');else a.push('오늘은 날씨가 참 좋아요~ 산책하기 딱이에요 ☀️');
  if(h>=19||h<6)a.push('밤에는 별 망토가 반짝여서 인기예요 🌙');return a;};
 FC.siam=function(){return FC.say||(FC.say=cPick(FC.lines()));};
 FC.st=function(x){const eq=clv().eq;return eq[x.s]==x.id?'✔ 입는 중':owned(x.id)?'보유':'🪙 '+PRICE[x.t].nn;};
-FC.render=function(){const sc=FC.card.querySelector('.ls'),sl=sc?sc.scrollLeft:0,st=sc?sc.scrollTop:0;
+FC.render=function(){const tb=FC.card.querySelector('.tabs'),tl=tb?tb.scrollLeft:0;const sc=FC.card.querySelector('.ls'),sl=sc?sc.scrollLeft:0,st=sc?sc.scrollTop:0;
  const it=FC.sel?ITEMS.find(x=>x.id==FC.sel):null,list=ITEMS.filter(x=>FC.tab=='all'||x.s==FC.tab);
  let h='<div class="sheet"><div class="hd"><h3>🎀 리본 양장점</h3><span class="cp">🪙 '+NN()+'</span><span class="cp">🐾 '+stampBal()+'</span><span class="cp">⭐ '+STAR()+'</span><button class="x" data-f="close">✕</button></div>';
- h+='<div class="tabs">'+FC_TABS.map(t=>'<button data-f="tab:'+t[0]+'"'+(FC.tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div><div class="body"><div class="ls">'+list.map(x=>'<button class="t'+(FC.sel==x.id?' on':'')+'" data-f="sel:'+x.id+'"><i>'+x.e+'</i><b>'+x.n+'</b><small>'+FC.st(x)+'</small></button>').join('')+'</div><div class="det"><div class="say">시암: "'+FC.siam()+'"</div>';
+ h+='<div class="tabs">'+FC_TABS.map(t=>'<button data-f="tab:'+t[0]+'"'+(FC.tab==t[0]?' class="on"':'')+'>'+t[1]+'</button>').join('')+'</div><div class="body"><div class="ls">'+list.map(x=>'<button class="t'+(FC.sel==x.id?' on':'')+'" data-f="sel:'+x.id+'"><i>'+x.e+'</i><b>'+x.n+'</b><small>'+FC.st(x)+'</small></button>').join('')+(list.length?'':'<div class="say" style="padding:34px 8px">'+SLOTN[FC.tab]+' 칸은 새 옷을 준비하고 있어요 🎀</div>')+'</div><div class="det"><div class="say">시암: "'+FC.siam()+'"</div>';
  if(it){const pr=PRICE[it.t],has=owned(it.id);h+='<div class="ds"><b>'+it.e+' '+it.n+'</b> · '+SLOTN[it.s]+' · '+TIERN[it.t]+'<br>'+it.d+'</div>';}
  h+='<div class="ac">';
  if(it&&!owned(it.id)){const pr=PRICE[it.t];h+='<button class="bt" data-f="buy:nn"'+(NN()<pr.nn?' disabled':'')+'>🪙 '+pr.nn+' 냥냥으로 사기</button><button class="bt" data-f="buy:st"'+(stampBal()<pr.st?' disabled':'')+'>🐾 도장 '+pr.st+'개로 사기</button><button class="bt" data-f="buy:star"'+(STAR()<pr.star?' disabled':'')+'>⭐ 별조각 '+pr.star+'개'+(STAR()<pr.star?' (준비 중)':'')+'</button>';}
  h+='<button class="bt big" data-f="fit">🪞 탈의실에서 입어 보기</button></div></div></div></div>';
- FC.card.innerHTML=h;const n=FC.card.querySelector('.ls');if(n){n.scrollLeft=sl;n.scrollTop=st;}};
+ FC.card.innerHTML=h;const n=FC.card.querySelector('.ls');if(n){n.scrollLeft=sl;n.scrollTop=st;}FC.card.querySelector('.tabs').scrollLeft=tl;};
 FC.card.addEventListener('click',e=>{e.stopPropagation();if(e.target===FC.card){FC.close();return;}const b=e.target.closest('button');if(!b||!b.dataset.f)return;const P=b.dataset.f.split(':');
  if(P[0]=='close')FC.close();
  else if(P[0]=='tab'){FC.tab=P[1];FC.render();}
@@ -3339,7 +3355,7 @@ FC.mir=function(){const g=SHI.fitG;if(FC.mirror){g.remove(FC.mirror);FC.mirror=n
 FC.curt=function(open){SHI.curt.forEach(c=>{c.position.x=c.userData.sx*(open?1.0:.62);c.scale.x=open?.22:1;});};
 FC.pv=function(){const it=ITEMS[FC.idx];eqPrev={};eqPrev[it.s]=it.id;renderEq();FC.mir();FC.sel=it.id;FC.rfit();};
 FC.rfit=function(){const it=ITEMS[FC.idx],c=clv(),eq=c.eq,has=owned(it.id),pr=PRICE[it.t];
- const worn=['hat','top','acc','bag'].map(s=>{const w=ITEMS.find(x=>x.id==eq[s]);return w?w.e+' '+w.n:'';}).filter(Boolean);
+ const worn=SLOTS.map(s=>{const w=ITEMS.find(x=>x.id==eq[s]);return w?w.e+' '+w.n:'';}).filter(Boolean);
  let main;if(has)main='<button class="bt big" data-g="eq">'+(eq[it.s]==it.id?'🧥 벗기':'✅ 이 옷 입기')+'</button>';
  else main='<button class="bt big" data-g="buy:nn"'+(NN()<pr.nn?' disabled':'')+'>🪙 '+pr.nn+' 사서 입기</button><button class="bt" data-g="buy:st"'+(stampBal()<pr.st?' disabled':'')+'>🐾 '+pr.st+' 사서 입기</button>';
  FC.ui.innerHTML='<div class="fsay">시암: "'+FC.siam()+'"</div><div class="fside"><b>입고 있는 옷</b><br>'+(worn.length?worn.join('<br>'):'아직 없어요')+'</div><div class="fnm">'+it.e+' '+it.n+' · '+SLOTN[it.s]+' · '+(has?'보유':'🪙 '+pr.nn)+'</div><div class="fbar"><button class="bt" data-g="prev">◀ 이전 옷</button>'+main+'<button class="bt" data-g="next">다음 옷 ▶</button><button class="bt" data-g="out">🚪 나가기</button></div>';};
